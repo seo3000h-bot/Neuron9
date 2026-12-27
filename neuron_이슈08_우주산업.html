@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이슈08_우주산업</title>
+<style>
+  :root {
+    --bg: #111111;
+    --header-bg: #1a1a1a;
+    --panel-bg: #171717;
+    --input-bg: #0e0e0e;
+    --btn-bg: #2a2a2a;
+    --btn-hover: #3a3a3a;
+    --border: #333333;
+    --border-strong: #4a4a4a;
+    --text: #f0f0f0;
+    --text-muted: #999999;
+    --accent: #ffffff;
+    --accent-text: #111111;
+    --hint-bg: rgba(17, 17, 17, 0.88);
+    --menu-bg: #1d1d1d;
+    --footer-bg: #141414;
+  }
+
+  body.light-theme {
+    --bg: #ffffff;
+    --header-bg: #f4f4f4;
+    --panel-bg: #f9f9f9;
+    --input-bg: #ffffff;
+    --btn-bg: #ffffff;
+    --btn-hover: #e8e8e8;
+    --border: #d0d0d0;
+    --border-strong: #999999;
+    --text: #111111;
+    --text-muted: #555555;
+    --accent: #111111;
+    --accent-text: #ffffff;
+    --hint-bg: rgba(255, 255, 255, 0.94);
+    --menu-bg: #ffffff;
+    --footer-bg: #f4f4f4;
+  }
+
+  body.bio-theme {
+    --bg: #040a16;
+    --header-bg: #071226;
+    --panel-bg: #071122;
+    --input-bg: #030812;
+    --btn-bg: #0e203d;
+    --btn-hover: #17335e;
+    --border: #1b365d;
+    --border-strong: #2d5a88;
+    --text: #e0f7ff;
+    --text-muted: #7aa3cc;
+    --accent: #00e5ff;
+    --accent-text: #040a16;
+    --hint-bg: rgba(4, 10, 22, 0.88);
+    --menu-bg: #0a1830;
+    --footer-bg: #050c1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh; /* 휴대폰 주소창을 뺀 실제 높이 */
+    transition: background 0.2s, color 0.2s;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-right: 2px;
+    color: var(--text);
+  }
+  input[type="text"], select {
+    padding: 5px 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  #conceptInput { flex: 1; min-width: 130px; max-width: 195px; }
+  #searchInput { width: 135px; }
+  button {
+    padding: 5px 8px;
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--btn-hover); border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { opacity: 0.88; }
+  button.active-mode { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  .spacer { flex: 1; }
+  #stats, #autoSaveBadge { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+  .pick-btn { font-variant-numeric: tabular-nums; min-width: 88px; }
+  #zoomPickBtn { min-width: 62px; }
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 245px;
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); z-index: 100;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .dropdown-menu.hidden { display: none; }
+  .pick-menu { left: 0; right: auto; min-width: 100%; }
+  .pick-menu .menu-item { justify-content: center; font-variant-numeric: tabular-nums; }
+  #categoryFilterMenu { min-width: 170px; max-height: 70vh; overflow-y: auto; }
+  #categoryFilterMenu .inline-row button { flex: 1; }
+  #categoryFilterMenu .menu-item { justify-content: flex-start; gap: 8px; flex-shrink: 0; }
+  #categoryFilterMenu .menu-item.off { color: var(--text-muted); }
+  .filter-check { width: 15px; height: 15px; border: 2px solid; border-radius: 3px; font-size: 11px; line-height: 11px; text-align: center; font-weight: 700; }
+  .pick-menu .menu-item.current { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .menu-item {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 7px 10px; background: transparent; border: 1px solid transparent;
+    border-radius: 4px; color: var(--text); font-size: 12px; text-align: left; cursor: pointer;
+  }
+  .menu-item:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+  .menu-item.danger { color: #ff6b6b; }
+  .menu-item.danger:hover { border-color: #ff6b6b; }
+  .menu-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: var(--border); color: var(--text-muted); }
+  .menu-badge.on { background: var(--accent); color: var(--accent-text); }
+  .menu-divider { height: 1px; background: var(--border); margin: 3px 4px; }
+  .menu-slider-box { padding: 4px 10px 6px; display: flex; flex-direction: column; gap: 5px; }
+  .menu-slider-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+  .menu-slider-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .color-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 6px; }
+  .color-row-label { font-size: 11px; color: var(--text-muted); }
+  .color-swatches { display: flex; gap: 6px; }
+  .swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
+  .swatch.active { border-color: var(--text); transform: scale(1.12); }
+
+  /* 우클릭 컨텍스트 메뉴 */
+  #contextMenu {
+    position: fixed;
+    min-width: 210px;
+    max-width: 280px;
+    background: var(--menu-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #contextMenu.hidden { display: none; }
+  .ctx-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 9px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+  .ctx-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 8px 6px;
+  }
+  .ctx-cat-btn {
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ctx-cat-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  #mainArea { display: flex; flex: 1; position: relative; overflow: hidden; }
+  #canvasWrap { position: relative; flex: 1; height: 100%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  canvas:active { cursor: grabbing; }
+  canvas.linking { cursor: crosshair; }
+  canvas.hover-link { cursor: pointer; }
+  .badge-stack {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .mode-indicator {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
+    color: var(--accent-text); background: var(--accent);
+    padding: 3px 8px; border-radius: 3px;
+  }
+  .mode-indicator.hidden { display: none; }
+  #modeIndicator, #isolateIndicator { pointer-events: auto; color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent); }
+  #modeIndicator.flat { color: var(--text); background: var(--btn-bg); border-color: var(--border-strong); }
+  #modeIndicator:hover, #isolateIndicator:hover { opacity: 0.8; }
+  #quickBox { position: absolute; left: 0; top: 100%; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+  #quickBox button { white-space: nowrap; color: var(--text); background: var(--btn-bg); border: 1px solid var(--border-strong); }
+  #quickBox button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+  #quickBox button:hover { opacity: 0.8; }
+  #isolateDepthBox { display: flex; gap: 3px; pointer-events: auto; }
+  #isolateDepthBox button { color: var(--text); background: var(--btn-bg); border: 1px solid var(--border-strong); }
+  #isolateDepthBox button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+  /* 4단계는 빨간 글자 (선택되면 배경색이 바뀌므로 그 위에서 잘 보이는 빨강) */
+  button.depth-last, body.light-theme button.depth-last.active { color: #ff5252 !important; }
+  body.light-theme button.depth-last, button.depth-last.active { color: #c62828 !important; }
+  .ctx-depth { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+  .hint {
+    position: absolute; left: 14px; bottom: 12px; font-size: 11px;
+    color: var(--text-muted); background: var(--hint-bg); padding: 5px 10px;
+    border: 1px solid var(--border); border-radius: 4px; pointer-events: none;
+  }
+
+  #sidePanel {
+    width: 325px; background: var(--panel-bg); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 13px; gap: 11px; overflow-y: auto;
+  }
+  #sidePanel.hidden { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .panel-header h2 { font-size: 14px; color: var(--text); word-break: break-all; }
+  .close-btn { padding: 2px 7px; font-size: 12px; }
+  .panel-meta { font-size: 11px; color: var(--text-muted); }
+  .panel-label { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 5px; display: block; }
+  .label-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .label-row .panel-label { margin-bottom: 0; }
+  .gear-btn { padding: 1px 5px; font-size: 12px; line-height: 1.2; background: transparent; border-color: transparent; }
+  .label-editor { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 4px; }
+  .label-editor.hidden { display: none; }
+  .label-editor input[type="color"] { width: 30px; height: 26px; padding: 1px; background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; }
+  .label-editor input[type="text"] { min-width: 0; }
+  .label-editor .panel-meta-note { flex: 1; font-size: 11px; color: var(--text-muted); }
+  .inline-row { display: flex; gap: 6px; align-items: center; }
+  .inline-row input[type="text"] { flex: 1; }
+  textarea {
+    width: 100%; min-height: 140px; resize: vertical; padding: 8px;
+    background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px;
+    color: var(--text); font-family: inherit; font-size: 12px; line-height: 1.5; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .quick-chip {
+    padding: 3px 7px; font-size: 11px; background: var(--btn-bg);
+    border: 1px solid var(--border-strong); border-radius: 3px; color: var(--text); cursor: pointer;
+  }
+  .quick-chip:hover, .quick-chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; width: 100%; }
+  .weight-badge { font-size: 12px; font-weight: 700; min-width: 34px; text-align: right; color: var(--text); }
+  .neighbor-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .neighbor-item { display: inline-flex; align-items: center; background: var(--btn-bg); border: 1px solid var(--border-strong); border-radius: 3px; overflow: hidden; }
+  .neighbor-chip { padding: 3px 7px; font-size: 11px; background: transparent; border: none; border-radius: 0; color: var(--text); cursor: pointer; }
+  .neighbor-chip:hover { background: var(--accent); color: var(--accent-text); }
+  .unlink-btn { padding: 3px 5px; font-size: 10px; background: transparent; border: none; border-left: 1px solid var(--border); border-radius: 0; color: var(--text-muted); cursor: pointer; }
+  .unlink-btn:hover { background: var(--accent); color: var(--accent-text); }
+  .panel-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+  .panel-actions button { flex: 1; }
+  .save-status { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 3px; }
+  .section-box { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .section-box.hidden { display: none; }
+
+  footer {
+    text-align: center; padding: 4px; font-size: 11px; color: var(--text-muted);
+    background: var(--footer-bg); border-top: 1px solid var(--border);
+  }
+  footer a { color: inherit; }
+  #footerDialog, #exportDialog {
+    margin: auto; padding: 14px; color: var(--text);
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  #footerDialog::backdrop, #exportDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  #footerKey { width: 170px; padding: 6px 8px; background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text); outline: none; }
+  #footerForm { width: min(360px, 80vw); display: flex; flex-direction: column; gap: 10px; }
+  #footerForm input { width: 100%; }
+  #footerForm .inline-row { justify-content: flex-end; }
+  #exportForm { display: flex; flex-direction: column; gap: 10px; }
+  .export-row { display: flex; align-items: center; gap: 5px; }
+  .export-row > span { width: 40px; font-size: 12px; color: var(--text-muted); }
+  .export-row label { position: relative; padding: 5px 10px; font-size: 12px; }
+  .export-row label:has(:checked) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .export-row label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .export-row input { position: absolute; opacity: 0; pointer-events: none; }
+  #footerKey.hidden, #footerForm.hidden { display: none; }
+  #fileInput { display: none; }
+
+  /* 뷰어: 편집 도구를 숨기고 메모를 크게 읽는 화면 (보기용 HTML도 같은 화면) */
+  body.viewer [data-edit]:not([data-viewer]), body.viewer .unlink-btn { display: none !important; }
+  body.viewer .title { order: -3; }
+  body.viewer #viewModeBtn { order: -2; }
+  body.viewer #fileNameLabel { order: -1; font-size: 15px; font-weight: 700; max-width: 340px; margin: 0 8px 0 4px; }
+  body.viewer #searchInput { width: 200px; }
+  body.viewer #sidePanel { width: min(430px, 45vw); padding: 20px; gap: 16px; scrollbar-color: var(--border-strong) transparent; }
+  body.viewer .panel-header h2 { font-size: 21px; line-height: 1.35; }
+  body.viewer .panel-meta { font-size: 13px; }
+  body.viewer .section-box { gap: 18px; }
+  body.viewer .panel-label { font-size: 13px; }
+  body.viewer #memoInput {
+    field-sizing: content; min-height: 90px; resize: none; padding: 14px 16px;
+    font-size: 16px; line-height: 1.75;
+  }
+  body.viewer #memoInput:focus { border-color: var(--border-strong); }
+  body.viewer .neighbor-list { flex-direction: column; flex-wrap: nowrap; }
+  body.viewer .neighbor-item { border-left-width: 4px; flex-shrink: 0; }
+  body.viewer .neighbor-chip { flex: 1; display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; font-size: 14px; text-align: left; white-space: normal; }
+  body.viewer .neighbor-chip span { font-size: 12px; opacity: 0.65; white-space: nowrap; }
+
+  /* 뷰어를 휴대폰에서 볼 때 */
+  @media (pointer: coarse) {
+    body.viewer .hint { font-size: 0; }
+    body.viewer .hint::after { content: '탭: 메모 | 두 번 탭: 집중 보기 | 두 손가락: 확대·이동'; font-size: 11px; }
+    body.viewer #stats { display: none; }
+    body.viewer #searchInput { font-size: 16px; } /* 이보다 작으면 아이폰이 입력할 때 화면을 확대함 */
+  }
+  @media (max-width: 700px) {
+    body.viewer header { position: relative; padding: 6px 8px; }
+    body.viewer .title { max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.viewer #fileNameLabel { max-width: 45vw; }
+    body.viewer #searchInput { flex: 1 1 100%; width: auto; order: 1; }
+    body.viewer .dropdown { position: static; }
+    body.viewer .dropdown-menu { left: 8px; right: 8px; min-width: 0; max-height: 60vh; overflow-y: auto; }
+    body.viewer .badge-stack { right: 14px; }
+    body.viewer #isolateIndicator { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.viewer #isolateDepthBox { flex-shrink: 0; }
+    body.viewer #mainArea { flex-direction: column; min-height: 0; }
+    body.viewer #canvasWrap { height: auto; min-height: 0; }
+    body.viewer #sidePanel { width: 100%; height: 45%; padding: 14px 16px; border-left: none; border-top: 1px solid var(--border-strong); }
+  }
+
+  /* 파일 목록 창 */
+  #fileNameLabel { font-size: 12px; font-weight: 600; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fileDialog {
+    margin: auto; width: min(560px, 92vw); max-height: 80vh; padding: 16px; color: var(--text);
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  #fileDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .file-row input { flex: 1; min-width: 0; }
+  .file-row .file-title { flex: 1; font-weight: 700; font-size: 14px; }
+  .file-note { font-size: 11px; color: var(--text-muted); }
+  #fileList { display: flex; flex-direction: column; gap: 4px; max-height: 48vh; overflow-y: auto; margin-bottom: 10px; }
+  .file-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 9px 11px; text-align: left; }
+  .file-item b { overflow: hidden; text-overflow: ellipsis; }
+  .file-item.current { border-color: var(--accent); border-width: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">이슈08_우주산업</span>
+  
+  
+  
+  <input type="text" id="searchInput" placeholder="검색 (Enter: 중앙확대)">
+  <div class="dropdown">
+    <button type="button" class="pick-btn" id="categoryFilterBtn" title="보고 싶은 분류만 선택">전체 분류 ▾</button>
+    <div id="categoryFilterMenu" class="dropdown-menu pick-menu hidden"></div>
+  </div>
+
+  
+  
+  
+  <button id="fitAllBtn" title="모든 뉴런 한 화면에 맞춤">전체보기</button>
+  <button id="spreadBtn" title="모든 뉴런을 겹치지 않게 펼침 (다시 누르면 원래 배치)">전체 펼치기</button>
+
+  
+
+  <div class="dropdown">
+    <button type="button" class="pick-btn" id="zoomPickBtn" title="화면 확대/축소">100% ▾</button>
+    <div id="zoomMenu" class="dropdown-menu pick-menu hidden"></div>
+  </div>
+
+  <div class="spacer"></div>
+  
+  
+  <span id="stats">0 / 0</span>
+
+  <div class="dropdown">
+    <button id="optionsBtn">옵션 ▾</button>
+    <div id="optionsMenu" class="dropdown-menu hidden">
+      
+      
+      <button type="button" class="menu-item" id="toggle3DBtn"><span>3D 로 보기</span><span class="menu-badge" id="badge3D">OFF</span></button>
+      <button type="button" class="menu-item" id="toggleAutoRotateBtn"><span>3D 자동 회전</span><span class="menu-badge" id="badgeAutoRotate">OFF</span></button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item" id="toggleBioThemeBtn"><span>생체 발광 뉴런 테마</span><span class="menu-badge" id="badgeBio">OFF</span></button>
+      <button type="button" class="menu-item" id="toggleThemeBtn"><span>화이트(고대비) 테마</span><span class="menu-badge" id="badgeTheme">DARK</span></button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item" id="toggleSignalColorBtn"><span>마지막 신호 색상 구분</span><span class="menu-badge" id="badgeSignalColor">ON</span></button>
+      <button type="button" class="menu-item" id="toggleSignalLoopBtn"><span>신호 반복 재생</span><span class="menu-badge" id="badgeSignalLoop">OFF</span></button>
+      <div class="color-row">
+        <span class="color-row-label">신호 색상</span>
+        <div class="color-swatches">
+          <button type="button" class="swatch active" data-color="#ff6d00" style="background:#ff6d00"></button>
+          <button type="button" class="swatch" data-color="#00e5ff" style="background:#00e5ff"></button>
+          <button type="button" class="swatch" data-color="#ffb300" style="background:#ffb300"></button>
+          <button type="button" class="swatch" data-color="#00e676" style="background:#00e676"></button>
+          <button type="button" class="swatch" data-color="#ff5252" style="background:#ff5252"></button>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+      
+      <button type="button" class="menu-item" id="unfoldAllBtn"><span>접힌/숨긴 노드 모두 보기</span></button>
+      
+      <button type="button" class="menu-item" id="resetViewMenuBtn"><span>시점 / 확대 초기화</span></button>
+      
+      
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+</header>
+
+<div id="mainArea">
+  <div id="canvasWrap">
+    <canvas id="netCanvas"></canvas>
+    <div class="badge-stack">
+      <button type="button" id="modeIndicator" class="mode-indicator flat" title="누르면 2D / 3D 전환">2D VIEW</button>
+      <button type="button" id="isolateIndicator" class="mode-indicator hidden" title="누르면 집중 보기 해제"></button>
+      <span id="isolateDepthBox"></span>
+      <div id="quickBox">
+        <button type="button" id="themeIndicator" class="mode-indicator" title="누를 때마다 테마 변경: WHITE → DARK → 발광 뉴런">DARK</button>
+        <button type="button" id="rotateIndicator" class="mode-indicator" title="3D 자동 회전 켜기/끄기 (2D에서 누르면 3D로 바뀜)">회전</button>
+        <button type="button" id="signalIndicator" class="mode-indicator" title="마지막 신호 색상 구분 켜기/끄기">신호</button>
+      </div>
+    </div>
+    <div class="hint" id="hintBar">노드 클릭: 메모 보기 | 우클릭: 빠른 메뉴 | 노드 더블클릭: 집중 보기 | 휠: 확대/축소 | 가운데 버튼 드래그: 화면 이동 | Esc: 신호 색상 지우기</div>
+  </div>
+
+  <aside id="sidePanel" class="hidden">
+    <div class="panel-header">
+      <h2 id="panelTitle">제목</h2>
+      <button class="close-btn" id="closePanelBtn">✕</button>
+    </div>
+
+    <div id="nodeSection" class="section-box hidden">
+      <div class="panel-meta" id="panelMeta">활성도: 0.00 | 연결: 0개</div>
+
+      
+
+      
+
+      <div>
+        <div class="inline-row" style="justify-content:space-between; margin-bottom:5px;">
+          <label class="panel-label" for="memoInput" style="margin:0;">상세 메모</label>
+          <button type="button" id="copyPathBtn" style="padding:2px 7px; font-size:11px;">경로 복사</button>
+        </div>
+        <textarea id="memoInput" placeholder="메모 없음"></textarea>
+        
+      </div>
+
+      <div>
+        <span class="panel-label">연결된 노드</span>
+        <div class="neighbor-list" id="neighborList"></div>
+      </div>
+
+      <div class="panel-actions">
+        <button id="toggleFoldBtn">하위 접기</button>
+        <button id="fireSignalBtn">신호 전파</button>
+        
+      </div>
+    </div>
+
+    
+  </aside>
+</div>
+
+<!-- 파일 목록 창 -->
+
+
+<!-- 하단 문구 수정 창: 암호를 넣기 전에는 빈 칸만 보임 -->
+
+
+<!-- 보기용 HTML 옵션 창: 파일을 열었을 때 처음 보일 화면 -->
+
+
+<!-- 우클릭 컨텍스트 메뉴 -->
+<div id="contextMenu" class="hidden"></div>
+
+<footer><a href="https://think-logic.tistory.com/" target="_blank" rel="noopener">think-logic</a></footer>
+
+<script type="application/json" id="viewData">{"theme":"bio","nodeSpacing":3,"highlightLastSignal":true,"loopSignal":false,"labels":{"categories":{"현상":{"name":"문제"},"검증":{"name":"시험·확인"},"조직":{"name":"기관·기업"}},"added":[{"key":"발사","color":"#ec407a"},{"key":"위성","color":"#26c6da"},{"key":"탐사","color":"#9e9d24"},{"key":"활용","color":"#9ccc65"}],"presets":["포함","추정 원인","해결책","활용","영향","검증","비교"]},"lastSignalColor":"#ff6d00","is3D":true,"autoRotate":true,"overviewDepth":0,"spreadBackup":null,"nodes":[{"id":"우주산업","x":1295.3929185902107,"y":519.0045562038824,"z":46.93167578356642,"energy":3,"memo":"뜻: 로켓, 위성, 달 탐사와 우주 자료를 이용하는 산업\n보는 순서: 기본 개념 → 발사체 → 위성 → 달과 화성 → 문제와 대책\n기준: 2026년 12월, 발사 일정은 자주 바뀌므로 최신 발표 확인","category":"기본"},{"id":"우주 기본 개념","x":932.3910957486997,"y":1204.1737182100226,"z":227.79641056198207,"energy":2,"memo":"처음 보는 사람을 위한 용어","category":"기본"},{"id":"우주 경계","x":940.8352419999037,"y":1813.6193570785267,"z":-22.551428831360827,"energy":1,"memo":"뜻: 보통 고도 100km(카르만 선)를 기준으로 봄","category":"기본"},{"id":"궤도","x":616.5990838816514,"y":1564.675854119138,"z":662.3734562318919,"energy":1,"memo":"뜻: 중력에 끌리면서도 옆으로 빠르게 움직여 계속 도는 길","category":"기본"},{"id":"저궤도","x":737.358370880222,"y":1516.0769625133228,"z":-403.0539754858771,"energy":1,"memo":"범위: 대략 고도 2000km 이하\n용도: 통신, 관측, 우주정거장","category":"기본"},{"id":"중궤도","x":552.096676313432,"y":1078.3400628887146,"z":741.205958787024,"energy":1,"memo":"용도: 위치 정보 위성","category":"기본"},{"id":"정지궤도","x":777.8080775790606,"y":1307.8825952027885,"z":890.5842426481611,"energy":1,"memo":"고도: 약 3만 6천km\n특징: 땅에서 보면 한곳에 떠 있음","category":"기본"},{"id":"태양동기궤도","x":734.8450681655002,"y":1827.9110801261766,"z":253.48884875439927,"energy":1,"memo":"특징: 같은 지역을 비슷한 시각에 지남\n용도: 지구 관측","category":"기본"},{"id":"궤도 속도","x":856.7980813547011,"y":898.6198312459981,"z":883.29833711689,"energy":1,"memo":"저궤도: 초속 약 7.8km\n의미: 충돌하면 작은 조각도 위험","category":"기본"},{"id":"탈출 속도","x":426.85677242710625,"y":1614.6624793339904,"z":84.57053178044166,"energy":1,"memo":"지구: 초속 약 11.2km\n뜻: 지구 중력을 벗어나는 데 필요한 속도","category":"기본"},{"id":"무중량 상태","x":1290.8745105566952,"y":624.8569318074408,"z":468.89824997002876,"energy":1,"memo":"이유: 중력이 없어서가 아니라 함께 떨어지고 있기 때문","category":"기본"},{"id":"진공","x":317.10541671053613,"y":1138.6484999904662,"z":229.13898682183734,"energy":1,"memo":"뜻: 공기가 거의 없는 상태\n영향: 대류로 식힐 수 없음","category":"기본"},{"id":"태양풍","x":620.4662437702087,"y":802.2733630064863,"z":462.25874634481687,"energy":1,"memo":"뜻: 태양에서 나오는 입자 흐름","category":"기본"},{"id":"우주 방사선","x":953.3469063863943,"y":806.5493511677422,"z":-202.62519964878945,"energy":1,"memo":"위험: 사람과 전자 부품 손상","category":"기본"},{"id":"라그랑주 점","x":1419.5186644542557,"y":948.735411641961,"z":-160.12849714972455,"energy":1,"memo":"뜻: 두 천체의 힘이 균형을 이루는 곳\n용도: 우주망원경","category":"기본"},{"id":"중력 도움","x":1207.4553108951418,"y":857.2607651972683,"z":824.1536469872608,"energy":1,"memo":"뜻: 행성 중력을 이용해 속도와 방향을 바꿈","category":"기본"},{"id":"발사 가능 시간대","x":833.6829144443868,"y":1203.8417863961672,"z":-405.23534791847277,"energy":1,"memo":"뜻: 목표 궤도와 날씨가 맞는 시간","category":"기본"},{"id":"우주 경제","x":853.853373479748,"y":1729.8515988013858,"z":580.4876945070218,"energy":1,"memo":"뜻: 발사, 위성, 자료, 서비스까지 포함한 경제 활동","category":"기본"},{"id":"뉴 스페이스","x":663.7163440675504,"y":1656.4643732690768,"z":-211.43912737286172,"energy":1,"memo":"뜻: 민간 기업이 주도하는 우주 산업 흐름","category":"기본"},{"id":"올드 스페이스","x":1126.7259678685707,"y":1334.2097279413613,"z":-378.5590749609923,"energy":1,"memo":"뜻: 정부가 주도하고 기업이 맡아 만들던 방식","category":"기본"},{"id":"우주 기상","x":1390.1958620066594,"y":909.3716003247993,"z":63.99669151429641,"energy":1,"memo":"뜻: 태양 활동이 지구와 위성에 주는 영향","category":"기본"},{"id":"발사체","x":1639.333088800903,"y":1149.0100518428667,"z":44.80151207815707,"energy":2,"memo":"사람과 위성을 우주로 보내는 로켓","category":"발사"},{"id":"로켓 원리","x":2100.108783773931,"y":1515.882437496944,"z":200.97071790727009,"energy":1,"memo":"뜻: 가스를 뒤로 내뿜고 그 반작용으로 앞으로 감","category":"발사"},{"id":"다단 로켓","x":1797.348833180862,"y":1752.312402511839,"z":-254.7361916462286,"energy":1,"memo":"뜻: 쓴 단을 버려 무게를 줄임","category":"발사"},{"id":"재사용 발사체","x":1548.4712028675008,"y":584.9858900600049,"z":261.745445584827,"energy":1,"memo":"뜻: 1단 등을 회수해 다시 씀\n효과: 비용과 간격 감소","category":"발사"},{"id":"수직 착륙","x":1833.8531813115105,"y":1060.0408385383475,"z":577.578008824641,"energy":1,"memo":"뜻: 엔진을 다시 켜 똑바로 내려앉음","category":"발사"},{"id":"탑재 중량","x":1233.4557560080502,"y":1030.9635516650576,"z":424.06223738164516,"energy":1,"memo":"뜻: 목표 궤도까지 실어 나를 수 있는 무게","category":"발사"},{"id":"페어링","x":1418.7227564888137,"y":749.092033544721,"z":-509.3160880859067,"energy":1,"memo":"역할: 올라가는 동안 위성을 공기 힘과 열에서 보호\n확인: 분리","category":"발사"},{"id":"추진제","x":1902.2591879496015,"y":1726.6989699618298,"z":214.058218429152,"energy":1,"memo":"예: 연료와 산화제\n특징: 로켓 무게의 대부분","category":"발사"},{"id":"액체 엔진","x":1725.142880236747,"y":1429.260281065386,"z":656.1744935707128,"energy":1,"memo":"장점: 조절과 재점화\n단점: 복잡한 배관과 펌프","category":"발사"},{"id":"고체 로켓","x":1619.2486884744965,"y":1764.7658281906633,"z":177.2829410793538,"energy":1,"memo":"장점: 보관과 즉시 발사\n단점: 한번 켜면 조절 어려움","category":"발사"},{"id":"메탄 엔진","x":1915.4858373861573,"y":875.9679449365683,"z":-224.46793650054346,"energy":1,"memo":"장점: 그을음이 적어 재사용에 유리","category":"발사"},{"id":"등유 엔진","x":2091.253002354473,"y":1454.7636116287524,"z":-339.93044757537854,"energy":1,"memo":"장점: 연료 밀도가 높음\n단점: 그을음","category":"발사"},{"id":"수소 엔진","x":1365.5091797619184,"y":960.0164518260113,"z":-573.129321444663,"energy":1,"memo":"장점: 효율이 높음\n단점: 매우 차갑고 부피가 큼","category":"발사"},{"id":"터보펌프","x":1587.9268645131435,"y":784.9929596481487,"z":596.8468379421813,"energy":1,"memo":"역할: 연료를 고압으로 엔진에 보냄\n과제: 고속 회전과 온도 차이","category":"발사"},{"id":"연소 불안정","x":1422.1892321131206,"y":899.3244035135021,"z":545.5542160390719,"energy":1,"memo":"뜻: 엔진 안 압력이 심하게 떨리는 현상","category":"발사"},{"id":"비추력","x":1762.6791906712572,"y":1409.5649994316277,"z":-575.2566501230044,"energy":1,"memo":"뜻: 연료를 얼마나 효율적으로 쓰는지 나타내는 값","category":"발사"},{"id":"발사장","x":1510.8132394541967,"y":571.7648361333206,"z":-232.91284524900848,"energy":1,"memo":"조건: 안전 구역, 날씨, 방향\n예: 나로우주센터","category":"발사"},{"id":"소형 발사체","x":1965.2134147546947,"y":1461.4800374106965,"z":473.45657109493595,"energy":1,"memo":"용도: 작은 위성을 원하는 때와 궤도로","category":"발사"},{"id":"합승 발사","x":1612.6833545386728,"y":1046.4887274115115,"z":744.3071486913537,"energy":1,"memo":"뜻: 여러 위성을 한 로켓에 함께 실음\n장점: 저렴\n단점: 일정과 궤도 선택","category":"발사"},{"id":"공중 발사","x":2219.077785819043,"y":1132.1131730677248,"z":54.309647957193924,"energy":1,"memo":"뜻: 비행기에서 로켓을 떨어뜨려 발사","category":"발사"},{"id":"위성","x":1237.1324760375435,"y":1188.7296548623212,"z":193.8637884055966,"energy":2,"memo":"우주에서 일하는 장치","category":"위성"},{"id":"인공위성 구조","x":1280.7344970913769,"y":1644.9586226407102,"z":-372.0538711718104,"energy":1,"memo":"구성: 본체(버스) + 임무 장비(탑재체)","category":"위성"},{"id":"위성 버스","x":1328.7614510865835,"y":1800.3848606504675,"z":214.52120109393545,"energy":1,"memo":"역할: 전원, 자세, 통신, 온도 관리","category":"위성"},{"id":"탑재체","x":1064.0033320046775,"y":1669.9403416515477,"z":180.29612436218244,"energy":1,"memo":"예: 카메라, 레이더, 통신 장비","category":"위성"},{"id":"태양전지판","x":1009.1074055742968,"y":689.5764096123679,"z":564.7733010663499,"energy":1,"memo":"역할: 전기 생산\n확인: 펼침 장치","category":"위성"},{"id":"위성 배터리","x":867.4566502874445,"y":1017.0158513422663,"z":-196.92694709871378,"energy":1,"memo":"역할: 그늘에서 전기 공급\n확인: 많은 충방전","category":"위성"},{"id":"자세 제어","x":969.3741649471712,"y":878.0687262958172,"z":656.508706787892,"energy":1,"memo":"뜻: 원하는 방향을 향하게 함\n부품: 반작용 휠, 자이로","category":"위성"},{"id":"반작용 휠","x":777.6607669114737,"y":1220.0604862111272,"z":516.9323982281784,"energy":1,"memo":"뜻: 바퀴 회전으로 위성 방향을 바꿈","category":"위성"},{"id":"별 추적기","x":1263.8510833630294,"y":1437.9558811244651,"z":744.4147803292337,"energy":1,"memo":"뜻: 별 위치를 보고 방향을 계산","category":"위성"},{"id":"열 제어","x":669.5711542059094,"y":1153.1296575260533,"z":359.20430257566267,"energy":1,"memo":"방법: 단열재, 방열판, 히터","category":"위성"},{"id":"다층 단열재","x":1089.989005300364,"y":1283.8561587361478,"z":799.2957226075675,"energy":1,"memo":"뜻: 얇은 반사막을 여러 겹 쌓은 금빛·은빛 단열재","category":"위성"},{"id":"전기 추진","x":1082.2574856208046,"y":1664.763893372071,"z":-219.09955806759052,"energy":1,"memo":"장점: 연료 효율이 높음\n단점: 힘이 작아 오래 걸림","category":"위성"},{"id":"궤도 유지","x":1395.5682760409452,"y":1193.7033328637983,"z":-425.46655167627193,"energy":1,"memo":"방법: 추진기로 높이와 위치를 조금씩 수정","category":"위성"},{"id":"위성 수명","x":1465.0311229335737,"y":1707.0902987251252,"z":-151.56274560328646,"energy":1,"memo":"결정: 연료, 배터리, 방사선, 부품","category":"위성"},{"id":"소형 위성","x":1370.1455700620236,"y":1180.7586040196045,"z":893.2950573017506,"energy":1,"memo":"장점: 싸고 빨리 제작\n단점: 수명과 성능","category":"위성"},{"id":"큐브위성","x":1447.390332598275,"y":1659.7829268325386,"z":555.3858915083509,"energy":1,"memo":"뜻: 10cm 정육면체 단위로 만든 작은 위성\n용도: 교육, 기술 시험","category":"위성"},{"id":"위성 군집","x":1113.6418214743894,"y":1643.3855575898028,"z":500.31603295844974,"energy":1,"memo":"뜻: 많은 위성이 함께 하나의 서비스 제공","category":"위성"},{"id":"위성 간 레이저 통신","x":1321.2859355457038,"y":760.2873154040213,"z":-284.9620762756746,"energy":1,"memo":"장점: 빠르고 지상국 의존 감소","category":"위성"},{"id":"위성 양산","x":1618.691792381891,"y":774.5808967283206,"z":244.69096747367007,"energy":1,"memo":"방법: 자동차처럼 표준 부품과 조립 라인","category":"위성"},{"id":"위성 폐기","x":1071.8481542838488,"y":614.1332725925672,"z":14.543065162848528,"energy":1,"memo":"방법: 대기권 진입 또는 무덤 궤도로 이동","category":"위성"},{"id":"위성 서비스","x":450.8446732635138,"y":942.8264758184123,"z":127.85753197734816,"energy":2,"memo":"생활에서 쓰는 우주 기술","category":"활용"},{"id":"저궤도 위성통신","x":591.6839765693442,"y":1495.3672351757668,"z":170.12117811312172,"energy":1,"memo":"예: 스타링크, 원웹\n장점: 지연이 짧고 오지 연결","category":"활용"},{"id":"정지궤도 통신위성","x":238.94015999291452,"y":1274.4847256351754,"z":617.4899196464752,"energy":1,"memo":"장점: 넓은 지역\n단점: 신호가 멀어 지연","category":"활용"},{"id":"휴대폰 직접 연결","x":1018.0084459261461,"y":1209.263227671091,"z":379.7829995595267,"energy":1,"memo":"뜻: 별도 안테나 없이 휴대폰이 위성과 통신(D2D)\n확인: 지원 기기와 속도","category":"활용"},{"id":"GPS","x":19.92331346161596,"y":867.5239908270842,"z":556.2084624227823,"energy":1,"memo":"뜻: 위성 신호로 위치와 시각을 계산하는 미국 시스템","category":"활용"},{"id":"한국형 위성항법(KPS)","x":-132.30231744854788,"y":885.6622621127968,"z":-33.27448251365129,"energy":1,"memo":"목표: 한반도 주변의 정밀 위치 서비스\n확인: 구축 일정","category":"활용"},{"id":"지구 관측 위성","x":745.6395214482003,"y":1334.7655275327074,"z":-76.98208683208257,"energy":1,"memo":"용도: 지도, 환경, 재난, 국방","category":"활용"},{"id":"합성개구레이더(SAR)","x":531.5627696615151,"y":790.1862483658997,"z":-377.85339386123457,"energy":1,"memo":"장점: 밤과 구름에서도 관측","category":"활용"},{"id":"초분광 관측","x":386.17711207030135,"y":842.7489227198525,"z":759.7438199342502,"energy":1,"memo":"뜻: 빛을 잘게 나눠 물질과 식물 상태를 봄","category":"활용"},{"id":"농업 관측","x":-62.40813695729463,"y":1052.4052104888679,"z":382.7278672833866,"energy":1,"memo":"용도: 작물 상태, 가뭄, 수확 예상","category":"활용"},{"id":"재난 감시","x":-34.581212301042854,"y":929.4773520444463,"z":-353.9868438724711,"energy":1,"memo":"용도: 산불, 홍수, 지진 피해 확인","category":"활용"},{"id":"기상 위성","x":189.81679306000214,"y":673.1100043525229,"z":614.5839326743678,"energy":1,"memo":"용도: 구름과 태풍 추적\n예: 천리안","category":"활용"},{"id":"온실가스 감시","x":152.66578321301046,"y":1407.1941614643174,"z":-152.43126158376066,"energy":1,"memo":"용도: 메탄 누출과 탄소 배출 확인","category":"활용"},{"id":"해양 감시","x":79.96653415430849,"y":543.9090969580778,"z":58.093673074719675,"energy":1,"memo":"용도: 불법 조업, 기름 유출, 선박 추적","category":"활용"},{"id":"항공기 인터넷","x":326.82125014593754,"y":1343.27707893316,"z":-370.93905515653296,"energy":1,"memo":"방식: 위성으로 비행기 안 통신 제공","category":"활용"},{"id":"자율주행 위치 보정","x":219.9672371974066,"y":971.0374225974828,"z":-506.6954251136497,"energy":1,"memo":"용도: 차선 수준 위치 계산","category":"활용"},{"id":"위성 영상 분석 AI","x":304.9074033493775,"y":1484.7343871765931,"z":359.94775134386936,"energy":1,"memo":"용도: 건물, 배, 변화 자동 찾기","category":"활용"},{"id":"금융·물류 분석","x":-68.2596398271148,"y":1229.860828693342,"z":13.617922893500108,"energy":1,"memo":"예: 항구, 재고, 공사 진행 추정","category":"활용"},{"id":"국방 정찰","x":783.0751468748011,"y":447.34555063092984,"z":157.04895724790828,"energy":1,"memo":"용도: 군사 시설과 움직임 감시","category":"활용"},{"id":"시각 동기화","x":-124.05125085213476,"y":630.7680379595515,"z":73.94579215041368,"energy":1,"memo":"용도: 통신망, 전력망, 금융의 정확한 시간","category":"활용"},{"id":"달과 화성 탐사","x":1674.858079347954,"y":57.75240196772042,"z":-250.441019267323,"energy":2,"memo":"사람과 로봇이 더 멀리 가는 계획","category":"탐사"},{"id":"아르테미스 계획","x":2079.177060102441,"y":14.514712630425198,"z":-689.9043117713494,"energy":1,"memo":"뜻: 미국이 여러 나라와 함께 달에 다시 가는 계획","category":"탐사"},{"id":"아르테미스 2호","x":1287.3371740760015,"y":-430.80275737141346,"z":-320.0683118120864,"energy":1,"memo":"내용: 2026년 사람이 50여 년 만에 달 주변을 비행했다는 보도","category":"탐사"},{"id":"아르테미스 3호","x":1847.6120438345154,"y":372.6878322858053,"z":262.287505226206,"energy":1,"memo":"변경: 달 착륙에서 지구 저궤도 시험으로 바뀌었다는 보도\n확인: 이후 일정","category":"탐사"},{"id":"오리온 우주선","x":1645.2248304547734,"y":-371.3935447582394,"z":161.51951803620898,"energy":1,"memo":"역할: 사람을 달 근처로 보내고 돌아오게 함","category":"탐사"},{"id":"SLS","x":1741.5377820148885,"y":15.765950572506116,"z":343.37132010222626,"energy":1,"memo":"뜻: NASA의 대형 달 로켓","category":"탐사"},{"id":"달 착륙선","x":1783.9959523586901,"y":624.7714570591429,"z":-284.5161588392019,"energy":1,"memo":"개발: 스페이스X, 블루오리진\n과제: 우주 급유와 착륙 안정","category":"탐사"},{"id":"달 남극","x":1628.7017930957422,"y":511.46828944865365,"z":-621.8002344222189,"energy":1,"memo":"이유: 얼음과 햇빛이 비교적 오래 드는 곳","category":"탐사"},{"id":"달 얼음","x":1979.8258969077044,"y":480.8839399834465,"z":-85.09464812355293,"energy":1,"memo":"용도: 식수, 산소, 연료 가능성\n확인: 양과 채굴 방법","category":"탐사"},{"id":"달 먼지","x":1446.798103235674,"y":-44.672508685523724,"z":-815.7960687062276,"energy":1,"memo":"문제: 날카롭고 잘 달라붙음\n영향: 관절, 실링, 폐","category":"탐사"},{"id":"달의 밤","x":1564.8850072577043,"y":292.6384690368141,"z":334.6079293247151,"energy":1,"memo":"특징: 약 14일\n과제: 추위와 전력","category":"탐사"},{"id":"달 기지","x":1388.8075411226534,"y":379.15825674630355,"z":-585.989424634684,"energy":1,"memo":"필요: 전기, 물, 방사선 보호, 통신","category":"탐사"},{"id":"다누리","x":1991.6971798074383,"y":115.63602730530926,"z":335.25752840964293,"energy":1,"memo":"뜻: 한국 첫 달 궤도선, 2022년 발사","category":"탐사"},{"id":"한국 달 착륙선","x":1857.879124336794,"y":-416.5813257936845,"z":93.37589005091708,"energy":1,"memo":"목표: 2030년대 초 자체 착륙\n확인: 최신 계획","category":"탐사"},{"id":"창어 계획","x":2224.0953143031634,"y":283.85059174346515,"z":-137.35410401921277,"energy":1,"memo":"뜻: 중국 달 탐사\n성과: 달 뒷면 시료 회수","category":"탐사"},{"id":"찬드라얀 3호","x":2110.187928584586,"y":257.8419548672324,"z":-764.2149807970766,"energy":1,"memo":"성과: 2023년 인도의 달 남극 부근 착륙","category":"탐사"},{"id":"화성 탐사 로버","x":1668.311520114382,"y":60.47488882932757,"z":-943.7090689948885,"energy":1,"memo":"예: 퍼서비어런스\n역할: 암석과 옛 생명 흔적 조사","category":"탐사"},{"id":"유인 화성 탐사","x":2158.721314290443,"y":129.3568508828347,"z":-181.84809362336136,"energy":1,"memo":"과제: 긴 비행, 방사선, 식량, 귀환","category":"탐사"},{"id":"현지 자원 활용","x":1896.7602711558927,"y":357.89533351060487,"z":-671.648936719949,"energy":1,"memo":"뜻: 달과 화성의 물질로 물, 산소, 건축재 생산","category":"탐사"},{"id":"화성 착륙","x":1747.387852504066,"y":-243.9719335552361,"z":-821.6374912894961,"energy":1,"memo":"어려움: 얇은 대기 때문에 낙하산만으로 부족","category":"탐사"},{"id":"과학 탐사","x":2217.590544183828,"y":483.70464904804464,"z":124.55442717815937,"energy":2,"memo":"우주를 이해하는 연구","category":"탐사"},{"id":"제임스 웹 우주망원경","x":1994.3417301587344,"y":572.6012028503679,"z":-383.32751954148125,"energy":1,"memo":"역할: 적외선으로 먼 은하와 외계 행성 관측","category":"탐사"},{"id":"허블 우주망원경","x":2551.3688501657107,"y":823.4772608005569,"z":-330.55649863059097,"energy":1,"memo":"특징: 1990년 발사, 오래 관측 중","category":"탐사"},{"id":"외계 행성","x":2549.8205201140954,"y":206.45797287696885,"z":-174.7570422827956,"energy":1,"memo":"뜻: 태양이 아닌 별을 도는 행성","category":"탐사"},{"id":"생명 흔적 탐색","x":2605.4334861144007,"y":212.82477988552515,"z":465.34675237050334,"energy":1,"memo":"방법: 물, 대기 성분, 유기물 확인","category":"탐사"},{"id":"유로파 탐사","x":2765.5023402796046,"y":741.681826432095,"z":228.87050992278182,"energy":1,"memo":"이유: 얼음 아래 바다가 있을 가능성","category":"탐사"},{"id":"소행성 시료 회수","x":2209.8745106579904,"y":386.8372719139886,"z":815.2598199906699,"energy":1,"memo":"예: 오시리스-렉스, 하야부사2","category":"탐사"},{"id":"소행성 방어","x":2682.8360343752825,"y":826.5931587599251,"z":-95.96624587674481,"energy":1,"memo":"예: DART가 충돌로 궤도를 바꾸는 시험 성공","category":"탐사"},{"id":"소행성 충돌 위험","x":2496.937468102361,"y":442.12715666428284,"z":-550.0502924851517,"energy":1,"memo":"확인: 관측이 늘면 예상 확률이 달라짐","category":"탐사"},{"id":"심우주 탐사선","x":1709.7164684229076,"y":511.5008627411345,"z":559.6103442628691,"energy":1,"memo":"예: 보이저\n과제: 먼 거리 통신과 전원","category":"탐사"},{"id":"태양 탐사","x":1970.6694831568927,"y":955.9846854018969,"z":340.4203095534666,"energy":1,"memo":"예: 파커 태양 탐사선\n목적: 태양풍 이해","category":"탐사"},{"id":"중력파","x":2579.3412322586,"y":-53.256115535388155,"z":31.04813063307604,"energy":1,"memo":"뜻: 큰 질량이 움직일 때 생기는 시공간의 떨림","category":"탐사"},{"id":"블랙홀 관측","x":2794.864776862883,"y":340.1327282104152,"z":-125.07279727360417,"energy":1,"memo":"방법: 여러 전파망원경을 이어 촬영","category":"탐사"},{"id":"암흑물질","x":2818.7237658069002,"y":383.4710537802269,"z":223.13132329802482,"energy":1,"memo":"뜻: 보이지 않지만 중력으로 존재를 짐작하는 물질","category":"탐사"},{"id":"유클리드 망원경","x":2565.0456950165776,"y":807.348819624394,"z":541.798044076068,"energy":1,"memo":"역할: 은하 분포로 우주 구조 연구","category":"탐사"},{"id":"우주정거장 실험","x":2576.4677607902213,"y":545.3888619291596,"z":-349.4594306222826,"energy":1,"memo":"예: 결정 성장, 약물, 재료, 생물","category":"탐사"},{"id":"우주 식물 재배","x":2528.5067787379417,"y":18.70184585663758,"z":294.3975193750379,"energy":1,"memo":"목적: 장기 비행의 식량과 산소","category":"탐사"},{"id":"우주 의학","x":2166.500929522412,"y":-85.58672987622161,"z":177.21116763493814,"energy":1,"memo":"주제: 뼈, 근육, 시력, 방사선","category":"탐사"},{"id":"누리호 과학 위성","x":2308.921912976468,"y":182.9368230660762,"z":-450.1726781229835,"energy":1,"memo":"예: 오로라와 우주 환경 관측 위성 탑재","category":"탐사"},{"id":"시민 과학","x":2532.8402474852887,"y":458.21702089765296,"z":698.2511708921041,"energy":1,"memo":"방법: 누구나 공개 자료로 천체 찾기에 참여","category":"탐사"},{"id":"기구와 소재 설계","x":846.7221995320406,"y":685.6386195122867,"z":-409.27572690610583,"energy":2,"memo":"우주 장비를 가볍고 튼튼하게 만드는 기술","category":"위성"},{"id":"경량 구조","x":1058.305632315266,"y":1158.5369622938435,"z":-202.31074304498213,"energy":1,"memo":"방법: 허니콤 패널, 얇은 벽, 격자 구조","category":"위성"},{"id":"탄소복합재","x":693.4006014685283,"y":1201.7068958777281,"z":-712.2568747417091,"energy":1,"memo":"장점: 가볍고 단단함, 온도 변형 작음","category":"위성"},{"id":"알루미늄 리튬 합금","x":994.1739360853749,"y":1090.602967557134,"z":-855.3386853510414,"energy":1,"memo":"용도: 로켓 연료탱크","category":"위성"},{"id":"티타늄","x":381.7560596940602,"y":752.7862203545079,"z":-822.3972059284814,"energy":1,"memo":"용도: 강도가 필요한 고온·저온 부품","category":"위성"},{"id":"3D 프린팅 엔진 부품","x":977.0973353782351,"y":853.5193455549041,"z":197.93635312535537,"energy":1,"memo":"장점: 부품 수와 제작 시간 감소","category":"위성"},{"id":"전개 장치","x":310.36075207836706,"y":611.1097221464554,"z":-124.3418712557345,"energy":1,"memo":"뜻: 접었다가 우주에서 펼치는 구조","category":"위성"},{"id":"힌지와 스프링","x":640.5666522890357,"y":1118.7673315618385,"z":-61.08700574817195,"energy":1,"memo":"확인: 마찰, 온도, 펼치는 힘 여유","category":"위성"},{"id":"고체 윤활","x":1006.671064759738,"y":771.7254000474572,"z":-1040.5201497852609,"energy":1,"memo":"이유: 일반 기름은 진공에서 증발","category":"위성"},{"id":"가스 방출 시험","x":569.2448944846755,"y":992.5333630432594,"z":-872.6521451773216,"energy":1,"memo":"뜻: 재료에서 나온 가스가 렌즈를 흐리지 않는지 확인","category":"위성"},{"id":"광학계 오염","x":546.7599124967553,"y":390.30756984240105,"z":-926.2787197042783,"energy":1,"memo":"영향: 사진이 흐려지고 빛 투과 감소","category":"위성"},{"id":"열변형 설계","x":743.0511997929083,"y":677.7575671527088,"z":291.8118660288691,"energy":1,"memo":"방법: 늘어남이 작은 재료와 유연 지지","category":"위성"},{"id":"방열판","x":439.1280953568571,"y":1060.6002529354562,"z":-343.0840677867205,"energy":1,"memo":"역할: 열을 빛 형태로 우주에 내보냄","category":"위성"},{"id":"진동 여유 설계","x":492.8968422768749,"y":770.7824779858871,"z":181.02364200377949,"energy":1,"memo":"확인: 구조와 로켓의 떨림이 겹치지 않게","category":"위성"},{"id":"볼트 풀림 방지","x":326.6789575734873,"y":853.1882386061641,"z":-143.0192519591073,"energy":1,"memo":"방법: 잠금 너트, 접착제, 토크 관리","category":"위성"},{"id":"연료탱크","x":704.4295047496498,"y":650.3948129207863,"z":-1041.9688980519359,"energy":1,"memo":"확인: 압력, 저온, 용접, 출렁임","category":"위성"},{"id":"내열 타일","x":1043.5859558485156,"y":296.79542953706493,"z":43.73091709395136,"energy":1,"memo":"역할: 재진입 때 우주선 보호","category":"위성"},{"id":"우주복","x":1293.7856004900043,"y":121.30025609865164,"z":-172.8533546822276,"energy":1,"memo":"역할: 산소, 압력, 온도, 충격 보호\n과제: 관절 움직임","category":"위성"},{"id":"방사선 차폐재","x":1059.5644540066069,"y":1200.3419819055994,"z":-690.343557548649,"energy":1,"memo":"방법: 수소가 많은 재료, 물, 흙 활용","category":"위성"},{"id":"도킹 장치","x":1128.046485800577,"y":471.9145430693983,"z":-1009.2701443552056,"energy":1,"memo":"역할: 우주선끼리 맞물려 연결\n확인: 정렬과 기밀","category":"위성"},{"id":"문제 현상","x":950.7793432874718,"y":228.64475948222903,"z":-106.3888733291672,"energy":2,"memo":"발사와 운용에서 생기는 문제","category":"현상"},{"id":"발사 실패","x":1358.0591440830563,"y":-174.60033901342285,"z":-70.60901776293572,"energy":1,"memo":"영향: 위성 손실과 일정 지연","category":"현상"},{"id":"발사 연기","x":879.0423059721801,"y":625.1991480057724,"z":-556.9239426621006,"energy":1,"memo":"이유: 날씨, 누설, 센서 이상\n관점: 멈추는 판단도 안전 활동","category":"현상"},{"id":"엔진 고장","x":1273.1658041735411,"y":295.5623821376431,"z":417.583988157119,"energy":1,"memo":"영향: 힘 부족과 궤도 진입 실패","category":"현상"},{"id":"연료 누설","x":1023.7125469695154,"y":343.55802840781536,"z":-657.2773517788257,"energy":1,"memo":"위험: 폭발과 발사 중단","category":"현상"},{"id":"단 분리 실패","x":1225.5144035279177,"y":71.01982873753262,"z":-644.4847956747307,"energy":1,"memo":"영향: 다음 엔진을 못 켜거나 충돌","category":"현상"},{"id":"재진입 열","x":1358.539532129032,"y":-161.22493835015518,"z":-331.9646434454893,"energy":1,"memo":"이유: 앞쪽 공기가 강하게 눌리며 뜨거워짐","category":"현상"},{"id":"태양전지판 미전개","x":597.0448934606977,"y":239.73395633946637,"z":327.5509996301558,"energy":1,"memo":"영향: 전기 부족으로 임무 축소","category":"현상"},{"id":"전력 부족","x":1083.1828315995683,"y":642.3827175875405,"z":278.2029043304077,"energy":1,"memo":"영향: 장비 정지와 온도 저하","category":"현상"},{"id":"위성 과열","x":516.6712203540654,"y":600.1991709490286,"z":101.97868466154637,"energy":1,"memo":"영향: 부품 수명 감소","category":"현상"},{"id":"자세 제어 상실","x":871.3829009678147,"y":783.3366593855396,"z":40.008687359303124,"energy":1,"memo":"영향: 통신과 발전 불가","category":"현상"},{"id":"전자 부품 오류","x":514.4312697765315,"y":492.4693214934109,"z":-506.1138367175625,"energy":1,"memo":"증상: 저장값이 바뀌거나 재시작","category":"현상"},{"id":"통신 지연","x":1479.3600366451517,"y":207.08509369722358,"z":68.06171138478167,"energy":1,"memo":"예: 화성까지 신호가 가는 데 수분 이상","category":"현상"},{"id":"위성 궤도 저하","x":1106.0448557194368,"y":650.423037477768,"z":-474.37184944326077,"energy":1,"memo":"이유: 희박한 공기 저항이 커짐","category":"현상"},{"id":"우주 쓰레기 충돌","x":902.6235886996138,"y":385.982838241038,"z":559.9834787909368,"energy":1,"memo":"영향: 위성 파괴와 더 많은 조각 발생","category":"현상"},{"id":"빛 공해","x":583.3850824140262,"y":0.4334898947742584,"z":319.43003290040446,"energy":1,"memo":"뜻: 많은 위성이 하늘 관측을 방해","category":"현상"},{"id":"전파 간섭","x":1115.9711228186302,"y":-319.2355723653298,"z":80.44677384130557,"energy":1,"memo":"뜻: 서로 다른 통신 신호가 방해","category":"현상"},{"id":"뼈와 근육 약화","x":1549.1374517083862,"y":81.29549289132018,"z":176.54703791668365,"energy":1,"memo":"이유: 몸무게를 지탱할 일이 줄어듦","category":"현상"},{"id":"장비 마모","x":958.0596730627901,"y":205.18790585323345,"z":-848.1306956273297,"energy":1,"memo":"예: 달 먼지로 관절과 실링 손상","category":"현상"},{"id":"개발 일정 지연","x":1082.799880772924,"y":104.20798064035706,"z":456.68833551349945,"energy":1,"memo":"예: 엔진 시험 실패와 부품 재설계","category":"현상"},{"id":"문제 원인","x":840.8358781165603,"y":162.5556494901568,"z":309.6982849643812,"energy":2,"memo":"문제가 생기는 배경","category":"원인"},{"id":"발사 진동","x":274.6036938317579,"y":226.86620079127565,"z":22.00027098912666,"energy":1,"memo":"결과: 볼트 풀림, 납땜 균열","category":"원인"},{"id":"온도 차이","x":802.7422999082056,"y":416.4746149113795,"z":872.9851842058657,"energy":1,"memo":"결과: 햇빛과 그늘에서 크게 늘고 줄어듦","category":"원인"},{"id":"극저온 수축","x":608.9056799900719,"y":-96.20462054966652,"z":-217.59459358396336,"energy":1,"memo":"결과: 연결부 틈 발생","category":"원인"},{"id":"용접 결함","x":576.5477143019831,"y":128.40928032125476,"z":-264.1317058125831,"energy":1,"memo":"결과: 압력에서 균열 성장","category":"원인"},{"id":"이물 혼입","x":995.0450393354695,"y":188.49978623328576,"z":954.5407822075703,"energy":1,"memo":"결과: 밸브와 펌프 손상","category":"원인"},{"id":"소프트웨어 실수","x":931.3349234507773,"y":209.8052741741483,"z":-277.7959034947713,"energy":1,"memo":"예: 단위 혼동, 시각 오류","category":"원인"},{"id":"시험 조건 부족","x":692.4764028106714,"y":-361.0202725918066,"z":132.4948493929325,"energy":1,"memo":"결과: 우주에서 처음 문제 발견","category":"원인"},{"id":"단일 고장점","x":709.2088960222832,"y":302.52246948982184,"z":-313.0758582905345,"energy":1,"memo":"뜻: 하나의 부품 고장으로 전체 실패","category":"원인"},{"id":"위성 수 급증","x":1058.6654873362384,"y":-176.48414937278258,"z":744.784429217523,"energy":1,"memo":"결과: 가까운 접근과 전파 사용 증가","category":"원인"},{"id":"반사되는 표면","x":548.9103450762715,"y":413.17555334259055,"z":811.640468760067,"energy":1,"memo":"결과: 햇빛이 지상으로 반사","category":"원인"},{"id":"버려진 로켓 단","x":329.81019636238466,"y":238.10981739787582,"z":740.0666693957288,"energy":1,"memo":"결과: 오래 떠다니며 위험","category":"원인"},{"id":"위성 요격 시험","x":693.5229235145512,"y":-45.12848244278894,"z":927.8605767393508,"energy":1,"memo":"결과: 많은 파편 발생","category":"원인"},{"id":"태양 폭풍","x":838.5063993133288,"y":18.98553110890214,"z":-342.665091696892,"energy":1,"memo":"결과: 대기 팽창과 전자 장애","category":"원인"},{"id":"방열 면적 부족","x":358.1176218622236,"y":41.74893330413247,"z":88.09856586548537,"energy":1,"memo":"결과: 열을 충분히 못 내보냄","category":"원인"},{"id":"분리 장치 불량","x":958.956699656327,"y":-276.9837320792619,"z":-162.0318949383443,"energy":1,"memo":"예: 분리 볼트 미작동","category":"원인"},{"id":"높은 발사 비용","x":1273.6625936331818,"y":494.6360618038576,"z":816.9222237091672,"energy":1,"memo":"결과: 작은 회사와 연구자의 기회 감소","category":"원인"},{"id":"높은 제작비","x":1191.1735733208434,"y":407.0848491700956,"z":-88.83569381537833,"energy":1,"memo":"이유: 소량 제작과 많은 시험","category":"원인"},{"id":"부품 공급 지연","x":967.0944884478961,"y":-480.719241101229,"z":389.6279024841678,"energy":1,"memo":"예: 내방사선 칩, 밸브","category":"원인"},{"id":"날씨 악화","x":472.15179931809826,"y":423.865730729257,"z":-84.57399742145137,"energy":1,"memo":"예: 번개, 강풍, 구름","category":"원인"},{"id":"개선 대책","x":490.83108858125445,"y":93.67284159830879,"z":-49.948376738496,"energy":2,"memo":"문제를 줄이는 방법","category":"대책"},{"id":"극저온 실링 설계","x":11.99598248660185,"y":-191.59524753578876,"z":94.88595043615636,"energy":1,"memo":"방법: 온도별 수축 계산과 전용 재질","category":"대책"},{"id":"용접 전수 검사","x":32.444862352029524,"y":50.13935575965022,"z":-535.3818666117819,"energy":1,"memo":"방법: X선과 초음파","category":"대책"},{"id":"청정 조립","x":481.3042593939328,"y":21.548456938607846,"z":619.0744738348529,"energy":1,"memo":"방법: 먼지 관리와 공구 수량 확인","category":"대책"},{"id":"비행 전 모의 실행","x":710.6995644630383,"y":-374.66276894792486,"z":-363.52392770415236,"energy":1,"memo":"방법: 실제 시간표로 소프트웨어 시험","category":"대책"},{"id":"실제처럼 시험하기","x":412.2294731859991,"y":-499.46701732195385,"z":-358.95533328640363,"energy":1,"memo":"원칙: 비행할 상태와 순서 그대로 시험","category":"대책"},{"id":"예비 장치","x":107.52902380030078,"y":480.4501707210557,"z":-426.7775001428005,"energy":1,"memo":"방법: 휠, 컴퓨터, 전원을 둘 이상","category":"대책"},{"id":"충돌 회피 기동","x":1063.0971209200623,"y":5.643364088033861,"z":137.5471199585493,"energy":1,"memo":"방법: 가까운 접근이 예상되면 궤도 변경","category":"대책"},{"id":"어두운 코팅","x":85.628056915046,"y":306.9864750235301,"z":409.3307816642249,"energy":1,"memo":"방법: 반사를 줄이고 각도 조절","category":"대책"},{"id":"로켓 단 회수와 폐기","x":-62.05708762171686,"y":91.78373997912978,"z":270.36363280240477,"energy":1,"memo":"방법: 남은 연료로 대기권에 떨어뜨림","category":"대책"},{"id":"요격 시험 금지 약속","x":198.96013228832206,"y":-108.4847478938526,"z":548.522800265436,"energy":1,"memo":"방법: 나라 간 자발적 중단","category":"대책"},{"id":"우주 기상 예보","x":270.33968676160225,"y":-258.2541861701942,"z":-510.04904505757145,"energy":1,"memo":"방법: 폭풍 전에 장비 보호 모드","category":"대책"},{"id":"방열판 확장","x":714.0246151835374,"y":566.3285611358408,"z":-223.93324695859175,"energy":1,"memo":"방법: 펼치는 방열판과 열 파이프","category":"대책"},{"id":"분리 장치 이중화","x":670.7219257270391,"y":-72.76258827086377,"z":-652.5434130128903,"energy":1,"memo":"방법: 점화선과 신호를 두 갈래로","category":"대책"},{"id":"부품 표준화","x":761.2347793158293,"y":311.9853363398604,"z":-607.7140514656388,"energy":1,"memo":"방법: 검증된 부품을 여러 위성에 사용","category":"대책"},{"id":"핵심 부품 비축","x":487.52114321174474,"y":-547.3781907763115,"z":27.744322438910302,"energy":1,"memo":"방법: 납기가 긴 부품을 미리 구매","category":"대책"},{"id":"진동 절연 장치","x":191.95726115471618,"y":309.2601462212369,"z":-608.9689720252765,"energy":1,"memo":"방법: 위성과 로켓 사이에 완충 구조","category":"대책"},{"id":"예비 발사일","x":-114.80350990551125,"y":215.73317434482746,"z":-162.36022535207434,"energy":1,"memo":"방법: 여러 날짜와 시간대를 확보","category":"대책"},{"id":"우주 쓰레기 제거","x":309.8929278994324,"y":446.9135494351041,"z":429.43749090338156,"energy":1,"memo":"방법: 로봇팔, 그물, 자석\n상태: 실증 단계","category":"대책"},{"id":"우주 운동","x":958.2209624115967,"y":-201.31138861476563,"z":178.25081175645218,"energy":1,"memo":"방법: 매일 근력과 유산소 운동","category":"대책"},{"id":"시험과 품질","x":768.8260447214626,"y":-141.0494231689513,"z":-89.2472922302026,"energy":2,"memo":"우주에서는 고치기 어려워 미리 확인","category":"검증"},{"id":"진동 시험","x":246.4405725932404,"y":-413.60704098047125,"z":95.73719130363791,"energy":1,"memo":"방법: 발사 때 떨림을 재현","category":"검증"},{"id":"음향 시험","x":355.4863126288323,"y":-315.4992281357882,"z":347.3089352856715,"energy":1,"memo":"방법: 큰 소리로 얇은 구조가 견디는지 확인","category":"검증"},{"id":"충격 시험","x":963.462250356208,"y":-511.4875956211336,"z":-627.6187876769752,"energy":1,"memo":"방법: 분리 때 충격 재현","category":"검증"},{"id":"열진공 시험","x":712.1963987450634,"y":-161.55587794192442,"z":614.5001731841611,"energy":1,"memo":"방법: 진공에서 뜨겁고 차갑게 반복","category":"검증"},{"id":"전개 시험","x":612.9271814012511,"y":-417.7119926610898,"z":489.7078959456667,"energy":1,"memo":"방법: 무게를 덜어 주는 장치로 펼침 확인","category":"검증"},{"id":"방사선 시험","x":199.8423777470737,"y":-24.123621551596106,"z":-299.2214424989699,"energy":1,"memo":"방법: 부품에 입자를 쏘아 오류 확인","category":"검증"},{"id":"전자파 시험","x":1096.156801067846,"y":-295.0022735379688,"z":-580.2830969699653,"energy":1,"memo":"확인: 장비끼리 방해하지 않는지","category":"검증"},{"id":"기밀 시험","x":542.3515203775495,"y":18.72424834701136,"z":-779.9953498570347,"energy":1,"memo":"방법: 헬륨으로 작은 누설 찾기","category":"검증"},{"id":"엔진 연소 시험","x":942.565975730554,"y":-232.24202885881868,"z":516.8665481826163,"energy":1,"memo":"방법: 땅에 고정하고 실제 점화","category":"검증"},{"id":"연료 충전 리허설","x":387.4657804900374,"y":265.26708558619066,"z":-443.977046438024,"energy":1,"memo":"방법: 발사 전 전체 순서 연습","category":"검증"},{"id":"무게중심 측정","x":744.3379398064488,"y":312.1073991230826,"z":440.32688763277906,"energy":1,"memo":"이유: 자세 제어 계산에 필요","category":"검증"},{"id":"청정도 관리","x":507.4772890848899,"y":-230.09668601367187,"z":-741.3174433778236,"energy":1,"memo":"기준: 먼지 등급과 작업 복장","category":"검증"},{"id":"기술 성숙도(TRL)","x":881.4246634366218,"y":-770.2373123600007,"z":-84.43351239252087,"energy":1,"memo":"뜻: 기술 준비 수준을 1~9로 나눔","category":"검증"},{"id":"설계 검토회","x":724.1480792581392,"y":-693.2086360199788,"z":-389.15899065190274,"energy":1,"memo":"단계: 요구 → 기본 → 상세 → 비행 준비","category":"검증"},{"id":"공학 모델과 비행 모델","x":738.5045294947615,"y":-736.5040589288344,"z":206.31924190072678,"energy":1,"memo":"뜻: 시험용과 실제 비행용을 나눠 제작","category":"검증"},{"id":"고장 영향 분석(FMEA)","x":919.6855764035107,"y":-175.50450559674312,"z":-739.1984142051207,"energy":1,"memo":"방법: 부품별 고장과 결과를 미리 적음","category":"검증"},{"id":"부품 이력 추적","x":161.95405726243683,"y":-381.22850202774976,"z":-178.93859978227576,"energy":1,"memo":"내용: 재질, 작업자, 시험 결과","category":"검증"},{"id":"비행 자료 분석","x":1230.3569833011431,"y":256.44979465639375,"z":-226.59859315050824,"energy":1,"memo":"방법: 센서 기록으로 다음 비행 개선","category":"검증"},{"id":"재사용 점검","x":1234.54556341346,"y":30.65178552963375,"z":312.6813669176481,"energy":1,"memo":"확인: 균열, 열 손상, 엔진 상태","category":"검증"},{"id":"기관과 기업","x":1941.3460054102254,"y":932.5245548264385,"z":102.09136298881153,"energy":2,"memo":"주요 참여자. 일정과 순위는 최신 자료 확인","category":"조직"},{"id":"NASA","x":2211.240344452076,"y":526.7878803045794,"z":-293.13586574934345,"energy":1,"memo":"역할: 미국의 우주 탐사와 연구","category":"조직"},{"id":"유럽우주국(ESA)","x":2524.12950196295,"y":1156.4389008045198,"z":45.753187467621025,"energy":1,"memo":"역할: 유럽 공동 우주 개발","category":"조직"},{"id":"중국국가항천국","x":2257.332419372888,"y":828.6245664345753,"z":-400.56472345098604,"energy":1,"memo":"역할: 달, 화성, 우주정거장","category":"조직"},{"id":"인도우주연구기구","x":2168.167970348837,"y":900.6703602656454,"z":-625.232741631784,"energy":1,"memo":"특징: 비교적 낮은 비용의 탐사","category":"조직"},{"id":"일본 JAXA","x":2286.4189168337557,"y":953.664090588093,"z":608.2622837989853,"energy":1,"memo":"역할: 소행성 탐사, H3 로켓","category":"조직"},{"id":"우주항공청(KASA)","x":2404.864281656351,"y":608.4272467074198,"z":139.15239663731887,"energy":1,"memo":"역할: 한국 우주 정책과 개발, 2024년 출범","category":"조직"},{"id":"한국항공우주연구원","x":2072.786275068014,"y":657.2358131758675,"z":641.7043832649417,"energy":1,"memo":"역할: 발사체, 위성, 달 탐사 기술","category":"조직"},{"id":"스페이스X","x":1790.5740547853359,"y":671.2816197826781,"z":799.6265801874964,"energy":1,"memo":"특징: 재사용 로켓과 스타링크\n보도: 2026년 상장","category":"조직"},{"id":"블루오리진","x":1986.0955998747968,"y":1139.044000004332,"z":-541.7974456464051,"energy":1,"memo":"특징: 뉴글렌 로켓과 달 착륙선","category":"조직"},{"id":"로켓랩","x":2046.022429479466,"y":982.118823071949,"z":806.4278791844733,"energy":1,"memo":"특징: 일렉트론 소형 로켓과 위성 제작","category":"조직"},{"id":"유나이티드 론치 얼라이언스","x":1722.0059013946386,"y":1173.386535551961,"z":-414.8472122607618,"energy":1,"memo":"특징: 벌컨 로켓, 정부 임무","category":"조직"},{"id":"아리안그룹","x":2228.226823657109,"y":1306.5208445337648,"z":543.7927053469074,"energy":1,"memo":"특징: 유럽 아리안 6 로켓","category":"조직"},{"id":"한화에어로스페이스","x":2301.2970768509886,"y":594.4732690928001,"z":359.0040885026193,"energy":1,"memo":"역할: 누리호 제작과 기술 이전","category":"조직"},{"id":"한국항공우주산업(KAI)","x":2042.4842870241766,"y":460.81115395188573,"z":503.2251608821359,"energy":1,"memo":"역할: 위성과 발사체 조립","category":"조직"},{"id":"쎄트렉아이","x":1340.9842159808218,"y":1172.9954495471502,"z":-18.823176988803553,"energy":1,"memo":"역할: 지구 관측 위성과 카메라","category":"조직"},{"id":"이노스페이스","x":2464.5934359409457,"y":1162.2650365120423,"z":353.68885865072133,"energy":1,"memo":"특징: 하이브리드 소형 발사체 개발","category":"조직"},{"id":"페리지에어로스페이스","x":2298.9122074253187,"y":1461.9648672705932,"z":-46.778249573391506,"energy":1,"memo":"특징: 소형 액체 발사체 개발","category":"조직"},{"id":"컨텍","x":1808.3698523309008,"y":784.50798190551,"z":-542.6605321703132,"energy":1,"memo":"역할: 위성 지상국과 자료 서비스","category":"조직"},{"id":"AST 스페이스모바일","x":1603.372055066914,"y":1338.3974952405188,"z":419.43122475891164,"energy":1,"memo":"특징: 휴대폰 직접 통신 위성","category":"조직"},{"id":"시장과 제도","x":1477.6105711897208,"y":-168.5059630844504,"z":128.189390009568,"energy":2,"memo":"돈, 규칙, 국제 협력. 투자 추천이 아님","category":"조직"},{"id":"스타십","x":1721.4766501181298,"y":274.10568934352335,"z":-241.88339640952313,"energy":1,"memo":"뜻: 스페이스X의 초대형 재사용 로켓\n확인: 시험과 운용 단계","category":"조직"},{"id":"누리호","x":1946.0617691294117,"y":209.53233478147158,"z":54.903397541795634,"energy":1,"memo":"뜻: 한국 기술로 만든 발사체\n과제: 반복 발사와 성능 개선","category":"조직"},{"id":"차세대 발사체","x":1563.1057294156367,"y":-626.8324070093425,"z":581.6552608879344,"energy":1,"memo":"목표: 달 탐사까지 가능한 한국 로켓\n확인: 설계 변경과 일정","category":"조직"},{"id":"지상국","x":1534.471885177558,"y":174.1529845275619,"z":-460.0929354118365,"energy":1,"memo":"역할: 위성과 통신하고 자료를 받음","category":"조직"},{"id":"우주 보험","x":1399.8986012281357,"y":-786.1526321173504,"z":-89.29085192181367,"energy":1,"memo":"범위: 발사 실패와 위성 고장","category":"조직"},{"id":"우주조약","x":2041.7992599928239,"y":-257.4985680090121,"z":-35.722407622448294,"energy":1,"memo":"내용: 우주를 어느 나라도 소유할 수 없다는 원칙","category":"조직"},{"id":"우주 자원 소유권","x":1738.6668420864914,"y":61.84183447933389,"z":-469.15399766675216,"energy":1,"memo":"쟁점: 캐낸 물질을 누가 가질 수 있나","category":"조직"},{"id":"아르테미스 약정","x":1635.9570928440698,"y":-396.08175882927236,"z":-490.37621475626776,"energy":1,"memo":"내용: 평화적 달 탐사 원칙\n참여: 한국 포함","category":"조직"},{"id":"주파수 배분","x":1420.2496893385687,"y":-802.8824918519351,"z":267.48531864257563,"energy":1,"memo":"역할: 국제전기통신연합이 조정","category":"조직"},{"id":"우주 교통 관리","x":1253.094545131869,"y":-390.51400654783004,"z":646.2543012541963,"energy":1,"memo":"필요: 위성 위치 공유와 회피 규칙","category":"조직"},{"id":"발사 허가","x":1867.524287921049,"y":13.726921700276662,"z":-261.26551982246895,"energy":1,"memo":"확인: 안전, 책임, 환경, 비행 경로","category":"조직"},{"id":"위성 5년 내 폐기 규칙","x":1172.7067885678648,"y":6.038800417985418,"z":-359.45660764686863,"energy":1,"memo":"내용: 미국에서 저궤도 위성의 임무 뒤 폐기 기한을 줄인 규칙","category":"조직"},{"id":"우주 기업 상장","x":1530.7913894218023,"y":121.09411102968161,"z":797.3026596039783,"energy":1,"memo":"주의: 매출보다 기대가 앞설 수 있음","category":"조직"},{"id":"정부 선구매","x":1398.7885494574866,"y":-122.0952341834388,"z":833.4863212080533,"energy":1,"memo":"방법: 정부가 서비스 고객이 되어 산업 육성","category":"조직"},{"id":"수출 통제","x":1170.418004686589,"y":-671.431397633204,"z":-141.87666570156486,"energy":1,"memo":"이유: 로켓과 위성 기술의 군사 이용","category":"조직"},{"id":"우주 안보","x":1242.5118093957035,"y":199.55799954966946,"z":619.2218418174349,"energy":1,"memo":"주제: 정찰, 통신 보호, 위성 방어","category":"조직"},{"id":"우주 인력 양성","x":1188.3741525524454,"y":-684.4339377106984,"z":428.467663067167,"energy":1,"memo":"분야: 기계, 전자, 소프트웨어, 품질","category":"조직"},{"id":"지상 장비 시장","x":1412.9933030981833,"y":-456.417513014281,"z":-509.5000979697275,"energy":1,"memo":"예: 안테나, 단말기, 자료 처리","category":"조직"},{"id":"한국 우주 산업 단지","x":1779.603971834594,"y":-66.53888575687894,"z":686.403144438304,"energy":1,"memo":"예: 고흥, 사천, 대전","category":"조직"},{"id":"미래 기술","x":1644.1838350341623,"y":927.7086278334549,"z":-419.57264618711156,"energy":2,"memo":"앞으로 커질 수 있는 분야. 아직 확실하지 않은 것이 많음","category":"활용"},{"id":"우주 급유","x":1719.4716369356454,"y":535.5815074107745,"z":-881.2206499365776,"energy":1,"memo":"뜻: 우주에서 연료를 옮겨 담음\n과제: 극저온 연료 관리","category":"활용"},{"id":"준궤도 비행","x":1335.3108481831646,"y":1419.9671891308994,"z":-246.0597865328857,"energy":1,"memo":"뜻: 우주 경계까지 갔다가 바로 내려옴","category":"활용"},{"id":"우주 관광","x":1587.5784955504105,"y":1162.7243766836157,"z":210.9385806121602,"energy":1,"memo":"과제: 가격, 안전, 환경","category":"활용"},{"id":"민간 우주정거장","x":2283.6053458599267,"y":1127.372222120863,"z":-447.7265760848759,"energy":1,"memo":"배경: 국제우주정거장의 퇴역 준비","category":"활용"},{"id":"국제우주정거장 퇴역","x":1820.5461051541945,"y":1461.746137400286,"z":-251.5573889715936,"energy":1,"memo":"계획: 2030년 무렵 운영 종료 뒤 안전하게 떨어뜨림","category":"활용"},{"id":"미세중력 제조","x":2165.5422412289818,"y":922.1599631070104,"z":-85.5389393435034,"energy":1,"memo":"예: 약물 결정, 특수 광섬유\n과제: 경제성","category":"활용"},{"id":"위성 수리와 연장","x":1521.7163081992994,"y":1473.10227638522,"z":-745.0005845751799,"energy":1,"memo":"방법: 다른 위성이 붙어 연료나 추진 제공","category":"활용"},{"id":"우주 데이터센터","x":1101.9417469405355,"y":813.5983920865124,"z":-707.5045237665753,"energy":1,"memo":"구상: 태양 전기를 쓰는 우주 계산 시설\n과제: 방열, 정비, 발사비","category":"활용"},{"id":"우주 태양광 발전","x":1488.9721632722565,"y":1174.113405133272,"z":-975.4342175396762,"energy":1,"memo":"구상: 우주에서 만든 전기를 전파로 전송\n상태: 실험 단계","category":"활용"},{"id":"소행성 채굴","x":1511.8442099364158,"y":504.59672012484526,"z":-936.4245510603719,"energy":1,"memo":"과제: 비용, 기술, 소유권","category":"활용"},{"id":"핵추진 로켓","x":2094.691644213221,"y":594.49051360182,"z":-758.7038144593896,"energy":1,"memo":"기대: 화성 비행 시간 단축\n과제: 안전과 비용","category":"활용"},{"id":"달 통신망","x":1463.9944516657279,"y":656.4813298015724,"z":7.702989448586623,"energy":1,"memo":"역할: 달 기지와 로버 연결","category":"활용"},{"id":"달 원자로","x":1876.5175171436879,"y":756.4447221543477,"z":133.78312279027253,"energy":1,"memo":"이유: 긴 밤에도 전기 공급","category":"활용"},{"id":"우주 로봇","x":1862.1637357612,"y":1024.882783162033,"z":-981.6959216529842,"energy":1,"memo":"용도: 점검, 조립, 수리","category":"활용"},{"id":"자율 운항 위성","x":1286.0045227207668,"y":415.713793260411,"z":-432.91914236070636,"energy":1,"memo":"뜻: 지상 명령 없이 회피와 관측을 스스로 결정","category":"활용"},{"id":"초저궤도 위성","x":1872.2113586206792,"y":1282.5927774100096,"z":-31.67566739876365,"energy":1,"memo":"장점: 선명한 관측\n과제: 공기 저항","category":"활용"},{"id":"점대점 로켓 수송","x":1551.6504366303477,"y":1393.1655701248078,"z":30.4782026526728,"energy":1,"memo":"구상: 먼 도시를 로켓으로 이동\n과제: 소음, 안전, 비용","category":"활용"},{"id":"우주 제조 건축","x":1735.0537245836092,"y":485.76136263010034,"z":-58.468525354607195,"energy":1,"memo":"방법: 달 흙을 굳혀 구조물 제작","category":"활용"},{"id":"양자 통신 위성","x":1463.2690211636848,"y":867.6911677817291,"z":-954.8740692474026,"energy":1,"memo":"목적: 도청을 알아채는 암호 열쇠 전달","category":"활용"},{"id":"우주에서 사람의 생활","x":1898.363484753989,"y":-145.6984358707675,"z":112.41330613315169,"energy":2,"memo":"우주비행사가 살고 일하는 데 필요한 것","category":"탐사"},{"id":"우주비행사 선발","x":2416.5263075836656,"y":-474.40223818452966,"z":148.9086544071793,"energy":1,"memo":"확인: 건강, 전문성, 팀워크","category":"탐사"},{"id":"우주비행사 훈련","x":2026.4114929488724,"y":-422.5053855724657,"z":619.7846535169363,"energy":1,"memo":"내용: 수중 연습, 비상 상황, 로봇팔","category":"탐사"},{"id":"생명 유지 장치","x":1765.3786859419724,"y":-228.49195915234347,"z":-406.7722027757274,"energy":1,"memo":"역할: 산소 공급, 이산화탄소 제거, 온도 조절","category":"탐사"},{"id":"물 재활용","x":2253.6440348179335,"y":-564.3727011132925,"z":-137.4991939080797,"energy":1,"memo":"방법: 땀, 습기, 소변을 정화","category":"탐사"},{"id":"우주 음식","x":2112.50566018567,"y":-431.9206292988346,"z":-442.64155160368165,"energy":1,"memo":"조건: 가볍고 오래 보관, 부스러기 적음","category":"탐사"},{"id":"선외 활동","x":1464.4929656148997,"y":-226.30660311133863,"z":432.4209880952064,"energy":1,"memo":"뜻: 우주복을 입고 밖에서 작업\n위험: 온도와 미세 파편","category":"탐사"},{"id":"우주 멀미","x":1749.9418576050389,"y":218.9297775832951,"z":696.2553909760803,"energy":1,"memo":"이유: 균형 감각이 무중량에 적응하지 못함","category":"탐사"},{"id":"시력 변화","x":2125.2869098363567,"y":-61.198062280876044,"z":757.4960640971251,"energy":1,"memo":"이유: 몸속 액체 이동과 관련\n상태: 연구 중","category":"탐사"},{"id":"수면 관리","x":2221.0552257496156,"y":-229.42994567066302,"z":-422.36201140720954,"energy":1,"memo":"이유: 저궤도에서는 하루에 해가 약 16번 뜸","category":"탐사"},{"id":"고립 스트레스","x":2279.75534565604,"y":69.7593868764022,"z":459.91487632038815,"energy":1,"memo":"대책: 가족 통화, 여가, 상담","category":"탐사"},{"id":"우주 화재","x":1948.7795517182922,"y":-743.7557417352402,"z":-18.81947119271833,"energy":1,"memo":"특징: 불꽃이 둥글게 퍼짐\n대책: 불연 재료와 감지","category":"탐사"},{"id":"응급 의료","x":1424.4318384138758,"y":-448.61898360001186,"z":103.20404469334913,"energy":1,"memo":"과제: 의사가 멀리 있고 약이 제한적","category":"탐사"},{"id":"비상 탈출 장치","x":1693.6591611860542,"y":-693.4405156502033,"z":-122.66042535606077,"energy":1,"memo":"역할: 발사 이상 때 사람을 로켓에서 떼어냄","category":"탐사"},{"id":"지구 귀환 착수","x":1808.1981964621073,"y":-585.9405396918461,"z":-374.357113414302,"energy":1,"memo":"방법: 낙하산으로 바다나 땅에 내림","category":"탐사"},{"id":"귀환 후 재활","x":1716.9066502039468,"y":-342.58735686279914,"z":643.9740607425775,"energy":1,"memo":"이유: 근육, 균형, 혈압 적응 필요","category":"탐사"},{"id":"우주 쓰레기 보관","x":2452.5048812957198,"y":-110.44445092833499,"z":-285.4089174460406,"energy":1,"memo":"방법: 압축하거나 화물선과 함께 태움","category":"탐사"},{"id":"한국인 우주비행","x":1937.7743946250337,"y":-714.9493496212528,"z":380.5151457156841,"energy":1,"memo":"기록: 2008년 이소연이 국제우주정거장 방문","category":"탐사"},{"id":"생활 속 우주 기술","x":2318.2670796491275,"y":-412.6769403691806,"z":454.21164437477904,"energy":1,"memo":"예: 정수, 단열, 영상 센서 기술의 활용","category":"탐사"}],"links":[{"source":"우주산업","target":"우주 기본 개념","weight":2.5,"label":"분야"},{"source":"우주 기본 개념","target":"우주 경계","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"궤도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"저궤도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"중궤도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"정지궤도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"태양동기궤도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"궤도 속도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"탈출 속도","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"무중량 상태","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"진공","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"태양풍","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"우주 방사선","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"라그랑주 점","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"중력 도움","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"발사 가능 시간대","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"우주 경제","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"뉴 스페이스","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"올드 스페이스","weight":1.5,"label":"포함"},{"source":"우주 기본 개념","target":"우주 기상","weight":1.5,"label":"포함"},{"source":"우주산업","target":"발사체","weight":2.5,"label":"분야"},{"source":"발사체","target":"로켓 원리","weight":1.5,"label":"포함"},{"source":"발사체","target":"다단 로켓","weight":1.5,"label":"포함"},{"source":"발사체","target":"재사용 발사체","weight":1.5,"label":"포함"},{"source":"발사체","target":"수직 착륙","weight":1.5,"label":"포함"},{"source":"발사체","target":"탑재 중량","weight":1.5,"label":"포함"},{"source":"발사체","target":"페어링","weight":1.5,"label":"포함"},{"source":"발사체","target":"추진제","weight":1.5,"label":"포함"},{"source":"발사체","target":"액체 엔진","weight":1.5,"label":"포함"},{"source":"발사체","target":"고체 로켓","weight":1.5,"label":"포함"},{"source":"발사체","target":"메탄 엔진","weight":1.5,"label":"포함"},{"source":"발사체","target":"등유 엔진","weight":1.5,"label":"포함"},{"source":"발사체","target":"수소 엔진","weight":1.5,"label":"포함"},{"source":"발사체","target":"터보펌프","weight":1.5,"label":"포함"},{"source":"발사체","target":"연소 불안정","weight":1.5,"label":"포함"},{"source":"발사체","target":"비추력","weight":1.5,"label":"포함"},{"source":"발사체","target":"발사장","weight":1.5,"label":"포함"},{"source":"발사체","target":"소형 발사체","weight":1.5,"label":"포함"},{"source":"발사체","target":"합승 발사","weight":1.5,"label":"포함"},{"source":"발사체","target":"공중 발사","weight":1.5,"label":"포함"},{"source":"우주산업","target":"위성","weight":2.5,"label":"분야"},{"source":"위성","target":"인공위성 구조","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 버스","weight":1.5,"label":"포함"},{"source":"위성","target":"탑재체","weight":1.5,"label":"포함"},{"source":"위성","target":"태양전지판","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 배터리","weight":1.5,"label":"포함"},{"source":"위성","target":"자세 제어","weight":1.5,"label":"포함"},{"source":"위성","target":"반작용 휠","weight":1.5,"label":"포함"},{"source":"위성","target":"별 추적기","weight":1.5,"label":"포함"},{"source":"위성","target":"열 제어","weight":1.5,"label":"포함"},{"source":"위성","target":"다층 단열재","weight":1.5,"label":"포함"},{"source":"위성","target":"전기 추진","weight":1.5,"label":"포함"},{"source":"위성","target":"궤도 유지","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 수명","weight":1.5,"label":"포함"},{"source":"위성","target":"소형 위성","weight":1.5,"label":"포함"},{"source":"위성","target":"큐브위성","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 군집","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 간 레이저 통신","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 양산","weight":1.5,"label":"포함"},{"source":"위성","target":"위성 폐기","weight":1.5,"label":"포함"},{"source":"우주산업","target":"위성 서비스","weight":2.5,"label":"분야"},{"source":"위성 서비스","target":"저궤도 위성통신","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"정지궤도 통신위성","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"휴대폰 직접 연결","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"GPS","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"한국형 위성항법(KPS)","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"지구 관측 위성","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"합성개구레이더(SAR)","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"초분광 관측","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"농업 관측","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"재난 감시","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"기상 위성","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"온실가스 감시","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"해양 감시","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"항공기 인터넷","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"자율주행 위치 보정","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"위성 영상 분석 AI","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"금융·물류 분석","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"국방 정찰","weight":1.5,"label":"포함"},{"source":"위성 서비스","target":"시각 동기화","weight":1.5,"label":"포함"},{"source":"우주산업","target":"달과 화성 탐사","weight":2.5,"label":"분야"},{"source":"달과 화성 탐사","target":"아르테미스 계획","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"아르테미스 2호","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"아르테미스 3호","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"오리온 우주선","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"SLS","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"달 착륙선","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"달 남극","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"달 얼음","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"달 먼지","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"달의 밤","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"달 기지","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"다누리","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"한국 달 착륙선","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"창어 계획","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"찬드라얀 3호","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"화성 탐사 로버","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"유인 화성 탐사","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"현지 자원 활용","weight":1.5,"label":"포함"},{"source":"달과 화성 탐사","target":"화성 착륙","weight":1.5,"label":"포함"},{"source":"우주산업","target":"과학 탐사","weight":2.5,"label":"분야"},{"source":"과학 탐사","target":"제임스 웹 우주망원경","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"허블 우주망원경","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"외계 행성","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"생명 흔적 탐색","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"유로파 탐사","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"소행성 시료 회수","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"소행성 방어","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"소행성 충돌 위험","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"심우주 탐사선","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"태양 탐사","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"중력파","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"블랙홀 관측","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"암흑물질","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"유클리드 망원경","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"우주정거장 실험","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"우주 식물 재배","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"우주 의학","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"누리호 과학 위성","weight":1.5,"label":"포함"},{"source":"과학 탐사","target":"시민 과학","weight":1.5,"label":"포함"},{"source":"우주산업","target":"기구와 소재 설계","weight":2.5,"label":"분야"},{"source":"기구와 소재 설계","target":"경량 구조","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"탄소복합재","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"알루미늄 리튬 합금","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"티타늄","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"3D 프린팅 엔진 부품","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"전개 장치","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"힌지와 스프링","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"고체 윤활","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"가스 방출 시험","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"광학계 오염","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"열변형 설계","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"방열판","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"진동 여유 설계","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"볼트 풀림 방지","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"연료탱크","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"내열 타일","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"우주복","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"방사선 차폐재","weight":1.5,"label":"포함"},{"source":"기구와 소재 설계","target":"도킹 장치","weight":1.5,"label":"포함"},{"source":"우주산업","target":"문제 현상","weight":2.5,"label":"분야"},{"source":"문제 현상","target":"발사 실패","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"발사 연기","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"엔진 고장","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"연료 누설","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"단 분리 실패","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"재진입 열","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"태양전지판 미전개","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"전력 부족","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"위성 과열","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"자세 제어 상실","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"전자 부품 오류","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"통신 지연","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"위성 궤도 저하","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"우주 쓰레기 충돌","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"빛 공해","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"전파 간섭","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"뼈와 근육 약화","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"장비 마모","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"개발 일정 지연","weight":1.5,"label":"포함"},{"source":"우주산업","target":"문제 원인","weight":2.5,"label":"분야"},{"source":"문제 원인","target":"발사 진동","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"온도 차이","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"극저온 수축","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"용접 결함","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"이물 혼입","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"소프트웨어 실수","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"시험 조건 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"단일 고장점","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"위성 수 급증","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"반사되는 표면","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"버려진 로켓 단","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"위성 요격 시험","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"태양 폭풍","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"방열 면적 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"분리 장치 불량","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"높은 발사 비용","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"높은 제작비","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"부품 공급 지연","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"날씨 악화","weight":1.5,"label":"포함"},{"source":"우주산업","target":"개선 대책","weight":2.5,"label":"분야"},{"source":"개선 대책","target":"극저온 실링 설계","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"용접 전수 검사","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"청정 조립","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"비행 전 모의 실행","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"실제처럼 시험하기","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"예비 장치","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"충돌 회피 기동","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"어두운 코팅","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"로켓 단 회수와 폐기","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"요격 시험 금지 약속","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"우주 기상 예보","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"방열판 확장","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"분리 장치 이중화","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"부품 표준화","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"핵심 부품 비축","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"진동 절연 장치","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"예비 발사일","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"우주 쓰레기 제거","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"우주 운동","weight":1.5,"label":"포함"},{"source":"우주산업","target":"시험과 품질","weight":2.5,"label":"분야"},{"source":"시험과 품질","target":"진동 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"음향 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"충격 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"열진공 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"전개 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"방사선 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"전자파 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"기밀 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"엔진 연소 시험","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"연료 충전 리허설","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"무게중심 측정","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"청정도 관리","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"기술 성숙도(TRL)","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"설계 검토회","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"공학 모델과 비행 모델","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"고장 영향 분석(FMEA)","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"부품 이력 추적","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"비행 자료 분석","weight":1.5,"label":"포함"},{"source":"시험과 품질","target":"재사용 점검","weight":1.5,"label":"포함"},{"source":"우주산업","target":"기관과 기업","weight":2.5,"label":"분야"},{"source":"기관과 기업","target":"NASA","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"유럽우주국(ESA)","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"중국국가항천국","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"인도우주연구기구","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"일본 JAXA","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"우주항공청(KASA)","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"한국항공우주연구원","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"스페이스X","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"블루오리진","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"로켓랩","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"유나이티드 론치 얼라이언스","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"아리안그룹","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"한화에어로스페이스","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"한국항공우주산업(KAI)","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"쎄트렉아이","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"이노스페이스","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"페리지에어로스페이스","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"컨텍","weight":1.5,"label":"포함"},{"source":"기관과 기업","target":"AST 스페이스모바일","weight":1.5,"label":"포함"},{"source":"우주산업","target":"시장과 제도","weight":2.5,"label":"분야"},{"source":"시장과 제도","target":"스타십","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"누리호","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"차세대 발사체","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"지상국","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주 보험","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주조약","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주 자원 소유권","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"아르테미스 약정","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"주파수 배분","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주 교통 관리","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"발사 허가","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"위성 5년 내 폐기 규칙","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주 기업 상장","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"정부 선구매","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"수출 통제","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주 안보","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"우주 인력 양성","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"지상 장비 시장","weight":1.5,"label":"포함"},{"source":"시장과 제도","target":"한국 우주 산업 단지","weight":1.5,"label":"포함"},{"source":"우주산업","target":"미래 기술","weight":2.5,"label":"분야"},{"source":"미래 기술","target":"우주 급유","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"준궤도 비행","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"우주 관광","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"민간 우주정거장","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"국제우주정거장 퇴역","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"미세중력 제조","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"위성 수리와 연장","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"우주 데이터센터","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"우주 태양광 발전","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"소행성 채굴","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"핵추진 로켓","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"달 통신망","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"달 원자로","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"우주 로봇","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"자율 운항 위성","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"초저궤도 위성","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"점대점 로켓 수송","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"우주 제조 건축","weight":1.5,"label":"포함"},{"source":"미래 기술","target":"양자 통신 위성","weight":1.5,"label":"포함"},{"source":"우주산업","target":"우주에서 사람의 생활","weight":2.5,"label":"분야"},{"source":"우주에서 사람의 생활","target":"우주비행사 선발","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"우주비행사 훈련","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"생명 유지 장치","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"물 재활용","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"우주 음식","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"선외 활동","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"우주 멀미","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"시력 변화","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"수면 관리","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"고립 스트레스","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"우주 화재","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"응급 의료","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"비상 탈출 장치","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"지구 귀환 착수","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"귀환 후 재활","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"우주 쓰레기 보관","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"한국인 우주비행","weight":1.5,"label":"포함"},{"source":"우주에서 사람의 생활","target":"생활 속 우주 기술","weight":1.5,"label":"포함"},{"source":"우주 경계","target":"준궤도 비행","weight":0.8,"label":"영향"},{"source":"저궤도","target":"저궤도 위성통신","weight":0.8,"label":"활용"},{"source":"중궤도","target":"GPS","weight":0.8,"label":"활용"},{"source":"정지궤도","target":"정지궤도 통신위성","weight":0.8,"label":"활용"},{"source":"태양동기궤도","target":"지구 관측 위성","weight":0.8,"label":"활용"},{"source":"궤도 속도","target":"우주 쓰레기 충돌","weight":0.8,"label":"영향"},{"source":"무중량 상태","target":"뼈와 근육 약화","weight":0.8,"label":"추정 원인"},{"source":"진공","target":"위성 과열","weight":0.8,"label":"영향"},{"source":"태양풍","target":"우주 방사선","weight":0.8,"label":"영향"},{"source":"우주 방사선","target":"전자 부품 오류","weight":0.8,"label":"추정 원인"},{"source":"라그랑주 점","target":"제임스 웹 우주망원경","weight":0.8,"label":"활용"},{"source":"중력 도움","target":"심우주 탐사선","weight":0.8,"label":"활용"},{"source":"발사 가능 시간대","target":"발사 연기","weight":0.8,"label":"영향"},{"source":"뉴 스페이스","target":"올드 스페이스","weight":0.8,"label":"비교"},{"source":"우주 기상","target":"위성 궤도 저하","weight":0.8,"label":"영향"},{"source":"다단 로켓","target":"로켓 원리","weight":0.8,"label":"활용"},{"source":"재사용 발사체","target":"높은 발사 비용","weight":0.8,"label":"해결책"},{"source":"수직 착륙","target":"재사용 발사체","weight":0.8,"label":"활용"},{"source":"탑재 중량","target":"높은 발사 비용","weight":0.8,"label":"영향"},{"source":"페어링","target":"단 분리 실패","weight":0.8,"label":"비교"},{"source":"액체 엔진","target":"고체 로켓","weight":0.8,"label":"비교"},{"source":"메탄 엔진","target":"재사용 발사체","weight":0.8,"label":"활용"},{"source":"등유 엔진","target":"메탄 엔진","weight":0.8,"label":"비교"},{"source":"수소 엔진","target":"연료 누설","weight":0.8,"label":"영향"},{"source":"터보펌프","target":"엔진 고장","weight":0.8,"label":"영향"},{"source":"연소 불안정","target":"엔진 고장","weight":0.8,"label":"추정 원인"},{"source":"비추력","target":"수소 엔진","weight":0.8,"label":"비교"},{"source":"발사장","target":"발사 연기","weight":0.8,"label":"영향"},{"source":"소형 발사체","target":"합승 발사","weight":0.8,"label":"비교"},{"source":"합승 발사","target":"높은 발사 비용","weight":0.8,"label":"해결책"},{"source":"공중 발사","target":"소형 발사체","weight":0.8,"label":"비교"},{"source":"위성 버스","target":"인공위성 구조","weight":0.8,"label":"활용"},{"source":"탑재체","target":"인공위성 구조","weight":0.8,"label":"활용"},{"source":"태양전지판","target":"태양전지판 미전개","weight":0.8,"label":"영향"},{"source":"위성 배터리","target":"전력 부족","weight":0.8,"label":"영향"},{"source":"자세 제어","target":"자세 제어 상실","weight":0.8,"label":"해결책"},{"source":"반작용 휠","target":"자세 제어 상실","weight":0.8,"label":"영향"},{"source":"별 추적기","target":"자세 제어","weight":0.8,"label":"활용"},{"source":"열 제어","target":"위성 과열","weight":0.8,"label":"해결책"},{"source":"다층 단열재","target":"열 제어","weight":0.8,"label":"활용"},{"source":"전기 추진","target":"궤도 유지","weight":0.8,"label":"활용"},{"source":"궤도 유지","target":"위성 궤도 저하","weight":0.8,"label":"해결책"},{"source":"위성 수명","target":"궤도 유지","weight":0.8,"label":"영향"},{"source":"소형 위성","target":"큐브위성","weight":0.8,"label":"비교"},{"source":"위성 군집","target":"저궤도 위성통신","weight":0.8,"label":"활용"},{"source":"위성 간 레이저 통신","target":"통신 지연","weight":0.8,"label":"해결책"},{"source":"위성 양산","target":"높은 제작비","weight":0.8,"label":"해결책"},{"source":"위성 폐기","target":"우주 쓰레기 충돌","weight":0.8,"label":"해결책"},{"source":"정지궤도 통신위성","target":"저궤도 위성통신","weight":0.8,"label":"비교"},{"source":"휴대폰 직접 연결","target":"저궤도 위성통신","weight":0.8,"label":"활용"},{"source":"한국형 위성항법(KPS)","target":"GPS","weight":0.8,"label":"비교"},{"source":"합성개구레이더(SAR)","target":"지구 관측 위성","weight":0.8,"label":"활용"},{"source":"초분광 관측","target":"농업 관측","weight":0.8,"label":"활용"},{"source":"재난 감시","target":"합성개구레이더(SAR)","weight":0.8,"label":"활용"},{"source":"온실가스 감시","target":"지구 관측 위성","weight":0.8,"label":"활용"},{"source":"해양 감시","target":"합성개구레이더(SAR)","weight":0.8,"label":"활용"},{"source":"항공기 인터넷","target":"저궤도 위성통신","weight":0.8,"label":"활용"},{"source":"자율주행 위치 보정","target":"한국형 위성항법(KPS)","weight":0.8,"label":"활용"},{"source":"위성 영상 분석 AI","target":"지구 관측 위성","weight":0.8,"label":"활용"},{"source":"금융·물류 분석","target":"위성 영상 분석 AI","weight":0.8,"label":"활용"},{"source":"국방 정찰","target":"합성개구레이더(SAR)","weight":0.8,"label":"활용"},{"source":"시각 동기화","target":"GPS","weight":0.8,"label":"활용"},{"source":"아르테미스 2호","target":"오리온 우주선","weight":0.8,"label":"활용"},{"source":"아르테미스 3호","target":"달 착륙선","weight":0.8,"label":"영향"},{"source":"오리온 우주선","target":"재진입 열","weight":0.8,"label":"영향"},{"source":"SLS","target":"스타십","weight":0.8,"label":"비교"},{"source":"달 남극","target":"달 얼음","weight":0.8,"label":"활용"},{"source":"달 얼음","target":"현지 자원 활용","weight":0.8,"label":"활용"},{"source":"달 먼지","target":"장비 마모","weight":0.8,"label":"추정 원인"},{"source":"달의 밤","target":"전력 부족","weight":0.8,"label":"추정 원인"},{"source":"달 기지","target":"우주 방사선","weight":0.8,"label":"영향"},{"source":"다누리","target":"한국 달 착륙선","weight":0.8,"label":"활용"},{"source":"창어 계획","target":"아르테미스 계획","weight":0.8,"label":"비교"},{"source":"찬드라얀 3호","target":"달 남극","weight":0.8,"label":"활용"},{"source":"유인 화성 탐사","target":"뼈와 근육 약화","weight":0.8,"label":"영향"},{"source":"현지 자원 활용","target":"유인 화성 탐사","weight":0.8,"label":"활용"},{"source":"화성 착륙","target":"재진입 열","weight":0.8,"label":"비교"},{"source":"제임스 웹 우주망원경","target":"허블 우주망원경","weight":0.8,"label":"비교"},{"source":"외계 행성","target":"제임스 웹 우주망원경","weight":0.8,"label":"활용"},{"source":"생명 흔적 탐색","target":"외계 행성","weight":0.8,"label":"활용"},{"source":"유로파 탐사","target":"생명 흔적 탐색","weight":0.8,"label":"활용"},{"source":"소행성 시료 회수","target":"심우주 탐사선","weight":0.8,"label":"활용"},{"source":"소행성 방어","target":"소행성 충돌 위험","weight":0.8,"label":"해결책"},{"source":"심우주 탐사선","target":"통신 지연","weight":0.8,"label":"영향"},{"source":"태양 탐사","target":"우주 기상","weight":0.8,"label":"활용"},{"source":"암흑물질","target":"유클리드 망원경","weight":0.8,"label":"활용"},{"source":"우주정거장 실험","target":"미세중력 제조","weight":0.8,"label":"활용"},{"source":"우주 식물 재배","target":"유인 화성 탐사","weight":0.8,"label":"활용"},{"source":"우주 의학","target":"뼈와 근육 약화","weight":0.8,"label":"해결책"},{"source":"누리호 과학 위성","target":"누리호","weight":0.8,"label":"활용"},{"source":"경량 구조","target":"탑재 중량","weight":0.8,"label":"영향"},{"source":"탄소복합재","target":"경량 구조","weight":0.8,"label":"활용"},{"source":"알루미늄 리튬 합금","target":"경량 구조","weight":0.8,"label":"활용"},{"source":"3D 프린팅 엔진 부품","target":"높은 제작비","weight":0.8,"label":"해결책"},{"source":"전개 장치","target":"태양전지판 미전개","weight":0.8,"label":"영향"},{"source":"힌지와 스프링","target":"전개 장치","weight":0.8,"label":"활용"},{"source":"고체 윤활","target":"장비 마모","weight":0.8,"label":"해결책"},{"source":"가스 방출 시험","target":"광학계 오염","weight":0.8,"label":"검증"},{"source":"열변형 설계","target":"온도 차이","weight":0.8,"label":"해결책"},{"source":"방열판","target":"위성 과열","weight":0.8,"label":"해결책"},{"source":"진동 여유 설계","target":"발사 진동","weight":0.8,"label":"해결책"},{"source":"볼트 풀림 방지","target":"발사 진동","weight":0.8,"label":"해결책"},{"source":"연료탱크","target":"연료 누설","weight":0.8,"label":"영향"},{"source":"내열 타일","target":"재진입 열","weight":0.8,"label":"해결책"},{"source":"우주복","target":"달 먼지","weight":0.8,"label":"영향"},{"source":"방사선 차폐재","target":"우주 방사선","weight":0.8,"label":"해결책"},{"source":"도킹 장치","target":"우주 급유","weight":0.8,"label":"활용"},{"source":"엔진 고장","target":"발사 실패","weight":0.8,"label":"추정 원인"},{"source":"단 분리 실패","target":"발사 실패","weight":0.8,"label":"추정 원인"},{"source":"태양전지판 미전개","target":"전력 부족","weight":0.8,"label":"추정 원인"},{"source":"전파 간섭","target":"통신 지연","weight":0.8,"label":"비교"},{"source":"개발 일정 지연","target":"높은 제작비","weight":0.8,"label":"영향"},{"source":"발사 진동","target":"전자 부품 오류","weight":0.8,"label":"추정 원인"},{"source":"온도 차이","target":"태양전지판 미전개","weight":0.8,"label":"추정 원인"},{"source":"극저온 수축","target":"연료 누설","weight":0.8,"label":"추정 원인"},{"source":"용접 결함","target":"연료 누설","weight":0.8,"label":"추정 원인"},{"source":"이물 혼입","target":"엔진 고장","weight":0.8,"label":"추정 원인"},{"source":"소프트웨어 실수","target":"발사 실패","weight":0.8,"label":"추정 원인"},{"source":"소프트웨어 실수","target":"자세 제어 상실","weight":0.8,"label":"추정 원인"},{"source":"시험 조건 부족","target":"태양전지판 미전개","weight":0.8,"label":"추정 원인"},{"source":"단일 고장점","target":"자세 제어 상실","weight":0.8,"label":"추정 원인"},{"source":"위성 수 급증","target":"우주 쓰레기 충돌","weight":0.8,"label":"추정 원인"},{"source":"위성 수 급증","target":"전파 간섭","weight":0.8,"label":"추정 원인"},{"source":"반사되는 표면","target":"빛 공해","weight":0.8,"label":"추정 원인"},{"source":"버려진 로켓 단","target":"우주 쓰레기 충돌","weight":0.8,"label":"추정 원인"},{"source":"위성 요격 시험","target":"우주 쓰레기 충돌","weight":0.8,"label":"추정 원인"},{"source":"태양 폭풍","target":"위성 궤도 저하","weight":0.8,"label":"추정 원인"},{"source":"태양 폭풍","target":"전자 부품 오류","weight":0.8,"label":"추정 원인"},{"source":"방열 면적 부족","target":"위성 과열","weight":0.8,"label":"추정 원인"},{"source":"분리 장치 불량","target":"단 분리 실패","weight":0.8,"label":"추정 원인"},{"source":"높은 발사 비용","target":"개발 일정 지연","weight":0.8,"label":"영향"},{"source":"부품 공급 지연","target":"개발 일정 지연","weight":0.8,"label":"추정 원인"},{"source":"날씨 악화","target":"발사 연기","weight":0.8,"label":"추정 원인"},{"source":"극저온 실링 설계","target":"극저온 수축","weight":0.8,"label":"해결책"},{"source":"용접 전수 검사","target":"용접 결함","weight":0.8,"label":"해결책"},{"source":"청정 조립","target":"이물 혼입","weight":0.8,"label":"해결책"},{"source":"비행 전 모의 실행","target":"소프트웨어 실수","weight":0.8,"label":"해결책"},{"source":"실제처럼 시험하기","target":"시험 조건 부족","weight":0.8,"label":"해결책"},{"source":"예비 장치","target":"단일 고장점","weight":0.8,"label":"해결책"},{"source":"충돌 회피 기동","target":"위성 수 급증","weight":0.8,"label":"해결책"},{"source":"어두운 코팅","target":"반사되는 표면","weight":0.8,"label":"해결책"},{"source":"로켓 단 회수와 폐기","target":"버려진 로켓 단","weight":0.8,"label":"해결책"},{"source":"요격 시험 금지 약속","target":"위성 요격 시험","weight":0.8,"label":"해결책"},{"source":"우주 기상 예보","target":"태양 폭풍","weight":0.8,"label":"해결책"},{"source":"방열판 확장","target":"방열 면적 부족","weight":0.8,"label":"해결책"},{"source":"분리 장치 이중화","target":"분리 장치 불량","weight":0.8,"label":"해결책"},{"source":"부품 표준화","target":"높은 제작비","weight":0.8,"label":"해결책"},{"source":"핵심 부품 비축","target":"부품 공급 지연","weight":0.8,"label":"해결책"},{"source":"진동 절연 장치","target":"발사 진동","weight":0.8,"label":"해결책"},{"source":"예비 발사일","target":"날씨 악화","weight":0.8,"label":"해결책"},{"source":"우주 쓰레기 제거","target":"우주 쓰레기 충돌","weight":0.8,"label":"해결책"},{"source":"우주 운동","target":"뼈와 근육 약화","weight":0.8,"label":"해결책"},{"source":"진동 시험","target":"발사 진동","weight":0.8,"label":"검증"},{"source":"음향 시험","target":"발사 진동","weight":0.8,"label":"검증"},{"source":"충격 시험","target":"단 분리 실패","weight":0.8,"label":"검증"},{"source":"열진공 시험","target":"온도 차이","weight":0.8,"label":"검증"},{"source":"전개 시험","target":"태양전지판 미전개","weight":0.8,"label":"검증"},{"source":"방사선 시험","target":"전자 부품 오류","weight":0.8,"label":"검증"},{"source":"전자파 시험","target":"전파 간섭","weight":0.8,"label":"검증"},{"source":"기밀 시험","target":"연료 누설","weight":0.8,"label":"검증"},{"source":"엔진 연소 시험","target":"엔진 고장","weight":0.8,"label":"검증"},{"source":"연료 충전 리허설","target":"발사 연기","weight":0.8,"label":"해결책"},{"source":"무게중심 측정","target":"자세 제어","weight":0.8,"label":"검증"},{"source":"청정도 관리","target":"광학계 오염","weight":0.8,"label":"해결책"},{"source":"기술 성숙도(TRL)","target":"실제처럼 시험하기","weight":0.8,"label":"확인"},{"source":"설계 검토회","target":"시험 조건 부족","weight":0.8,"label":"해결책"},{"source":"공학 모델과 비행 모델","target":"설계 검토회","weight":0.8,"label":"활용"},{"source":"고장 영향 분석(FMEA)","target":"단일 고장점","weight":0.8,"label":"해결책"},{"source":"부품 이력 추적","target":"용접 전수 검사","weight":0.8,"label":"활용"},{"source":"비행 자료 분석","target":"재사용 발사체","weight":0.8,"label":"활용"},{"source":"재사용 점검","target":"재사용 발사체","weight":0.8,"label":"검증"},{"source":"NASA","target":"아르테미스 계획","weight":0.8,"label":"활용"},{"source":"유럽우주국(ESA)","target":"유클리드 망원경","weight":0.8,"label":"활용"},{"source":"중국국가항천국","target":"창어 계획","weight":0.8,"label":"활용"},{"source":"인도우주연구기구","target":"찬드라얀 3호","weight":0.8,"label":"활용"},{"source":"일본 JAXA","target":"소행성 시료 회수","weight":0.8,"label":"활용"},{"source":"우주항공청(KASA)","target":"누리호","weight":0.8,"label":"활용"},{"source":"한국항공우주연구원","target":"다누리","weight":0.8,"label":"활용"},{"source":"스페이스X","target":"재사용 발사체","weight":0.8,"label":"활용"},{"source":"블루오리진","target":"달 착륙선","weight":0.8,"label":"활용"},{"source":"로켓랩","target":"소형 발사체","weight":0.8,"label":"활용"},{"source":"유나이티드 론치 얼라이언스","target":"올드 스페이스","weight":0.8,"label":"활용"},{"source":"아리안그룹","target":"유럽우주국(ESA)","weight":0.8,"label":"활용"},{"source":"한화에어로스페이스","target":"누리호","weight":0.8,"label":"활용"},{"source":"한국항공우주산업(KAI)","target":"위성 양산","weight":0.8,"label":"활용"},{"source":"쎄트렉아이","target":"지구 관측 위성","weight":0.8,"label":"활용"},{"source":"이노스페이스","target":"소형 발사체","weight":0.8,"label":"활용"},{"source":"페리지에어로스페이스","target":"소형 발사체","weight":0.8,"label":"활용"},{"source":"컨텍","target":"지상국","weight":0.8,"label":"활용"},{"source":"AST 스페이스모바일","target":"휴대폰 직접 연결","weight":0.8,"label":"활용"},{"source":"스타십","target":"우주 급유","weight":0.8,"label":"활용"},{"source":"누리호","target":"발사장","weight":0.8,"label":"활용"},{"source":"차세대 발사체","target":"한국 달 착륙선","weight":0.8,"label":"활용"},{"source":"지상국","target":"위성 간 레이저 통신","weight":0.8,"label":"비교"},{"source":"우주 보험","target":"발사 실패","weight":0.8,"label":"활용"},{"source":"우주조약","target":"우주 자원 소유권","weight":0.8,"label":"영향"},{"source":"우주 자원 소유권","target":"달 얼음","weight":0.8,"label":"영향"},{"source":"아르테미스 약정","target":"아르테미스 계획","weight":0.8,"label":"영향"},{"source":"주파수 배분","target":"전파 간섭","weight":0.8,"label":"해결책"},{"source":"우주 교통 관리","target":"충돌 회피 기동","weight":0.8,"label":"영향"},{"source":"발사 허가","target":"발사장","weight":0.8,"label":"영향"},{"source":"위성 5년 내 폐기 규칙","target":"위성 폐기","weight":0.8,"label":"영향"},{"source":"우주 기업 상장","target":"스페이스X","weight":0.8,"label":"영향"},{"source":"정부 선구매","target":"높은 발사 비용","weight":0.8,"label":"해결책"},{"source":"수출 통제","target":"부품 공급 지연","weight":0.8,"label":"영향"},{"source":"우주 안보","target":"국방 정찰","weight":0.8,"label":"영향"},{"source":"우주 인력 양성","target":"기술 성숙도(TRL)","weight":0.8,"label":"영향"},{"source":"지상 장비 시장","target":"지상국","weight":0.8,"label":"영향"},{"source":"한국 우주 산업 단지","target":"한국항공우주산업(KAI)","weight":0.8,"label":"활용"},{"source":"우주 급유","target":"달 착륙선","weight":0.8,"label":"영향"},{"source":"준궤도 비행","target":"우주 관광","weight":0.8,"label":"활용"},{"source":"민간 우주정거장","target":"우주정거장 실험","weight":0.8,"label":"활용"},{"source":"국제우주정거장 퇴역","target":"민간 우주정거장","weight":0.8,"label":"영향"},{"source":"위성 수리와 연장","target":"위성 수명","weight":0.8,"label":"해결책"},{"source":"우주 데이터센터","target":"방열판 확장","weight":0.8,"label":"영향"},{"source":"우주 태양광 발전","target":"우주 데이터센터","weight":0.8,"label":"비교"},{"source":"소행성 채굴","target":"우주 자원 소유권","weight":0.8,"label":"영향"},{"source":"핵추진 로켓","target":"유인 화성 탐사","weight":0.8,"label":"활용"},{"source":"달 통신망","target":"달 기지","weight":0.8,"label":"활용"},{"source":"달 원자로","target":"달의 밤","weight":0.8,"label":"해결책"},{"source":"우주 로봇","target":"위성 수리와 연장","weight":0.8,"label":"활용"},{"source":"자율 운항 위성","target":"충돌 회피 기동","weight":0.8,"label":"활용"},{"source":"초저궤도 위성","target":"궤도 유지","weight":0.8,"label":"영향"},{"source":"우주 제조 건축","target":"현지 자원 활용","weight":0.8,"label":"활용"},{"source":"양자 통신 위성","target":"위성 간 레이저 통신","weight":0.8,"label":"비교"},{"source":"우주비행사 선발","target":"우주비행사 훈련","weight":0.8,"label":"영향"},{"source":"우주비행사 훈련","target":"선외 활동","weight":0.8,"label":"활용"},{"source":"생명 유지 장치","target":"달 기지","weight":0.8,"label":"활용"},{"source":"물 재활용","target":"생명 유지 장치","weight":0.8,"label":"활용"},{"source":"우주 음식","target":"유인 화성 탐사","weight":0.8,"label":"영향"},{"source":"선외 활동","target":"우주복","weight":0.8,"label":"활용"},{"source":"우주 멀미","target":"무중량 상태","weight":0.8,"label":"영향"},{"source":"시력 변화","target":"우주 의학","weight":0.8,"label":"영향"},{"source":"수면 관리","target":"우주 의학","weight":0.8,"label":"영향"},{"source":"고립 스트레스","target":"유인 화성 탐사","weight":0.8,"label":"영향"},{"source":"우주 화재","target":"생명 유지 장치","weight":0.8,"label":"영향"},{"source":"응급 의료","target":"통신 지연","weight":0.8,"label":"영향"},{"source":"비상 탈출 장치","target":"발사 실패","weight":0.8,"label":"해결책"},{"source":"지구 귀환 착수","target":"재진입 열","weight":0.8,"label":"영향"},{"source":"귀환 후 재활","target":"뼈와 근육 약화","weight":0.8,"label":"해결책"},{"source":"우주 쓰레기 보관","target":"우주정거장 실험","weight":0.8,"label":"비교"},{"source":"한국인 우주비행","target":"우주비행사 선발","weight":0.8,"label":"활용"},{"source":"생활 속 우주 기술","target":"물 재활용","weight":0.8,"label":"활용"}]}</script><script>
+(() => {
+   // 화면이 바뀌기 전의 프로그램 원본 (보기용 HTML을 만들 때 사용)
+  
+  const MIN_SPACING = 0.6;
+  const MAX_SPACING = 10.0;
+  const MIN_ZOOM = matchMedia('(pointer: coarse)').matches ? 0.02 : 0.08; // 휴대폰의 좁은 화면에도 전체가 들어가도록
+  const MAX_ZOOM = 3.5;
+  
+
+  const CATEGORIES = {
+    '기본': { dark: '#ffffff', light: '#111111', bio: '#00e5ff' },
+    '현상': { dark: '#ff5252', light: '#c62828', bio: '#ff5252' },
+    '원인': { dark: '#ffb300', light: '#c77c00', bio: '#ffb300' },
+    '대책': { dark: '#00e676', light: '#008744', bio: '#00e676' },
+    '검증': { dark: '#448aff', light: '#1565c0', bio: '#448aff' },
+    '조직': { dark: '#b388ff', light: '#5e35b1', bio: '#b388ff' }
+  };
+
+  const canvas = document.getElementById('netCanvas');
+  const ctx = canvas.getContext('2d');
+  const contextMenu = document.getElementById('contextMenu');
+  const conceptInput = document.getElementById('conceptInput');
+  const searchInput = document.getElementById('searchInput');
+  const categoryFilterBtn = document.getElementById('categoryFilterBtn');
+  const categoryFilterMenu = document.getElementById('categoryFilterMenu');
+  const addBtn = document.getElementById('addBtn');
+  const sampleBtn = document.getElementById('sampleBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const freezeBtn = document.getElementById('freezeBtn');
+  const fitAllBtn = document.getElementById('fitAllBtn');
+  const spreadBtn = document.getElementById('spreadBtn');
+  const spacingPickBtn = document.getElementById('spacingPickBtn');
+  const spacingMenu = document.getElementById('spacingMenu');
+  const zoomPickBtn = document.getElementById('zoomPickBtn');
+  const zoomMenu = document.getElementById('zoomMenu');
+  const pngExportBtn = document.getElementById('pngExportBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const fileInput = document.getElementById('fileInput');
+  const fileNameLabel = document.getElementById('fileNameLabel');
+  const fileDialog = document.getElementById('fileDialog');
+  const saveAsForm = document.getElementById('saveAsForm');
+  const saveAsInput = document.getElementById('saveAsInput');
+  const fileList = document.getElementById('fileList');
+  const folderLabel = document.getElementById('folderLabel');
+  const statsEl = document.getElementById('stats');
+  const autoSaveBadge = document.getElementById('autoSaveBadge');
+
+  const optionsBtn = document.getElementById('optionsBtn');
+  const optionsMenu = document.getElementById('optionsMenu');
+  const spacingSlider = document.getElementById('spacingSlider');
+  const spacingSliderVal = document.getElementById('spacingSliderVal');
+  const toggle3DBtn = document.getElementById('toggle3DBtn');
+  const badge3D = document.getElementById('badge3D');
+  const toggleAutoRotateBtn = document.getElementById('toggleAutoRotateBtn');
+  const badgeAutoRotate = document.getElementById('badgeAutoRotate');
+  const toggleBioThemeBtn = document.getElementById('toggleBioThemeBtn');
+  const badgeBio = document.getElementById('badgeBio');
+  const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+  const badgeTheme = document.getElementById('badgeTheme');
+  const toggleSignalColorBtn = document.getElementById('toggleSignalColorBtn');
+  const badgeSignalColor = document.getElementById('badgeSignalColor');
+  const toggleSignalLoopBtn = document.getElementById('toggleSignalLoopBtn');
+  const badgeSignalLoop = document.getElementById('badgeSignalLoop');
+  const swatchButtons = document.querySelectorAll('.swatch');
+  const autoArrangeBtn = document.getElementById('autoArrangeBtn');
+  
+  const unfoldAllBtn = document.getElementById('unfoldAllBtn');
+  const resetViewMenuBtn = document.getElementById('resetViewMenuBtn');
+  const modeIndicator = document.getElementById('modeIndicator');
+  const themeIndicator = document.getElementById('themeIndicator');
+  const rotateIndicator = document.getElementById('rotateIndicator');
+  const signalIndicator = document.getElementById('signalIndicator');
+  const isolateIndicator = document.getElementById('isolateIndicator');
+  const isolateDepthBox = document.getElementById('isolateDepthBox');
+
+  const sidePanel = document.getElementById('sidePanel');
+  const panelTitle = document.getElementById('panelTitle');
+  const closePanelBtn = document.getElementById('closePanelBtn');
+  const nodeSection = document.getElementById('nodeSection');
+  const panelMeta = document.getElementById('panelMeta');
+  const nodeRenameInput = document.getElementById('nodeRenameInput');
+  const nodeRenameBtn = document.getElementById('nodeRenameBtn');
+  const categoryChips = document.getElementById('categoryChips');
+  const categoryEditor = document.getElementById('categoryEditor');
+  const presetChips = document.getElementById('presetChips');
+  const presetEditor = document.getElementById('presetEditor');
+  const copyPathBtn = document.getElementById('copyPathBtn');
+  const memoInput = document.getElementById('memoInput');
+  const saveStatus = document.getElementById('saveStatus');
+  const neighborList = document.getElementById('neighborList');
+  const toggleFoldBtn = document.getElementById('toggleFoldBtn');
+  const fireSignalBtn = document.getElementById('fireSignalBtn');
+  const deleteNodeBtn = document.getElementById('deleteNodeBtn');
+
+  const linkSection = document.getElementById('linkSection');
+  const linkMeta = document.getElementById('linkMeta');
+  const linkLabelInput = document.getElementById('linkLabelInput');
+  const linkWeightSlider = document.getElementById('linkWeightSlider');
+  const linkWeightVal = document.getElementById('linkWeightVal');
+  const pulseLinkBtn = document.getElementById('pulseLinkBtn');
+  const deleteLinkBtn = document.getElementById('deleteLinkBtn');
+
+  let width = 800, height = 600, dpr = window.devicePixelRatio || 1;
+  let nodes = [], links = [], nodeMap = new Map(), pulses = [];
+  let hiddenNodeIds = new Set();
+  let foldedParents = new Map();
+  const FOCUS_MAX = 120; // 집중 보기에서 고리로 배치할 최대 뉴런 수
+  let isolatedNodeId = null, isolateDepth = 1; // 집중 보기: 중심 뉴런과 몇 단계까지 보일지 (1~4)
+  let overviewDepth = 0; // 전체 보기: 관계망 가운데 뉴런에서 몇 단계까지 보일지 (0: 전부, 1~4)
+
+  let undoStack = [], redoStack = [];
+  const bgParticles = Array.from({ length: 48 }, () => ({
+    rx: Math.random(), ry: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00025, vy: (Math.random() - 0.5) * 0.00025,
+    size: 4 + Math.random() * 18, alpha: 0.06 + Math.random() * 0.14, isWarm: Math.random() < 0.25
+  }));
+
+  let themeMode = 'dark', nodeSpacing = 1.0, isFrozen = false;
+  let spreadBackup = null; // 전체 펼치기 중이면 원래 배치 { pos: { id: [x, y] }, isFrozen, is3D, groups: 묶어서 펼쳤을 때 { id: 묶음 번호 }, partial: 집중 보기에서 일부만 펼쳤는지, auto: 집중 보기가 스스로 펼쳤는지, parents: 고리로 배치했을 때 { id: 중심 쪽 뉴런 } }
+  const SIGNAL_FADE = [0.55, 0.45, 0.28, 0.17, 0.09]; // 신호 색 진하기: 선택한 뉴런, 1~4단계 (뒤로 갈수록 연하게)
+  let lastSignalGen = 0, highlightLastSignal = true, lastSignalColor = '#ff6d00';
+  let loopSignal = false, lastSignalRootId = null, signalLoopTimer = null;
+  const offCategories = new Set(); // 분류 필터에서 선택을 해제한 분류
+
+  let is3D = false, autoRotate = false, rotX = -0.25, rotY = 0.45, isRotating3D = false;
+  let rotStart = { x: 0, y: 0, rx: 0, ry: 0 };
+  let zoom = 1.0, panX = 0, panY = 0, isPanning = false, panStart = { x: 0, y: 0 };
+
+  let selectedNodeId = null, selectedLink = null, hoverLink = null, searchQuery = '';
+  let draggingNode = null, linkingFromNode = null, hoverTargetNode = null;
+  let screenPointerPos = { x: 0, y: 0 }, worldPointerPos = { x: 0, y: 0 };
+  let viewMode = Boolean(document.getElementById('viewData')); // 뷰어 화면인지 (보기용 HTML은 항상 뷰어)
+  let lastClick = { node: null, time: 0 }; // 물리 효과로 뉴런이 움직여도 더블클릭을 놓치지 않도록 기억
+  let dragMoved = false, downPos = { x: 0, y: 0 }, saveTimer = null;
+
+  function rebuildNodeMap() { nodeMap.clear(); for (const n of nodes) nodeMap.set(n.id, n); }
+
+  // 저장본·불러온 파일·실행취소가 함께 쓰는 데이터 정리 함수
+  function normalizeData(data) {
+    const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+    const ids = new Set();
+    const ns = [];
+    for (const n of data.nodes) {
+      if (!n || typeof n.id !== 'string' || !n.id || ids.has(n.id)) continue;
+      ids.add(n.id);
+      const obj = {
+        ...n,
+        x: num(n.x, width / 2 + (Math.random() - 0.5) * 300),
+        y: num(n.y, height / 2 + (Math.random() - 0.5) * 300),
+        vx: 0, vy: 0, vz: 0, flash: 0, lastGen: 0,
+        energy: num(n.energy, 1.0), memo: n.memo || '', category: n.category || '기본'
+      };
+      ensureZ(obj); ns.push(obj);
+    }
+    const ls = data.links
+      .filter(l => l && ids.has(l.source) && ids.has(l.target) && l.source !== l.target)
+      .map(l => ({ ...l, lastGen: 0, weight: num(l.weight, 1.0), label: l.label || '' }));
+    return { nodes: ns, links: ls };
+  }
+
+  // 방향(source → target)을 따라 모든 하위 노드를 찾음
+  function getDescendants(rootId) {
+    const found = new Set(), queue = [rootId];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const l of links) {
+        if (l.source === cur && l.target !== rootId && !found.has(l.target)) { found.add(l.target); queue.push(l.target); }
+      }
+    }
+    return found;
+  }
+
+  // 다른 노드까지의 거리 합이 가장 작은 노드 (아주 큰 관계망은 연결이 가장 많은 노드)
+  function findCenter(ids, neighbors) {
+    if (ids.length > 400) return ids.reduce((a, b) => neighbors.get(b).size > neighbors.get(a).size ? b : a);
+    let best = null, bestScore = Infinity;
+    for (const id of ids) {
+      const dist = new Map([[id, 0]]); let sum = 0;
+      for (const [cur, d] of dist) { sum += d; for (const next of neighbors.get(cur)) if (!dist.has(next)) dist.set(next, d + 1); }
+      if (sum < bestScore) { bestScore = sum; best = id; }
+    }
+    return best;
+  }
+
+  // 서로 이어지지 않은 묶음마다 가운데 노드를 하나씩 찾음
+  function getCenterIds() {
+    const neighbors = new Map(nodes.map(n => [n.id, new Set()])), seen = new Set(), centers = [];
+    for (const l of links) { neighbors.get(l.source).add(l.target); neighbors.get(l.target).add(l.source); }
+    for (const n of nodes) {
+      if (seen.has(n.id)) continue;
+      const ids = [n.id]; seen.add(n.id);
+      for (const id of ids) for (const next of neighbors.get(id)) if (!seen.has(next)) { seen.add(next); ids.push(next); }
+      centers.push(findCenter(ids, neighbors));
+    }
+    return centers;
+  }
+
+  // 접힘·집중 보기·전체 보기 단계 상태로부터 숨김 목록을 다시 계산
+  function syncHidden() {
+    hiddenNodeIds.clear();
+    for (const id of [...foldedParents.keys()]) {
+      const kids = nodeMap.has(id) ? getDescendants(id) : new Set();
+      if (kids.size) foldedParents.set(id, kids); else foldedParents.delete(id);
+    }
+    foldedParents.forEach(kids => kids.forEach(k => hiddenNodeIds.add(k)));
+    if (overviewDepth && !overviewCenters.every(id => nodeMap.has(id))) overviewCenters = getCenterIds();
+    if (isolatedNodeId || overviewDepth) {
+      const keep = new Set(isolatedNodeId ? [isolatedNodeId] : overviewCenters);
+      for (let step = 0; step < (isolatedNodeId ? isolateDepth : overviewDepth); step++) {
+        const inside = new Set(keep);
+        for (const l of links) {
+          if (inside.has(l.source)) keep.add(l.target);
+          if (inside.has(l.target)) keep.add(l.source);
+        }
+      }
+      for (const n of nodes) if (!keep.has(n.id)) hiddenNodeIds.add(n.id);
+    }
+  }
+
+  
+
+  function ensureZ(node) {
+    if (typeof node.z !== 'number' || Number.isNaN(node.z)) node.z = (Math.random() - 0.5) * 260;
+    if (typeof node.vz !== 'number' || Number.isNaN(node.vz)) node.vz = 0;
+  }
+
+  // 사용자가 바꾼 분류 이름·색상과 기본 관계 설명 (JSON 파일마다 따로 저장)
+  // 노드에는 원래 분류 이름을 그대로 저장하므로, 이름을 바꿔도 기존 파일의 분류가 유지됨
+  
+  const DEFAULT_PRESETS = ['원인', '해결책', '영향', '검증', '소속'];
+  const labelSettings = { categories: {}, added: [], presets: [...DEFAULT_PRESETS] }; // added: 사용자가 추가한 분류 [{ key, color }]
+  const ADD_COLORS = ['#ec407a', '#26c6da', '#8d6e63', '#9ccc65', '#ff7043', '#78909c'];
+  function registerCategory({ key, color }) { CATEGORIES[key] = { dark: color, light: color, bio: color }; }
+  let oldSharedLabels = null;
+  
+
+  // 연 파일의 설정으로 교체 (설정이 없으면 v26·v27 공통 설정, 그것도 없으면 기본값)
+  function applyLabels(data) {
+    const src = data || oldSharedLabels || {};
+    for (const a of labelSettings.added) delete CATEGORIES[a.key];
+    labelSettings.categories = src.categories && typeof src.categories === 'object' ? { ...src.categories } : {};
+    labelSettings.presets = Array.isArray(src.presets) ? src.presets.filter(p => typeof p === 'string') : [...DEFAULT_PRESETS];
+    labelSettings.added = [];
+    for (const a of Array.isArray(src.added) ? src.added : []) {
+      if (!a || typeof a.key !== 'string' || typeof a.color !== 'string' || a.key in CATEGORIES) continue;
+      labelSettings.added.push({ key: a.key, color: a.color }); registerCategory(a);
+    }
+    for (const cat of [...offCategories]) if (!(cat in CATEGORIES)) offCategories.delete(cat);
+    
+  }
+  applyLabels(null);
+  
+
+  function getCategoryName(cat) { const custom = labelSettings.categories[cat]; return (custom && custom.name) || cat; }
+
+  function getCategoryColor(cat) {
+    const custom = labelSettings.categories[cat in CATEGORIES ? cat : '기본'];
+    if (custom && custom.color) return custom.color;
+    const entry = CATEGORIES[cat] || CATEGORIES['기본'];
+    return entry[themeMode] || entry.dark;
+  }
+
+  function screenToWorld2D(sx, sy) { return { x: (sx - panX) / zoom, y: (sy - panY) / zoom }; }
+
+  // 3D 회전 중심: 선택한 노드, 선택이 없으면 화면 중앙 (뷰어는 관계망 가운데)
+  let pivot = null, recenter3D = false;
+  function getPivotTarget() {
+    const sel = selectedNodeId && !hiddenNodeIds.has(selectedNodeId) ? nodeMap.get(selectedNodeId) : null;
+    if (sel) return { x: sel.x, y: sel.y, z: sel.z || 0 };
+    const visible = viewMode ? nodes.filter(n => !hiddenNodeIds.has(n.id)) : [];
+    if (visible.length === 0) return { x: width / 2, y: height / 2, z: 0 };
+    const middle = (axis) => { // 뷰어는 배치가 멈춰 있으므로 보이는 관계망의 가운데를 중심으로 회전
+      let min = Infinity, max = -Infinity;
+      for (const n of visible) { min = Math.min(min, n[axis] || 0); max = Math.max(max, n[axis] || 0); }
+      return (min + max) / 2;
+    };
+    return { x: middle('x'), y: middle('y'), z: middle('z') };
+  }
+  function updatePivot() {
+    const t = getPivotTarget();
+    if (!pivot || !is3D) { pivot = t; return; }
+    if (recenter3D) { // 다른 노드를 선택하면 옮겨 둔 화면을 풀고 그 노드를 가운데로
+      panX *= 0.85; panY *= 0.85;
+      if (Math.hypot(panX, panY) < 0.5) { panX = 0; panY = 0; recenter3D = false; }
+    }
+    if (draggingNode) return; // 드래그 중에는 중심을 고정해야 노드가 마우스를 따라감
+    pivot.x += (t.x - pivot.x) * 0.15; pivot.y += (t.y - pivot.y) * 0.15; pivot.z += (t.z - pivot.z) * 0.15;
+  }
+
+  function projectNode(node) {
+    if (!is3D) return { sx: node.x * zoom + panX, sy: node.y * zoom + panY, scale: zoom, pz: 0 };
+    ensureZ(node);
+    const cx = width / 2, cy = height / 2;
+    const pv = pivot || { x: cx, y: cy, z: 0 };
+    const dx = node.x - pv.x, dy = node.y - pv.y, dz = node.z - pv.z;
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const x1 = dx * cosY - dz * sinY, z1 = dx * sinY + dz * cosY;
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    const y2 = dy * cosX - z1 * sinX, z2 = dy * sinX + z1 * cosX;
+    const fov = 700, scale = (fov / Math.max(120, fov + z2)) * zoom;
+    return { sx: cx + panX + x1 * scale, sy: cy + panY + y2 * scale, scale, pz: z2 };
+  }
+
+  function getCurveControlPoint(pa, pb, link) {
+    const mx = (pa.sx + pb.sx) / 2, my = (pa.sy + pb.sy) / 2;
+    const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, dist = Math.hypot(dx, dy) || 1;
+    const key = link.source + '::' + link.target;
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+    const offset = Math.min(90, dist * (0.14 + (Math.abs(hash) % 10) * 0.012)) * (hash % 2 === 0 ? 1 : -1);
+    return { cx: mx + (-dy / dist) * offset, cy: my + (dx / dist) * offset };
+  }
+
+  function quadPoint(pa, cp, pb, t) {
+    const inv = 1 - t;
+    return { x: inv * inv * pa.sx + 2 * inv * t * cp.cx + t * t * pb.sx, y: inv * inv * pa.sy + 2 * inv * t * cp.cy + t * t * pb.sy };
+  }
+
+  function getEffectiveSignalColor() {
+    if (themeMode === 'bio') return '#ff6d00';
+    if (themeMode === 'light') {
+      if (lastSignalColor === '#00e5ff') return '#0088a8';
+      if (lastSignalColor === '#ffb300') return '#c77c00';
+      if (lastSignalColor === '#00e676') return '#00964a';
+      if (lastSignalColor === '#ff5252') return '#c62828';
+      if (lastSignalColor === '#ff6d00') return '#d84315';
+    }
+    return lastSignalColor;
+  }
+
+  
+
+  function updateZoomLabel() { zoomPickBtn.textContent = `${Math.round(zoom * 100)}% ▾`; }
+
+  function applyZoomFactor(factor, anchorX = width / 2, anchorY = height / 2) {
+    const prevZoom = zoom;
+    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+    if (!is3D) { panX = anchorX - (anchorX - panX) * (zoom / prevZoom); panY = anchorY - (anchorY - panY) * (zoom / prevZoom); }
+    updateZoomLabel();
+  }
+
+  
+
+  // 분류 글자상자 테두리를 뉴런 색과 맞춤 (테마가 바뀌면 다시 칠함)
+  function isCategoryOn(node) { return !offCategories.has(node.category in CATEGORIES ? node.category : '기본'); }
+
+  // 위쪽 분류 필터: 여러 분류를 골라 켜고 끔
+  function renderCategoryFilter() {
+    const cats = Object.keys(CATEGORIES), on = cats.filter(cat => !offCategories.has(cat));
+    const label = on.length === cats.length ? '전체 분류' : on.length === 0 ? '선택 없음' : on.length === 1 ? getCategoryName(on[0]) : `분류 ${on.length}/${cats.length}`;
+    categoryFilterBtn.textContent = `${label} ▾`;
+    categoryFilterBtn.style.borderColor = on.length === 1 ? getCategoryColor(on[0]) : '';
+    const change = (apply) => {
+      apply(); renderCategoryFilter();
+      if (offCategories.size > 0) fitToNodes(nodes.filter(isCategoryOn));
+    };
+    const scroll = categoryFilterMenu.scrollTop;
+    categoryFilterMenu.innerHTML = '';
+    const row = document.createElement('div'); row.className = 'inline-row';
+    for (const [text, apply] of [['전체 선택', () => offCategories.clear()], ['전체 해제', () => cats.forEach(cat => offCategories.add(cat))]]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = text;
+      btn.addEventListener('click', () => change(apply)); row.appendChild(btn);
+    }
+    const line = document.createElement('div'); line.className = 'menu-divider';
+    categoryFilterMenu.append(row, line);
+    for (const cat of cats) {
+      const isOn = !offCategories.has(cat), color = getCategoryColor(cat);
+      const item = document.createElement('button'); item.type = 'button'; item.className = 'menu-item' + (isOn ? '' : ' off');
+      const check = document.createElement('span'); check.className = 'filter-check'; check.textContent = isOn ? '✓' : ''; check.style.color = color; check.style.borderColor = color;
+      item.append(check, getCategoryName(cat));
+      item.addEventListener('click', () => change(() => { if (isOn) offCategories.add(cat); else offCategories.delete(cat); }));
+      categoryFilterMenu.appendChild(item);
+    }
+    categoryFilterMenu.scrollTop = scroll;
+  }
+
+  function updateCategoryColors() {
+    
+    renderCategoryFilter();
+  }
+
+  
+
+  function updateModeUI() {
+    document.body.classList.toggle('viewer', viewMode);
+    memoInput.readOnly = viewMode;
+    
+    document.body.classList.toggle('light-theme', themeMode === 'light');
+    document.body.classList.toggle('bio-theme', themeMode === 'bio');
+    badgeBio.textContent = themeMode === 'bio' ? 'ON' : 'OFF';
+    badgeBio.classList.toggle('on', themeMode === 'bio');
+    badgeTheme.textContent = themeMode === 'light' ? 'LIGHT' : 'DARK';
+    badgeTheme.classList.toggle('on', themeMode === 'light');
+    badge3D.textContent = is3D ? 'ON' : 'OFF';
+    badge3D.classList.toggle('on', is3D);
+    optionsBtn.classList.toggle('active-mode', is3D || themeMode === 'bio');
+    modeIndicator.classList.toggle('flat', !is3D);
+    modeIndicator.textContent = is3D ? '3D VIEW' : '2D VIEW';
+    themeIndicator.textContent = { light: 'WHITE', dark: 'DARK', bio: '발광 뉴런' }[themeMode];
+    isolateIndicator.classList.toggle('hidden', !isolatedNodeId);
+    isolateIndicator.textContent = isolatedNodeId ? `집중 보기: ${isolatedNodeId} ✕` : '';
+    isolateDepthBox.innerHTML = '';
+    addDepthButtons(isolateDepthBox, 'mode-indicator', isolatedNodeId ? nodeMap.get(isolatedNodeId) : null);
+    const rotating = is3D && autoRotate; // 2D에서는 회전하지 않으므로 꺼진 것으로 표시
+    badgeAutoRotate.textContent = rotating ? 'ON' : 'OFF';
+    badgeAutoRotate.classList.toggle('on', rotating);
+    rotateIndicator.classList.toggle('active', rotating);
+    badgeSignalColor.textContent = highlightLastSignal ? 'ON' : 'OFF';
+    badgeSignalColor.classList.toggle('on', highlightLastSignal);
+    signalIndicator.classList.toggle('active', highlightLastSignal);
+    badgeSignalLoop.textContent = loopSignal ? 'ON' : 'OFF';
+    badgeSignalLoop.classList.toggle('on', loopSignal);
+    
+    spreadBtn.classList.toggle('active-mode', Boolean(spreadBackup));
+    spreadBtn.textContent = spreadBackup ? '펼침 해제' : '전체 펼치기';
+    swatchButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.color === lastSignalColor));
+    
+    updateCategoryColors();
+    
+  }
+
+  
+
+  function resetView() { zoom = 1.0; panX = 0; panY = 0; rotX = -0.25; rotY = 0.45; updateZoomLabel(); }
+
+  function fitToNodes(targetNodes) {
+    const visible = targetNodes.filter(n => !hiddenNodeIds.has(n.id));
+    if (visible.length === 0) return;
+    if (is3D) {
+      let maxRadius = 0;
+      const c = getPivotTarget();
+      for (const n of visible) { ensureZ(n); maxRadius = Math.max(maxRadius, Math.hypot(n.x - c.x, n.y - c.y, n.z - c.z)); }
+      zoom = Math.max(MIN_ZOOM, Math.min(2.2, maxRadius > 0 ? (Math.min(width, height) * 0.42) / maxRadius : 1.0));
+      panX = 0; panY = 0; updateZoomLabel(); return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of visible) { minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x); minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y); }
+    const pad = 120;
+    const targetZoom = Math.max(MIN_ZOOM, Math.min(2.2, Math.min(width / Math.max(180, maxX - minX + pad * 2), height / Math.max(180, maxY - minY + pad * 2))));
+    zoom = targetZoom;
+    panX = width / 2 - ((minX + maxX) / 2) * zoom;
+    panY = height / 2 - ((minY + maxY) / 2) * zoom;
+    updateZoomLabel();
+  }
+
+  // 펼친 상태에서 평소 길이보다 많이 길어진 선 (점선으로 표시)
+  function isStretched(link) {
+    const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+    return Math.hypot(b.x - a.x, b.y - a.y) > 1.6 * Math.max(70, (210 - link.weight * 14) * nodeSpacing);
+  }
+
+  // ── 전체 펼치기: 가운데 노드에서 바깥으로, 이름표가 겹치지 않는 간격으로 배치 ──
+  function layoutComponent(ids, neighbors, aspect) {
+    const walk = (start) => { // 가까운 노드부터 방문한 순서, 거리, 하위 목록
+      const dist = new Map([[start, 0]]), kids = new Map(), order = [start];
+      for (const id of order) for (const next of neighbors.get(id)) {
+        if (dist.has(next)) continue;
+        dist.set(next, dist.get(id) + 1); order.push(next);
+        if (kids.has(id)) kids.get(id).push(next); else kids.set(id, [next]);
+      }
+      return { dist, kids, order };
+    };
+    const best = ids.includes(isolatedNodeId) ? isolatedNodeId : findCenter(ids, neighbors);
+    const { dist, kids, order } = walk(best);
+
+    // 필요한 각도 = 이름표 폭 / 가운데에서의 거리. 하위가 많으면 하위의 합만큼 차지
+    const share = new Map();
+    for (const id of [...order].reverse()) {
+      const own = dist.get(id) ? Math.max(90, ctx.measureText(id).width + 34) / dist.get(id) : 0;
+      share.set(id, Math.max(own, (kids.get(id) || []).reduce((sum, k) => sum + share.get(k), 0)));
+    }
+    const total = share.get(best) || 1, ring = Math.max(150, total / (Math.PI * 2));
+    const getAngles = () => {
+      const angle = new Map([[best, 0]]), start = new Map([[best, 0]]);
+      for (const id of order) {
+        const list = kids.get(id) || [], used = list.reduce((sum, k) => sum + share.get(k), 0);
+        let at = start.get(id) + (share.get(id) - used) / 2;
+        for (const k of list) { start.set(k, at); angle.set(k, (at + share.get(k) / 2) / total * Math.PI * 2); at += share.get(k); }
+      }
+      return angle;
+    };
+    // 가지끼리 가로지르는 선이 있으면, 같은 가지 안의 순서를 바꿔 가며 선이 덜 교차하는 배치를 고름
+    const inTree = new Set(); kids.forEach((list, id) => list.forEach(k => inTree.add(id + '\n' + k)));
+    const edges = [];
+    for (const id of order) for (const k of neighbors.get(id)) if (id < k) edges.push([id, k, !inTree.has(id + '\n' + k) && !inTree.has(k + '\n' + id)]);
+    const cross = edges.filter(e => e[2]);
+    if (best === isolatedNodeId && ids.length <= FOCUS_MAX) return layoutFocus(best, kids, edges, Math.min(2, aspect));
+    const countCrossings = () => {
+      const angle = getAngles(), pos = new Map(order.map(id => [id, [Math.cos(angle.get(id)) * dist.get(id), Math.sin(angle.get(id)) * dist.get(id)]]));
+      const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      let count = 0, length = 0;
+      for (const [a, b] of cross) {
+        const p = pos.get(a), q = pos.get(b); length += Math.hypot(p[0] - q[0], p[1] - q[1]);
+        for (const [c, d] of edges) {
+          if (c === a || c === b || d === a || d === b) continue;
+          const r = pos.get(c), t = pos.get(d);
+          if (side(p, q, r) * side(p, q, t) < 0 && side(r, t, p) * side(r, t, q) < 0) count++;
+        }
+      }
+      return count + length * 0.01;
+    };
+    if (cross.length > 0 && cross.length * edges.length < 20000) {
+      const deadline = performance.now() + 400; // 큰 관계망에서도 화면이 멈추지 않도록 시간 제한
+      let score = countCrossings(), improved = true;
+      while (improved && performance.now() < deadline) {
+        improved = false;
+        for (const list of kids.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+          if (performance.now() > deadline) break;
+          [list[i], list[j]] = [list[j], list[i]];
+          const next = countCrossings();
+          if (next < score - 1e-6) { score = next; improved = true; } else [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+    }
+    const angle = getAngles();
+    // 화면을 가장 크게 채우는 방향으로 돌리고, 남는 가로 폭만큼 옆으로 늘림
+    let result = null;
+    for (let step = 0; step < 36; step++) {
+      const turn = step / 36 * Math.PI * 2;
+      const pts = order.map(id => [id, Math.cos(angle.get(id) + turn) * dist.get(id) * ring, Math.sin(angle.get(id) + turn) * dist.get(id) * ring]);
+      const xs = pts.map(p => p[1]), ys = pts.map(p => p[2]);
+      const minX = Math.min(...xs), minY = Math.min(...ys), h = Math.max(...ys) - minY + 100, rawW = Math.max(...xs) - minX;
+      const stretch = Math.max(1, Math.min(1.6, (aspect * h - 140) / Math.max(1, rawW))), w = rawW * stretch + 140;
+      const score = Math.max(w / aspect, h);
+      if (!result || score < result.score) result = { score, w, h, pts: pts.map(([id, x, y]) => [id, (x - minX) * stretch + 70, y - minY + 50]) };
+    }
+    // 뉴런이 많아 이름이 안 보일 만큼 작아지면, 가운데 노드의 가지별로 묶어서 배치
+    if (height / result.score < 0.5) return layoutGroups(best, kids);
+    return result;
+  }
+
+  // 가지 하나를 중심 노드 둘레의 타원 고리로 배치. 이름표가 겹치지 않는 가장 작은 모양을 고름 (z: 예상 확대 비율)
+  function shapeGroup(list, parentIndex, z) {
+    const count = list.length, font = Math.max(10, Math.round(12 * Math.max(0.75, z)));
+    const radius = list.map(id => getNodeRadius(nodeMap.get(id)));
+    const half = list.map(id => (ctx.measureText(id).width * font / 24 + 6) / z + 4);
+    const bottom = radius.map(r => r + (font + 9) / z + 4);
+    const overlaps = (x, y) => {
+      for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) {
+        if (Math.abs(x[a] - x[b]) < half[a] + half[b] && y[a] - radius[a] - 4 < y[b] + bottom[b] && y[b] - radius[b] - 4 < y[a] + bottom[a]) return true;
+      }
+      return false;
+    };
+    const countHits = (x, y) => { // 선이 다른 노드 위를 지나가는 횟수
+      let hits = 0;
+      for (let a = 1; a < count; a++) {
+        const p = parentIndex[a], dx = x[a] - x[p], dy = y[a] - y[p], len2 = dx * dx + dy * dy;
+        for (let b = 0; b < count; b++) {
+          if (b === a || b === p) continue;
+          const t = Math.max(0, Math.min(1, ((x[b] - x[p]) * dx + (y[b] - y[p]) * dy) / len2));
+          if (Math.hypot(x[p] + dx * t - x[b], y[p] + dy * t - y[b]) < radius[b] + 3) hits++;
+        }
+      }
+      return hits;
+    };
+    let best = null;
+    for (let first = 3; first <= 9; first++) for (const offset of [0, 0.25, 0.5]) for (const wide of [1.3, 1.7, 2.2]) {
+      const ux = [0], uy = [0];
+      for (let ring = 1; ux.length < count; ring++) {
+        const inRing = Math.min(first * ring, count - ux.length);
+        for (let k = 0; k < inRing; k++) {
+          const angle = (k + offset * (ring % 2 ? 1 : 2) + (ring % 2 ? 0 : 0.5)) / inRing * Math.PI * 2;
+          ux.push(Math.cos(angle) * ring * wide); uy.push(Math.sin(angle) * ring);
+        }
+      }
+      let size = 50, x, y;
+      do { size *= 1.08; x = ux.map(v => v * size); y = uy.map(v => v * size); } while (size < 2000 && overlaps(x, y));
+      const minX = Math.min(...x.map((v, a) => v - half[a])), minY = Math.min(...y.map((v, a) => v - radius[a] - 4));
+      const w = Math.max(...x.map((v, a) => v + half[a])) - minX + 24, h = Math.max(...y.map((v, a) => v + bottom[a])) - minY + 24;
+      const score = w * h * (1 + countHits(x, y) * 0.15);
+      if (!best || score < best.score) best = { score, w, h, pts: list.map((id, a) => [id, x[a] - minX + 12, y[a] - minY + 12]) };
+    }
+    return best;
+  }
+
+  // 집중 보기: 고른 뉴런을 가운데 두고 단계별로 타원 고리에 배치. 선이 덜 교차하고 다른 뉴런 위를 덜 지나는 순서를 고름
+  function layoutFocus(root, kids, edges, aspect) {
+    const measure = new Map(), parent = { [root]: null };
+    kids.forEach((list, id) => list.forEach(k => { parent[k] = id; }));
+    for (const id of Object.keys(parent)) measure.set(id, { r: getNodeRadius(nodeMap.get(id)), w: ctx.measureText(id).width });
+    const getRings = () => { const rings = [[root]]; for (;;) { const next = rings[rings.length - 1].flatMap(id => kids.get(id) || []); if (!next.length) return rings; rings.push(next); } };
+    const place = (blend, cap) => { // blend: 하위가 많은 뉴런에 각도를 더 줄 비율, cap: 고리 한 줄에 놓을 수
+      const unit = new Map([[root, [0, 0]]]), angle = new Map([[root, 0]]), rings = getRings(); let row = 1;
+      for (let d = 1; d < rings.length; d++) {
+        const ring = rings[d], below = rings[d + 1] ? rings[d + 1].length : 0, lines = Math.min(3, Math.ceil(ring.length / (cap * row)));
+        let at = 0; const raw = ring.map(id => {
+          const part = below ? (1 - blend) / ring.length + blend * (kids.get(id) || []).length / below : 1 / ring.length;
+          at += part; return (at - part / 2) * Math.PI * 2;
+        });
+        let sx = 0, sy = 0; // 중심 쪽 뉴런과 방향이 맞도록 고리를 돌림
+        ring.forEach((id, k) => { const diff = angle.get(parent[id]) - raw[k]; sx += Math.cos(diff); sy += Math.sin(diff); });
+        const turn = d === 1 ? -Math.PI / 2 : Math.atan2(sy, sx);
+        ring.forEach((id, k) => { const t = raw[k] + turn, far = row + k % lines; angle.set(id, t); unit.set(id, [Math.cos(t) * far * aspect, Math.sin(t) * far]); });
+        row += lines;
+      }
+      return unit;
+    };
+    const countCost = (pos, size) => {
+      const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      let cost = 0;
+      for (let i = 0; i < edges.length; i++) {
+        const [a, b, isSide] = edges[i], p = pos.get(a), q = pos.get(b), dx = q[0] - p[0], dy = q[1] - p[1], len2 = dx * dx + dy * dy || 1;
+        for (let j = i + 1; j < edges.length; j++) {
+          const [c, d, otherSide] = edges[j];
+          if (c === a || c === b || d === a || d === b) continue;
+          const r = pos.get(c), t = pos.get(d);
+          if (side(p, q, r) * side(p, q, t) < 0 && side(r, t, p) * side(r, t, q) < 0) cost += isSide || otherSide ? 1 : 5;
+        }
+        pos.forEach((v, id) => {
+          if (id === a || id === b) return;
+          const t = Math.max(0, Math.min(1, ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / len2));
+          if (Math.hypot(p[0] + dx * t - v[0], p[1] + dy * t - v[1]) * size < measure.get(id).r + 4) cost += isSide ? 2 : 10;
+        });
+      }
+      return cost;
+    };
+    // 이름이 겹치지 않는 가장 작은 크기로 키움 (z: 예상 확대 비율)
+    const grow = (unit, z) => {
+      const font = Math.max(10, Math.round(12 * Math.max(0.75, z)));
+      const box = [...unit].map(([id, u]) => { const m = measure.get(id); return { u, half: (m.w * font / 24 + 6) / z + 4, up: m.r + 4, down: m.r + (font + 9) / z + 4 }; });
+      let size = 60;
+      const overlaps = () => box.some((a, i) => { for (let j = i + 1; j < box.length; j++) { const b = box[j], dy = (b.u[1] - a.u[1]) * size; if (Math.abs(a.u[0] - b.u[0]) * size < a.half + b.half && dy < a.down + b.up && -dy < b.down + a.up) return true; } return false; });
+      while (size < 3000 && overlaps()) size *= 1.05;
+      return size;
+    };
+    const finish = (unit) => {
+      let result = null;
+      for (const z of [1, 0.85, 0.7, 0.6, 0.5, 0.4, 0.3]) {
+        const size = grow(unit, z), xs = [...unit.values()].map(u => u[0] * size), ys = [...unit.values()].map(u => u[1] * size);
+        const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(...xs) - minX, h = Math.max(...ys) - minY;
+        result = { size, z: Math.min(width / (w + 240), height / (h + 240)), w: w + 140, h: h + 100, pts: [...unit.keys()].map((id, i) => [id, xs[i] - minX + 70, ys[i] - minY + 50]) };
+        if (result.z >= z) break;
+      }
+      return result;
+    };
+    const deadline = performance.now() + 700; let best;
+    const pick = () => { // 지금 순서에서 크게 보이면서 겹침이 적은 고리 모양
+      best = null;
+      for (const blend of [0, 0.25, 0.5, 0.75]) for (const cap of [6, 8, 12, 18]) {
+        const unit = place(blend, cap), shape = finish(unit), score = shape.z / (1 + countCost(unit, shape.size) * 0.006);
+        if (!best || score > best.score) best = { score, blend, cap, size: shape.size };
+      }
+    };
+    pick();
+    for (let round = 0; round < 3 && performance.now() < deadline; round++) {
+      let cost = countCost(place(best.blend, best.cap), best.size), improved = true;
+      while (improved && performance.now() < deadline) {
+        improved = false;
+        for (const list of kids.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length && performance.now() < deadline; j++) {
+          [list[i], list[j]] = [list[j], list[i]];
+          const next = countCost(place(best.blend, best.cap), best.size);
+          if (next < cost) { cost = next; improved = true; } else [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      pick();
+    }
+    return { ...finish(place(best.blend, best.cap)), parents: parent };
+  }
+
+  function layoutGroups(root, kids) {
+    // 묶음 = 가운데 노드 하나 + 가운데 노드의 가지마다 하나
+    const lists = [[root]], parents = [[0]], groupOf = new Map([[root, 0]]);
+    for (const top of kids.get(root)) {
+      const list = [top], parentIndex = [0];
+      for (let a = 0; a < list.length; a++) for (const k of kids.get(list[a]) || []) { list.push(k); parentIndex.push(a); }
+      for (const id of list) groupOf.set(id, lists.length);
+      lists.push(list); parents.push(parentIndex);
+    }
+    const between = new Map(); // 묶음 사이의 관계 수
+    for (const l of links) {
+      if (!groupOf.has(l.source) || !groupOf.has(l.target)) continue;
+      const a = groupOf.get(l.source), b = groupOf.get(l.target);
+      if (a !== b) { const key = Math.min(a, b) * lists.length + Math.max(a, b); between.set(key, (between.get(key) || 0) + 1); }
+    }
+    // 묶음을 여러 줄로 놓음. 화면이 크게 보이면서 관계가 많은 묶음끼리 가까운 순서를 고름
+    const pack = (boxes, seq) => {
+      let best = null;
+      const area = boxes.reduce((sum, b) => sum + b.w * b.h, 0), widest = Math.max(...boxes.map(b => b.w));
+      for (let step = 0; step < 12; step++) {
+        const limit = Math.max(widest, Math.sqrt(area * width / height) * (0.8 + step * 0.06));
+        const rows = [[]]; let used = 0;
+        for (const g of seq) {
+          if (used > 0 && used + boxes[g].w > limit) { rows.push([]); used = 0; }
+          rows[rows.length - 1].push(g); used += boxes[g].w;
+        }
+        const at = []; let w = 0, y = 0;
+        for (const row of rows) w = Math.max(w, row.reduce((sum, g) => sum + boxes[g].w, 0));
+        for (const row of rows) {
+          const rowH = Math.max(...row.map(g => boxes[g].h)), gap = (w - row.reduce((sum, g) => sum + boxes[g].w, 0)) / row.length;
+          let x = gap / 2;
+          for (const g of row) { at[g] = [x, y + (rowH - boxes[g].h) / 2]; x += boxes[g].w + gap; }
+          y += rowH;
+        }
+        let distance = 0, total = 0;
+        between.forEach((n, key) => {
+          const a = Math.floor(key / lists.length), b = key % lists.length;
+          distance += n * Math.hypot(at[a][0] + boxes[a].w / 2 - at[b][0] - boxes[b].w / 2, at[a][1] + boxes[a].h / 2 - at[b][1] - boxes[b].h / 2); total += n;
+        });
+        const z = Math.min(width / (w + 100), height / (y + 140)), score = z - 0.2 * distance / Math.max(1, total) / Math.hypot(w, y);
+        if (!best || score > best.score) best = { score, z, w, h: y, at };
+      }
+      return best;
+    };
+    let boxes, placed, seq = lists.map((_, g) => g);
+    seq.splice(Math.floor(seq.length / 2), 0, seq.shift()); // 가운데 노드는 가운데 순서에서 시작
+    for (const z of [0.9, 0.75, 0.6, 0.5, 0.4, 0.3]) {
+      boxes = lists.map((list, g) => shapeGroup(list, parents[g], z)); placed = pack(boxes, seq);
+      if (placed.z >= z) break;
+    }
+    const deadline = performance.now() + 300; let improved = true;
+    while (improved && performance.now() < deadline) {
+      improved = false;
+      for (let a = 0; a < seq.length; a++) for (let b = a + 1; b < seq.length && performance.now() < deadline; b++) {
+        [seq[a], seq[b]] = [seq[b], seq[a]];
+        const next = pack(boxes, seq);
+        if (next.score > placed.score + 1e-6) { placed = next; improved = true; } else [seq[a], seq[b]] = [seq[b], seq[a]];
+      }
+    }
+    const pts = boxes.flatMap((box, g) => box.pts.map(([id, x, y]) => [id, x + placed.at[g][0], y + placed.at[g][1]]));
+    return { w: placed.w, h: placed.h, pts, groupOf };
+  }
+
+  function spreadNodes() {
+    ctx.font = '600 12px "Segoe UI", "Malgun Gothic", sans-serif';
+    const shown = nodes.filter(n => !hiddenNodeIds.has(n.id));
+    const neighbors = new Map(shown.map(n => [n.id, new Set()]));
+    for (const l of links) if (neighbors.has(l.source) && neighbors.has(l.target)) { neighbors.get(l.source).add(l.target); neighbors.get(l.target).add(l.source); }
+    spreadBackup.groups = null; spreadBackup.parents = null; spreadBackup.partial = Boolean(isolatedNodeId || overviewDepth);
+    const aspect = width / height, seen = new Set(), parts = [];
+    for (const n of shown) {
+      if (seen.has(n.id)) continue;
+      const ids = [n.id]; seen.add(n.id);
+      for (const id of ids) for (const next of neighbors.get(id)) if (!seen.has(next)) { seen.add(next); ids.push(next); }
+      parts.push(layoutComponent(ids, neighbors, aspect));
+    }
+    // 서로 이어지지 않은 묶음은 큰 것부터 줄을 맞춰 놓음
+    parts.sort((a, b) => b.w * b.h - a.w * a.h);
+    const rowWidth = Math.max(parts[0].w, Math.sqrt(parts.reduce((sum, p) => sum + p.w * p.h, 0) * aspect));
+    let x = 0, y = 0, rowH = 0;
+    for (const p of parts) {
+      if (p.parents) spreadBackup.parents = p.parents;
+      if (p.groupOf) spreadBackup.groups = { ...spreadBackup.groups, ...Object.fromEntries(p.groupOf) };
+      if (x > 0 && x + p.w > rowWidth) { x = 0; y += rowH; rowH = 0; }
+      for (const [id, px, py] of p.pts) { const n = nodeMap.get(id); n.x = x + px; n.y = y + py; n.vx = 0; n.vy = 0; n.vz = 0; }
+      x += p.w; rowH = Math.max(rowH, p.h);
+    }
+  }
+
+  function startSpread(auto) {
+    spreadBackup = { pos: Object.fromEntries(nodes.map(n => [n.id, [n.x, n.y]])), isFrozen, is3D, auto };
+    isFrozen = true; is3D = false; // 펼친 배치가 다시 뭉치지 않도록 고정하고 평면으로 보기
+  }
+
+  function endSpread() {
+    for (const n of nodes) { const p = spreadBackup.pos[n.id]; if (p) { n.x = p[0]; n.y = p[1]; } }
+    ({ isFrozen, is3D } = spreadBackup); spreadBackup = null; panX = 0; panY = 0;
+  }
+
+  // 저장할 위치: 집중 보기가 스스로 펼친 동안에는 원래 위치
+  function getHome(n) {
+    const p = spreadBackup && spreadBackup.auto && spreadBackup.pos[n.id];
+    return p ? { x: p[0], y: p[1] } : { x: n.x, y: n.y };
+  }
+
+  function toggleSpread() {
+    if (!spreadBackup) {
+      if (nodes.length === 0) return;
+      startSpread(false);
+      foldedParents.clear(); showNodes(true); // 집중 보기 중이면 보이는 뉴런만 펼침
+    } else {
+      endSpread(); updateModeUI(); fitToNodes(nodes);
+    }
+    saveState();
+  }
+
+  
+
+  function toggleFoldNode(node) {
+    if (!node) return;
+    if (foldedParents.has(node.id)) {
+      foldedParents.delete(node.id);
+    } else {
+      const kids = getDescendants(node.id);
+      if (kids.size === 0) return;
+      foldedParents.set(node.id, kids);
+    }
+    syncHidden();
+    if (selectedNodeId === node.id) updatePanelMeta(node);
+    updateStats();
+  }
+
+  function isolateNode(node, depth) {
+    if (!node) return;
+    isolatedNodeId = node.id; isolateDepth = depth; overviewDepth = 0;
+    showDepth();
+  }
+
+  // 전체 보기에서 가운데 뉴런부터 몇 단계까지 볼지 (0: 전부)
+  function setOverview(depth) {
+    if (!depth) { unfoldAll(); return; }
+    if (!overviewDepth) overviewCenters = getCenterIds();
+    overviewDepth = depth;
+    showDepth();
+  }
+
+  function showDepth() {
+    foldedParents.clear();
+    syncHidden();
+    const fits = nodes.length - hiddenNodeIds.size <= FOCUS_MAX;
+    if (!spreadBackup && !is3D && fits) startSpread(true); // 전체 기준 위치 그대로면 선이 겹치므로 보이는 뉴런만 다시 배치
+    else if (spreadBackup && spreadBackup.auto && !fits) endSpread();
+    showNodes(true);
+  }
+
+  function unfoldAll() {
+    const wasIsolated = Boolean(isolatedNodeId || overviewDepth);
+    foldedParents.clear(); isolatedNodeId = null; overviewDepth = 0;
+    if (spreadBackup && spreadBackup.auto) { endSpread(); saveState(); }
+    showNodes(wasIsolated);
+  }
+
+  // 보일 뉴런이 바뀐 뒤 화면을 다시 맞춤. 전체 펼치기 중이면 보이는 뉴런끼리 다시 펼침
+  function showNodes(respread) {
+    syncHidden();
+    if (respread && spreadBackup) { spreadNodes(); saveState(); }
+    if (selectedNodeId) { const sel = nodeMap.get(selectedNodeId); if (sel) updatePanelMeta(sel); }
+    updateModeUI();
+    updateStats();
+    fitToNodes(nodes);
+    if (spreadBackup && (spreadBackup.groups || spreadBackup.parents)) panY -= 22; // 맨 아래 이름이 안내 글에 가리지 않도록
+  }
+
+  // 집중 보기가 메뉴를 거치지 않고 끝난 경우(삭제, 실행 취소, 새로고침): 일부만 펼쳐 둔 배치를 원래대로 되돌리거나 전체로 다시 펼침
+  function respreadAll() {
+    if (!spreadBackup || !spreadBackup.partial || isolatedNodeId || overviewDepth) return;
+    if (spreadBackup.auto) endSpread(); else spreadNodes();
+    fitToNodes(nodes);
+  }
+
+  
+
+  function saveState() {
+    
+  }
+
+  function restartSignalLoopTimer() {
+    clearInterval(signalLoopTimer);
+    signalLoopTimer = null;
+    if (!loopSignal) return;
+    signalLoopTimer = setInterval(() => {
+      if (!loopSignal || !lastSignalRootId || lastSignalGen === 0) return;
+      const rootNode = nodeMap.get(lastSignalRootId);
+      if (rootNode && !hiddenNodeIds.has(rootNode.id)) {
+        triggerSignal(rootNode, lastSignalGen);
+      }
+    }, 1800);
+  }
+
+  
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    width = Math.max(100, rect.width); height = Math.max(100, rect.height);
+    canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
+  }
+  window.addEventListener('resize', resize); resize();
+  matchMedia('(orientation: portrait)').addEventListener('change', () => { if (viewMode) { resize(); fitToNodes(nodes); } }); // 휴대폰을 돌리면 다시 맞춤
+
+  function updateStats() {
+    const vis = nodes.length - hiddenNodeIds.size;
+    statsEl.textContent = hiddenNodeIds.size > 0 ? `${vis}/${nodes.length} | ${links.length}` : `${nodes.length} / ${links.length}`;
+  }
+
+  function isMatch(node) {
+    if (hiddenNodeIds.has(node.id)) return false;
+    if (!isCategoryOn(node)) return false;
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return node.id.toLowerCase().includes(q) || (node.memo || '').toLowerCase().includes(q);
+  }
+
+  function isLinkMatch(link) {
+    if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) return false;
+    const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+    if (!a || !b) return false;
+    if (!searchQuery && offCategories.size === 0) return true;
+    if (searchQuery && (link.label || '').toLowerCase().includes(searchQuery.toLowerCase())) return true;
+    return isMatch(a) || isMatch(b);
+  }
+
+  function findNodeAtScreen(sx, sy, touch = false) {
+    const projected = nodes.filter(n => !hiddenNodeIds.has(n.id)).map(n => ({ node: n, p: projectNode(n) })).sort((a, b) => a.p.pz - b.p.pz);
+    if (touch) projected.sort((a, b) => Math.hypot(sx - a.p.sx, sy - a.p.sy) - Math.hypot(sx - b.p.sx, sy - b.p.sy)); // 손가락은 가장 가까운 뉴런을 고름
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    for (const item of projected) {
+      if (filtering && !isMatch(item.node)) continue;
+      const r = (getNodeRadius(item.node) + 2) * item.p.scale;
+      if (Math.hypot(sx - item.p.sx, sy - item.p.sy) <= Math.max(touch ? 20 : 10, r)) return item.node;
+    }
+    return null;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function findLinkAtScreen(sx, sy) {
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    let closest = null, minDist = 11;
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      if (filtering && !isLinkMatch(link)) continue;
+      const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+      if (!a || !b) continue;
+      const pa = projectNode(a), pb = projectNode(b);
+      let d;
+      if (themeMode === 'bio') {
+        const cp = getCurveControlPoint(pa, pb, link);
+        d = Infinity;
+        let prev = { x: pa.sx, y: pa.sy };
+        for (let step = 1; step <= 10; step++) {
+          const cur = quadPoint(pa, cp, pb, step / 10);
+          d = Math.min(d, distToSegment(sx, sy, prev.x, prev.y, cur.x, cur.y)); prev = cur;
+        }
+      } else d = distToSegment(sx, sy, pa.sx, pa.sy, pb.sx, pb.sy);
+      if (d < minDist) { minDist = d; closest = link; }
+    }
+    return closest;
+  }
+
+  function closePanel() {
+    selectedNodeId = null; selectedLink = null;
+    sidePanel.classList.add('hidden'); nodeSection.classList.add('hidden'); 
+    resize();
+  }
+
+  
+
+  function openNodePanel(node) {
+    if (!node) return closePanel();
+    if (is3D && selectedNodeId !== node.id) recenter3D = true;
+    selectedLink = null; selectedNodeId = node.id;
+    sidePanel.classList.remove('hidden');  nodeSection.classList.remove('hidden');
+    panelTitle.textContent = node.id; 
+    memoInput.value = node.memo || ''; 
+     updatePanelMeta(node); resize();
+    if (!viewMode) return;
+    if (!CSS.supports('field-sizing', 'content')) { memoInput.style.height = 'auto'; memoInput.style.height = `${memoInput.scrollHeight + 2}px`; } // 메모 전체가 보이도록
+    const p = projectNode(node);
+    if (!is3D && (p.sx < 20 || p.sx > width - 20 || p.sy < 20 || p.sy > height - 40)) { panX += width / 2 - p.sx; panY += height / 2 - p.sy; } // 메모 창에 가리면 가운데로
+  }
+
+  
+
+  function updatePanelMeta(node) {
+    if (!node) return;
+    const connected = links.filter(l => l.source === node.id || l.target === node.id);
+    const isFolded = foldedParents.has(node.id);
+    toggleFoldBtn.textContent = isFolded ? '하위 펼치기' : '하위 접기';
+    panelMeta.textContent = `${viewMode ? getCategoryName(node.category) + ' | ' : ''}연결: ${connected.length}개${isFolded ? ' (접힘)' : ''}`;
+    neighborList.innerHTML = '';
+    if (connected.length === 0) { neighborList.innerHTML = '<span style="font-size:11px;color:var(--text-muted)">연결된 노드 없음</span>'; return; }
+    for (const l of connected) {
+      const otherId = l.source === node.id ? l.target : l.source;
+      const wrap = document.createElement('div'); wrap.className = 'neighbor-item';
+      const chip = document.createElement('button'); chip.className = 'neighbor-chip';
+      if (viewMode) {
+        const relation = document.createElement('span'); relation.textContent = l.label || '';
+        chip.append(otherId, relation); wrap.style.borderLeftColor = getCategoryColor(nodeMap.get(otherId).category);
+      } else chip.textContent = `${otherId}${l.label ? ` [${l.label}]` : ''} (${l.weight.toFixed(1)})`;
+      chip.addEventListener('click', () => {
+        if (hiddenNodeIds.has(otherId)) unfoldAll();
+        const other = nodeMap.get(otherId);
+        if (other) { triggerSignal(other); openNodePanel(other); }
+      });
+      
+      wrap.appendChild(chip);  neighborList.appendChild(wrap);
+    }
+  }
+
+  
+
+  // 뉴런에서 4단계까지 신호를 보냄. gen이 없으면 새 신호, 있으면 그 신호를 반복
+  function triggerSignal(node, gen = null) {
+    if (!node) return;
+    if (gen === null) {
+      gen = ++lastSignalGen;
+      pulses = pulses.filter(p => !p.signal); // 아직 퍼지던 이전 신호는 멈춤
+      lastSignalRootId = node.id;
+      restartSignalLoopTimer();
+    }
+    const neighbors = new Map();
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      for (const [id, next] of [[link.source, link.target], [link.target, link.source]]) {
+        if (neighbors.has(id)) neighbors.get(id).push([next, link]); else neighbors.set(id, [[next, link]]);
+      }
+    }
+    const steps = new Map([[node.id, 0]]); // 가장 짧은 길로 몇 단계인지
+    for (const [id, step] of steps) {
+      if (step === SIGNAL_FADE.length - 1) break;
+      for (const [next] of neighbors.get(id) || []) if (!steps.has(next)) steps.set(next, step + 1);
+    }
+    passSignal(node, { gen, steps, neighbors, passed: new Set() });
+  }
+
+  function passSignal(node, signal) {
+    const { gen, steps, neighbors, passed } = signal, step = steps.get(node.id);
+    node.flash = 1.0; node.lastGen = gen; node.signalStep = step;
+    if (passed.has(node.id) || step === SIGNAL_FADE.length - 1) return;
+    passed.add(node.id);
+    for (const [next, link] of neighbors.get(node.id) || []) {
+      if (steps.get(next) < step || (steps.get(next) === step && passed.has(next))) continue; // 온 길로 되돌아가지 않음
+      link.lastGen = gen; link.signalStep = step + 1;
+      pulses.push({ source: node.id, target: next, t: 0, speed: 0.022 + Math.min(0.02, link.weight * 0.003), gen, step: step + 1, signal, linkRef: link });
+    }
+  }
+
+  function clearSignalHighlight() {
+    lastSignalGen = 0;
+    lastSignalRootId = null;
+    clearInterval(signalLoopTimer);
+    signalLoopTimer = null;
+    pulses = [];
+    for (const n of nodes) {
+      n.lastGen = 0;
+      n.flash = 0;
+    }
+    for (const l of links) {
+      l.lastGen = 0;
+    }
+  }
+
+  function hideContextMenu() { contextMenu.classList.add('hidden'); }
+
+  function addCtxItem(label, onClick, isDanger = false) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-item' + (isDanger ? ' danger' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideContextMenu();
+      onClick();
+    });
+    contextMenu.appendChild(btn);
+  }
+
+  // 1~4단계 버튼: 우클릭 메뉴와 왼쪽 위 표시가 함께 사용. node가 없으면 전체 보기용(전체, 1~4단계)
+  function addDepthButtons(container, className, node) {
+    for (const depth of node ? [1, 2, 3, 4] : [0, 1, 2, 3, 4]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = depth ? `${depth}단계` : '전체';
+      btn.className = className + (depth === 4 ? ' depth-last' : '') + ((node ? isolatedNodeId === node.id && isolateDepth === depth : overviewDepth === depth) ? ' active' : '');
+      btn.title = !depth ? '모든 뉴런 보기' : (node ? '' : '가운데 뉴런에서 ') + (depth === 1 ? '바로 연결된 뉴런까지' : `선을 ${depth}번 따라간 뉴런까지`);
+      btn.addEventListener('click', () => { hideContextMenu(); if (node) isolateNode(node, depth); else setOverview(depth); });
+      container.appendChild(btn);
+    }
+  }
+
+  function addCtxDivider() {
+    const div = document.createElement('div');
+    div.className = 'menu-divider';
+    contextMenu.appendChild(div);
+  }
+
+  function showNodeContextMenu(node, clientX, clientY) {
+    contextMenu.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'ctx-header';
+    hdr.textContent = `뉴런: ${node.id}`;
+    contextMenu.appendChild(hdr);
+
+    
+
+    const depthLabel = document.createElement('div');
+    depthLabel.className = 'ctx-depth'; depthLabel.textContent = '🎯 집중 보기';
+    addDepthButtons(depthLabel, 'ctx-cat-btn', node);
+    contextMenu.appendChild(depthLabel);
+    if (isolatedNodeId === node.id) addCtxItem('👁 집중 보기 해제', () => unfoldAll());
+
+    addCtxItem('⚡ 신호 전파 발사', () => triggerSignal(node));
+
+    
+
+    addCtxItem(foldedParents.has(node.id) ? '📂 하위 펼치기' : '📁 하위 접기', () => toggleFoldNode(node));
+
+    
+
+    positionContextMenu(clientX, clientY);
+  }
+
+  
+
+  function showCanvasContextMenu(sPos, clientX, clientY) {
+    contextMenu.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'ctx-header';
+    hdr.textContent = '캔버스 메뉴';
+    contextMenu.appendChild(hdr);
+
+    
+
+    addCtxItem('🔍 전체 보기 (Fit All)', () => fitToNodes(nodes));
+
+    if (lastSignalGen > 0 || pulses.length > 0) {
+      addCtxItem('🧹 신호 강조 색상 지우기 (Esc)', () => clearSignalHighlight());
+    }
+
+    if (hiddenNodeIds.size > 0 || isolatedNodeId) {
+      addCtxItem('👁 집중 보기 / 접힘 모두 해제', () => unfoldAll());
+    }
+    
+
+    positionContextMenu(clientX, clientY);
+  }
+
+  function positionContextMenu(clientX, clientY) {
+    contextMenu.classList.remove('hidden');
+    const mw = contextMenu.offsetWidth || 215;
+    const mh = contextMenu.offsetHeight || 280;
+    const left = Math.min(window.innerWidth - mw - 8, Math.max(8, clientX));
+    const top = Math.min(window.innerHeight - mh - 8, Math.max(8, clientY));
+    contextMenu.style.left = `${left}px`;
+    contextMenu.style.top = `${top}px`;
+  }
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    draggingNode = null; isPanning = false; isRotating3D = false; // 길게 눌러 메뉴가 열리면 끌기를 끝냄
+    optionsMenu.classList.add('hidden');
+    const sPos = getScreenPos(e);
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y);
+    
+    if (hitNode) showNodeContextMenu(hitNode, e.clientX, e.clientY);
+    
+    else showCanvasContextMenu(sPos, e.clientX, e.clientY);
+  });
+
+  function stepPhysics() {
+    updatePivot();
+    if (is3D && autoRotate && !isRotating3D) rotY += 0.004;
+    if (themeMode === 'bio') {
+      for (const bp of bgParticles) {
+        bp.rx += bp.vx; bp.ry += bp.vy;
+        if (bp.rx < -0.05) bp.rx = 1.05; if (bp.rx > 1.05) bp.rx = -0.05;
+        if (bp.ry < -0.05) bp.ry = 1.05; if (bp.ry > 1.05) bp.ry = -0.05;
+      }
+    }
+    for (const n of nodes) n.flash *= 0.94;
+    if (isFrozen || viewMode) return; // 뷰어에서는 배치가 움직이지 않음
+
+    const cx = width / 2, cy = height / 2;
+    const minDist = (is3D ? 210 : 185) * nodeSpacing;
+    const centerPull = 0.0006 / Math.max(0.8, nodeSpacing * 0.75);
+    const activeNodes = hiddenNodeIds.size === 0 ? nodes : nodes.filter(n => !hiddenNodeIds.has(n.id));
+
+    for (let i = 0; i < activeNodes.length; i++) {
+      for (let j = i + 1; j < activeNodes.length; j++) {
+        const a = activeNodes[i], b = activeNodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = is3D ? (b.z - a.z) : 0;
+        const dist = Math.hypot(dx, dy, dz) || 0.1;
+        if (dist < minDist) {
+          const force = ((minDist - dist) / minDist) * 0.55;
+          const fx = (dx / dist) * force, fy = (dy / dist) * force, fz = (dz / dist) * force;
+          a.vx -= fx; a.vy -= fy; a.vz -= fz; b.vx += fx; b.vy += fy; b.vz += fz;
+        }
+      }
+    }
+
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+      if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, dz = is3D ? (b.z - a.z) : 0;
+      const dist = Math.hypot(dx, dy, dz) || 0.1;
+      const targetDist = Math.max(70, (210 - link.weight * 14) * nodeSpacing);
+      const force = (dist - targetDist) * 0.0035 * (1 + link.weight * 0.12);
+      const fx = (dx / dist) * force, fy = (dy / dist) * force, fz = (dz / dist) * force;
+      a.vx += fx; a.vy += fy; a.vz += fz; b.vx -= fx; b.vy -= fy; b.vz -= fz;
+    }
+
+    for (const n of activeNodes) {
+      if (n !== draggingNode) {
+        n.vx += (cx - n.x) * centerPull; n.vy += (cy - n.y) * centerPull;
+        if (is3D) n.vz += (0 - n.z) * centerPull;
+        n.vx *= 0.88; n.vy *= 0.88; n.vz *= 0.88;
+        n.x += n.vx; n.y += n.vy; if (is3D) n.z += n.vz;
+      }
+    }
+  }
+
+  function stepPulses() {
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i]; p.t += p.speed;
+      if (p.t >= 1) {
+        const targetNode = nodeMap.get(p.target);
+        if (targetNode) {
+          if (p.signal) passSignal(targetNode, p.signal); else targetNode.flash = 1.0;
+        }
+        pulses.splice(i, 1);
+      }
+    }
+  }
+
+  function renderBioBackground() {
+    const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.48, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+    bgGrad.addColorStop(0, '#0c2240'); bgGrad.addColorStop(0.55, '#061226'); bgGrad.addColorStop(1, '#030812');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, width, height);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const bp of bgParticles) {
+      const x = bp.rx * width, y = bp.ry * height;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, bp.size);
+      grad.addColorStop(0, bp.isWarm ? `rgba(255,110,30,${bp.alpha})` : `rgba(0,200,255,${bp.alpha})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, bp.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 노드 크기: 연결 수가 많을수록 커지고 8개 이상이면 최대 (energy 값은 이전 버전 파일 호환용으로만 보관)
+  let linkCounts = new Map();
+  function updateLinkCounts() {
+    linkCounts = new Map();
+    for (const l of links) for (const id of [l.source, l.target]) linkCounts.set(id, (linkCounts.get(id) || 0) + 1);
+  }
+  function getNodeRadius(node) { return 10 + 6 * Math.min(3, 0.7 + 0.3 * (linkCounts.get(node.id) || 0)); }
+  // 크기가 최대가 된 뒤(연결 9개~19개 이상, 10~20단계)에는 안쪽을 분류 색으로 점점 진하게
+  function getNodeFillAlpha(node) {
+    const step = Math.min(11, (linkCounts.get(node.id) || 0) - 8);
+    return step > 0 ? 0.15 + 0.065 * (step - 1) : 0;
+  }
+
+  function render() {
+    updateLinkCounts();
+    const isBio = themeMode === 'bio', isLight = themeMode === 'light';
+    const bgColor = isLight ? '#ffffff' : '#111111';
+    const fgRGB = isLight ? '17, 17, 17' : (isBio ? '0, 229, 255' : '255, 255, 255');
+    const nodeFillNormal = isLight ? '#f2f2f2' : '#222222';
+    const nodeFillSelected = isLight ? '#dcdcdc' : '#3a3a3a';
+    const accentColor = isLight ? '#111111' : (isBio ? '#00e5ff' : '#ffffff');
+    const textColor = isLight ? '#111111' : (isBio ? '#e0f7ff' : '#f0f0f0');
+    const badgeBgNormal = isLight ? '#ffffff' : (isBio ? 'rgba(6, 18, 38, 0.9)' : '#181818');
+    const badgeTextActive = isLight ? '#ffffff' : '#111111';
+    const badgeBorderNormal = isLight ? '#888888' : (isBio ? '#0088a8' : '#666666');
+    const nodeLabelBg = isLight ? 'rgba(255, 255, 255, 0.86)' : (isBio ? 'rgba(4, 12, 26, 0.82)' : 'rgba(17, 17, 17, 0.84)');
+    const sigColor = getEffectiveSignalColor();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (isBio) renderBioBackground(); else { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, width, height); }
+
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    const projMap = new Map();
+    for (const n of nodes) if (!hiddenNodeIds.has(n.id)) projMap.set(n.id, projectNode(n));
+
+    const groups = spreadBackup && spreadBackup.groups, parents = spreadBackup && spreadBackup.parents;
+    for (const link of links) {
+      const pa = projMap.get(link.source), pb = projMap.get(link.target);
+      if (!pa || !pb) continue;
+      const isPicked = link === selectedLink || link === hoverLink || link.source === selectedNodeId || link.target === selectedNodeId;
+      const isSide = Boolean(parents && link.source in parents && link.target in parents && parents[link.source] !== link.target && parents[link.target] !== link.source); // 집중 보기에서 가지끼리 가로지르는 선
+      const isQuiet = (groups || isSide) && !isPicked; // 펼친 상태에서 고르지 않은 선
+      const isSelected = link === selectedLink, isHovered = link === hoverLink;
+      const isLastSigLink = highlightLastSignal && lastSignalGen > 0 && link.lastGen === lastSignalGen;
+      const matched = !filtering || isLinkMatch(link);
+      const avgScale = (pa.scale + pb.scale) / 2;
+      const depthFade = is3D ? Math.max(0.28, Math.min(1.0, avgScale / zoom)) : 1.0;
+      const alpha = (isSelected || isHovered) ? 1.0 : (matched ? Math.min(0.95, (isBio ? 0.35 : 0.25) + link.weight * 0.1) * depthFade : 0.08);
+      const cp = isBio ? getCurveControlPoint(pa, pb, link) : null;
+
+      ctx.save(); ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy);
+      if (isBio && cp) ctx.quadraticCurveTo(cp.cx, cp.cy, pb.sx, pb.sy); else ctx.lineTo(pb.sx, pb.sy);
+      if (isBio) ctx.globalCompositeOperation = 'lighter';
+      const lineW = Math.max(0.8, Math.min(8, link.weight * 0.9) * avgScale) + (isSelected ? 2 : 0);
+      if (isLastSigLink) { // 신호 색은 원래 선 뒤에 그림자처럼 번지게
+        ctx.save(); ctx.globalAlpha = matched ? SIGNAL_FADE[link.signalStep] * depthFade : 0.05;
+        ctx.strokeStyle = sigColor; ctx.lineWidth = lineW + 5;
+        if (link.signalStep <= 2) { ctx.shadowColor = sigColor; ctx.shadowBlur = 10; }
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.strokeStyle = `rgba(${fgRGB}, ${alpha})`;
+      ctx.globalAlpha = !matched ? 0.14 : (isQuiet && (isSide || groups[link.source] !== groups[link.target]) ? 0.4 : 1.0);
+      ctx.lineWidth = lineW;
+      if (parents ? isSide : spreadBackup && isStretched(link)) ctx.setLineDash([7, 5]);
+      if (isSelected || isHovered) { ctx.shadowColor = accentColor; ctx.shadowBlur = isLight ? 6 : 12; }
+      ctx.stroke(); ctx.restore();
+
+      if (link.label && link.label.trim().length > 0 && !isQuiet && (avgScale > 0.28 || isSelected || (filtering && matched))) {
+        const midPt = (isBio && cp) ? quadPoint(pa, cp, pb, 0.5) : { x: (pa.sx + pb.sx) / 2, y: (pa.sy + pb.sy) / 2 };
+        ctx.save(); ctx.globalAlpha = matched ? depthFade : 0.14;
+        const fs = Math.max(9, Math.round(11 * avgScale));
+        ctx.font = `600 ${fs}px "Segoe UI", "Malgun Gothic", sans-serif`;
+        const text = link.label.trim(), bw = ctx.measureText(text).width + 12 * Math.max(0.6, avgScale), bh = 18 * Math.max(0.6, avgScale);
+        ctx.fillStyle = isSelected ? accentColor : badgeBgNormal;
+        ctx.strokeStyle = isSelected ? accentColor : badgeBorderNormal;
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(midPt.x - bw / 2, midPt.y - bh / 2, bw, bh, 4); ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isSelected ? badgeTextActive : textColor;
+        ctx.fillText(text, midPt.x, midPt.y + 0.5); ctx.restore();
+      }
+    }
+
+    if (linkingFromNode) {
+      const pFrom = projMap.get(linkingFromNode.id), pTo = hoverTargetNode ? projMap.get(hoverTargetNode.id) : null;
+      if (pFrom) {
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(pFrom.sx, pFrom.sy);
+        ctx.lineTo(pTo ? pTo.sx : screenPointerPos.x, pTo ? pTo.sy : screenPointerPos.y);
+        ctx.strokeStyle = pTo ? accentColor : `rgba(${fgRGB}, 0.65)`; ctx.lineWidth = pTo ? 2.5 : 1.5; ctx.stroke(); ctx.restore();
+      }
+    }
+
+    for (const p of pulses) {
+      const pa = projMap.get(p.source), pb = projMap.get(p.target);
+      if (!pa || !pb) continue;
+      const isLastSigPulse = highlightLastSignal && lastSignalGen > 0 && p.gen === lastSignalGen;
+      const pulseColor = isLastSigPulse ? sigColor : accentColor;
+      const pos = (isBio && p.linkRef)
+        ? quadPoint(p.linkRef.source === p.source ? pa : pb, getCurveControlPoint(pa, pb, p.linkRef), p.linkRef.source === p.source ? pb : pa, p.t)
+        : { x: pa.sx + (pb.sx - pa.sx) * p.t, y: pa.sy + (pb.sy - pa.sy) * p.t };
+      const pr = Math.max(2.5, (isLastSigPulse ? 6.0 : 4.5) * ((pa.scale + pb.scale) / 2));
+      ctx.save(); ctx.beginPath(); ctx.arc(pos.x, pos.y, pr, 0, Math.PI * 2);
+      if (isLastSigPulse) ctx.globalAlpha = Math.min(1, SIGNAL_FADE[p.step] * 2.2);
+      ctx.fillStyle = pulseColor; if (!(p.step > 2)) { ctx.shadowColor = pulseColor; ctx.shadowBlur = 12; } ctx.fill(); ctx.restore();
+    }
+
+    const visibleNodes = nodes.filter(n => !hiddenNodeIds.has(n.id)).sort((a, b) => {
+      const ma = filtering && isMatch(a) ? 1 : 0, mb = filtering && isMatch(b) ? 1 : 0;
+      if (ma !== mb) return ma - mb;
+      return projMap.get(b.id).pz - projMap.get(a.id).pz;
+    });
+
+    for (const n of visibleNodes) {
+      const pn = projMap.get(n.id), r = Math.max(3.5, getNodeRadius(n) * pn.scale);
+      const matched = isMatch(n), isSelected = n.id === selectedNodeId;
+      const isSearchHit = Boolean(searchQuery) && matched, isLinkTarget = hoverTargetNode && hoverTargetNode.id === n.id;
+      const isLastSigNode = highlightLastSignal && lastSignalGen > 0 && n.lastGen === lastSignalGen;
+      const catColor = getCategoryColor(n.category || '기본');
+      const depthFade = is3D ? Math.max(0.32, Math.min(1.0, pn.scale / zoom)) : 1.0;
+
+      ctx.save(); ctx.globalAlpha = matched ? depthFade : 0.14;
+      if (isLastSigNode) { // 신호 색은 노드 뒤에 그림자처럼, 신호가 닿는 순간만 조금 진하게
+        ctx.save(); ctx.globalAlpha *= SIGNAL_FADE[n.signalStep] * (1 + 0.8 * n.flash);
+        ctx.beginPath(); ctx.arc(pn.sx, pn.sy, r + 5 * Math.max(0.6, pn.scale), 0, Math.PI * 2);
+        ctx.fillStyle = sigColor;
+        if (n.signalStep <= 2) { ctx.shadowColor = sigColor; ctx.shadowBlur = 16; }
+        ctx.fill(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(pn.sx, pn.sy, isLinkTarget ? r + 3 : r, 0, Math.PI * 2);
+      ctx.fillStyle = ((n.flash > 0.3 && !isLastSigNode) || isSearchHit || isLinkTarget) ? catColor : (isSelected ? nodeFillSelected : nodeFillNormal);
+      ctx.strokeStyle = catColor; ctx.lineWidth = (isSelected || isLinkTarget || isSearchHit) ? 3 : 2;
+      if (isSelected || isLinkTarget || isSearchHit) { ctx.shadowColor = catColor; ctx.shadowBlur = isLight ? 6 : 14; }
+      ctx.fill();
+      const fillAlpha = getNodeFillAlpha(n);
+      if (fillAlpha > 0) {
+        ctx.save(); ctx.globalAlpha *= fillAlpha; ctx.shadowBlur = 0;
+        ctx.fillStyle = catColor; ctx.fill(); ctx.restore();
+      }
+      ctx.stroke(); ctx.shadowBlur = 0;
+
+      if (foldedParents.has(n.id)) {
+        const count = foldedParents.get(n.id).size;
+        ctx.fillStyle = catColor; ctx.beginPath(); ctx.arc(pn.sx + r * 0.75, pn.sy - r * 0.75, Math.max(7, 9 * Math.min(1.2, pn.scale)), 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 9px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isLight ? '#ffffff' : '#111111'; ctx.fillText(`+${count}`, pn.sx + r * 0.75, pn.sy - r * 0.75 + 0.5);
+      } else if (n.memo && n.memo.trim().length > 0 && (pn.scale > 0.22 || isSearchHit || isSelected)) {
+        const bs = Math.max(4, 6 * pn.scale); ctx.fillStyle = catColor; ctx.fillRect(pn.sx + r * 0.55, pn.sy - r * 0.85, bs, bs);
+      }
+
+      if (pn.scale > 0.16 || isSearchHit || isSelected || (isLastSigNode && n.signalStep <= 2)) {
+        const fontSize = Math.max(10, Math.round(((isSelected || isSearchHit) ? 13 : 12) * Math.max(0.75, pn.scale)));
+        ctx.font = `${(isSelected || isSearchHit) ? 700 : 600} ${fontSize}px "Segoe UI", "Malgun Gothic", sans-serif`;
+        const tw = ctx.measureText(n.id).width, padX = 6 * Math.max(0.7, pn.scale), padY = 2.5 * Math.max(0.7, pn.scale);
+        const lx = pn.sx, ly = pn.sy + r + 5 * Math.max(0.7, pn.scale), bw = tw + padX * 2, bh = fontSize + padY * 2;
+        ctx.fillStyle = nodeLabelBg; ctx.beginPath(); ctx.roundRect(lx - bw / 2, ly - padY * 0.5, bw, bh, 4); ctx.fill();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = textColor;
+        ctx.fillText(n.id, lx, ly + padY * 0.5);
+      }
+      ctx.restore();
+    }
+  }
+
+  function loop() { stepPhysics(); stepPulses(); render(); requestAnimationFrame(loop); }
+  loop();
+
+  function getScreenPos(e) { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top }; }
+
+  window.addEventListener('keydown', (e) => {
+    if ( e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    
+    if (e.key === 'Escape') {
+      hideContextMenu();
+      clearSignalHighlight();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!optionsMenu.contains(e.target) && e.target !== optionsBtn) optionsMenu.classList.add('hidden');
+    if (!contextMenu.contains(e.target)) hideContextMenu();
+  });
+
+  
+  fitAllBtn.addEventListener('click', () => fitToNodes(nodes));
+  spreadBtn.addEventListener('click', toggleSpread);
+  unfoldAllBtn.addEventListener('click', () => { unfoldAll(); optionsMenu.classList.add('hidden'); });
+  categoryFilterBtn.addEventListener('click', () => categoryFilterMenu.classList.toggle('hidden'));
+  closeMenuOutside(categoryFilterBtn, categoryFilterMenu);
+
+  optionsBtn.addEventListener('click', (e) => { e.stopPropagation(); hideContextMenu(); optionsMenu.classList.toggle('hidden'); });
+  
+
+  // 메뉴 바깥을 누르거나 Esc를 누르면 닫음
+  function closeMenuOutside(btn, menu) {
+    window.addEventListener('pointerdown', (e) => { if (!btn.parentElement.contains(e.target)) menu.classList.add('hidden'); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.classList.add('hidden'); });
+  }
+
+  // 간격·확대 칸: 누르면 아래로 선택 메뉴가 열림
+  function setupPickMenu(btn, menu, values, format, getCurrent, onPick) {
+    btn.addEventListener('click', () => {
+      menu.innerHTML = '';
+      for (const v of values) {
+        const item = document.createElement('button');
+        item.type = 'button'; item.textContent = format(v);
+        item.className = 'menu-item' + (format(v) === format(getCurrent()) ? ' current' : '');
+        item.addEventListener('click', () => { onPick(v); menu.classList.add('hidden'); });
+        menu.appendChild(item);
+      }
+      menu.classList.toggle('hidden');
+    });
+    closeMenuOutside(btn, menu);
+  }
+  
+  setupPickMenu(zoomPickBtn, zoomMenu, [0.25, 0.5, 0.75, 1, 1.5, 2, 3], v => `${Math.round(v * 100)}%`, () => zoom,
+    v => applyZoomFactor(v / zoom));
+
+  function toggle3D() {
+    if (spreadBackup && spreadBackup.auto) endSpread();
+    is3D = !is3D; if (is3D) nodes.forEach(ensureZ); panX = 0; panY = 0;
+    updateModeUI(); fitToNodes(nodes); saveState();
+  }
+  toggle3DBtn.addEventListener('click', toggle3D);
+  modeIndicator.addEventListener('click', toggle3D);
+  isolateIndicator.addEventListener('click', unfoldAll);
+  toggleAutoRotateBtn.addEventListener('click', () => { autoRotate = !(is3D && autoRotate); if (autoRotate && !is3D) { is3D = true; nodes.forEach(ensureZ); panX = 0; panY = 0; } updateModeUI(); saveState(); });
+  rotateIndicator.addEventListener('click', () => toggleAutoRotateBtn.click());
+  toggleBioThemeBtn.addEventListener('click', () => { themeMode = themeMode === 'bio' ? 'dark' : 'bio'; if (themeMode === 'bio') lastSignalColor = '#ff6d00'; updateModeUI(); saveState(); });
+  themeIndicator.addEventListener('click', () => { // WHITE → DARK → 발광 뉴런 → WHITE
+    themeMode = { light: 'dark', dark: 'bio', bio: 'light' }[themeMode];
+    if (themeMode === 'bio') lastSignalColor = '#ff6d00';
+    updateModeUI(); saveState();
+  });
+  toggleThemeBtn.addEventListener('click', () => { themeMode = themeMode === 'light' ? 'dark' : 'light'; updateModeUI(); saveState(); });
+  signalIndicator.addEventListener('click', () => toggleSignalColorBtn.click());
+  toggleSignalColorBtn.addEventListener('click', () => { highlightLastSignal = !highlightLastSignal; updateModeUI(); saveState(); });
+  toggleSignalLoopBtn.addEventListener('click', () => {
+    loopSignal = !loopSignal;
+    updateModeUI();
+    restartSignalLoopTimer();
+    saveState();
+  });
+  swatchButtons.forEach(btn => btn.addEventListener('click', () => { lastSignalColor = btn.dataset.color; highlightLastSignal = true; updateModeUI(); saveState(); }));
+  
+  resetViewMenuBtn.addEventListener('click', () => { resetView(); optionsMenu.classList.add('hidden'); });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    
+    const sPos = getScreenPos(e); applyZoomFactor(e.deltaY < 0 ? 1.12 : 0.89, sPos.x, sPos.y);
+  }, { passive: false });
+
+  // 터치: 두 손가락으로 확대·이동, 두 번 탭하면 집중 보기
+  const touches = new Map(); // 화면에 닿은 손가락 위치
+  let pinch = null, lastTouchTime = -Infinity, tapTimer = null;
+  function getPinch() {
+    const [a, b] = [...touches.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+  }
+  function toggleFocus(node) { if (node.id === isolatedNodeId) unfoldAll(); else isolateNode(node, 1); } // 집중 보기의 중심을 다시 누르면 해제
+  function endTouch(e) {
+    if (!touches.delete(e.pointerId)) return;
+    lastTouchTime = performance.now();
+    if (touches.size === 0) pinch = null;
+  }
+
+  canvas.addEventListener('dblclick', (e) => {
+    if (performance.now() - lastTouchTime < 800) return; // 두 번 탭은 pointerup에서 처리
+    const sPos = getScreenPos(e);
+    const hitNode = performance.now() - lastClick.time < 700 && nodeMap.has(lastClick.node.id) ? lastClick.node : findNodeAtScreen(sPos.x, sPos.y);
+    lastClick.time = 0;
+    if (!hitNode) return;
+    toggleFocus(hitNode);
+  });
+
+  canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // 브라우저 자동 스크롤 방지
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    hideContextMenu();
+    const sPos = getScreenPos(e);
+    screenPointerPos = sPos; worldPointerPos = screenToWorld2D(sPos.x, sPos.y);
+    downPos = sPos; dragMoved = false;
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, sPos);
+      if (touches.size > 1) { // 두 번째 손가락: 하던 끌기를 멈추고 확대·이동
+        draggingNode = null; isPanning = false; isRotating3D = false; recenter3D = false;
+        if (touches.size === 2) pinch = getPinch();
+        return;
+      }
+    }
+    if (e.button === 1) { // 가운데 버튼: 2D·3D 모두 화면 이동 (노드 위에서 눌러도 이동)
+      recenter3D = false; isPanning = true; panStart = { x: sPos.x - panX, y: sPos.y - panY }; return;
+    }
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y, e.pointerType === 'touch');
+    if (hitNode) {
+       draggingNode = hitNode;
+      return;
+    }
+    
+    if (is3D) { isRotating3D = true; rotStart = { x: sPos.x, y: sPos.y, rx: rotX, ry: rotY }; }
+    else { isPanning = true; panStart = { x: sPos.x - panX, y: sPos.y - panY }; }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    const sPos = getScreenPos(e);
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, sPos);
+    if (pinch) {
+      if (touches.size !== 2) return;
+      const now = getPinch();
+      applyZoomFactor(now.dist / pinch.dist, pinch.x, pinch.y);
+      panX += now.x - pinch.x; panY += now.y - pinch.y; pinch = now; return;
+    }
+    screenPointerPos = sPos; worldPointerPos = screenToWorld2D(sPos.x, sPos.y);
+    
+    if (viewMode && draggingNode && Math.hypot(sPos.x - downPos.x, sPos.y - downPos.y) >= (e.pointerType === 'touch' ? 12 : 5)) { // 뷰어: 뉴런 위에서 끌어도 화면을 움직임
+      draggingNode = null;
+      if (is3D) { isRotating3D = true; rotStart = { x: sPos.x, y: sPos.y, rx: rotX, ry: rotY }; }
+      else { isPanning = true; panStart = { x: downPos.x - panX, y: downPos.y - panY }; }
+    }
+    if (draggingNode) {
+      if (!dragMoved && Math.hypot(sPos.x - downPos.x, sPos.y - downPos.y) < (e.pointerType === 'touch' ? 12 : 5)) return;
+      
+      draggingNode.vx = 0; draggingNode.vy = 0; draggingNode.vz = 0; dragMoved = true; return;
+    }
+    if (isRotating3D) { rotY = rotStart.ry + (sPos.x - rotStart.x) * 0.008; rotX = Math.max(-1.45, Math.min(1.45, rotStart.rx + (sPos.y - rotStart.y) * 0.008)); return; }
+    if (isPanning) { panX = sPos.x - panStart.x; panY = sPos.y - panStart.y; return; }
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y);
+    hoverLink = hitNode ? null : findLinkAtScreen(sPos.x, sPos.y);
+    
+  });
+
+  window.addEventListener('pointercancel', (e) => { endTouch(e); draggingNode = null; isPanning = false; isRotating3D = false; });
+  window.addEventListener('pointerup', (e) => {
+    endTouch(e);
+    
+    if (draggingNode && !dragMoved && e.pointerType === 'touch') {
+      const node = draggingNode;
+      clearTimeout(tapTimer);
+      if (lastClick.node === node && e.timeStamp - lastClick.time < 400) { lastClick.time = 0; toggleFocus(node); }
+      else { // 메모 창이 열리면 화면이 움직이므로, 두 번째 탭이 없을 때만 엶
+        lastClick = { node, time: e.timeStamp }; triggerSignal(node);
+        tapTimer = setTimeout(() => { if (nodeMap.get(node.id) === node) openNodePanel(node); }, 400);
+      }
+    } else if (draggingNode) {
+      if (!dragMoved) { if (performance.now() - lastClick.time > 500) lastClick = { node: draggingNode, time: performance.now() }; triggerSignal(draggingNode); openNodePanel(draggingNode); }
+      else if (dragMoved) saveState();
+    }
+    draggingNode = null; isPanning = false; isRotating3D = false;
+  });
+
+  
+  searchInput.addEventListener('input', (e) => { searchQuery = e.target.value.trim(); });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchQuery) {
+      const matchedNodes = nodes.filter(n => isMatch(n));
+      if (matchedNodes.length > 0) { if (!is3D) fitToNodes(matchedNodes); triggerSignal(matchedNodes[0]); openNodePanel(matchedNodes[0]); }
+    } else if (e.key === 'Escape') {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSignalHighlight();
+      fitToNodes(nodes);
+    }
+  });
+
+  closePanelBtn.addEventListener('click', closePanel);
+  
+
+  copyPathBtn.addEventListener('click', () => {
+    const text = memoInput.value || '';
+    const match = text.match(/[A-Za-z]:\\[^\n\r"']+/);
+    const toCopy = match ? match[0].trim() : text.trim();
+    if (!toCopy) { alert('복사할 경로나 메모 내용이 없습니다.'); return; }
+    navigator.clipboard.writeText(toCopy).then(() => {
+      copyPathBtn.textContent = '복사됨!'; setTimeout(() => { copyPathBtn.textContent = '경로 복사'; }, 1200);
+    }).catch(() => alert('클립보드 복사에 실패했습니다.'));
+  });
+
+  
+
+  toggleFoldBtn.addEventListener('click', () => { const node = nodeMap.get(selectedNodeId); if (node) toggleFoldNode(node); });
+  fireSignalBtn.addEventListener('click', () => { const node = nodeMap.get(selectedNodeId); if (node) triggerSignal(node); });
+  
+
+  const viewData = document.getElementById('viewData'); // 보기용 HTML에만 들어 있는 관계망 내용
+  if (viewData) {
+    const data = JSON.parse(viewData.textContent);
+    ({ theme: themeMode, nodeSpacing, highlightLastSignal, loopSignal, lastSignalColor, is3D, autoRotate, spreadBackup } = data);
+    isFrozen = true; // 내보낼 때의 배치를 그대로 유지
+    ({ nodes, links } = normalizeData(data)); applyLabels(data.labels); rebuildNodeMap();
+  }
+  
+  respreadAll();
+  updateStats(); updateZoomLabel(); updateModeUI();
+  if (nodes.length > 0) fitToNodes(nodes);
+  if (viewData) { const depth = JSON.parse(viewData.textContent).overviewDepth; if (depth) setOverview(depth); }
+})();
+</script></body></html>
