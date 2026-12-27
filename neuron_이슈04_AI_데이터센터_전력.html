@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이슈04_AI_데이터센터_전력</title>
+<style>
+  :root {
+    --bg: #111111;
+    --header-bg: #1a1a1a;
+    --panel-bg: #171717;
+    --input-bg: #0e0e0e;
+    --btn-bg: #2a2a2a;
+    --btn-hover: #3a3a3a;
+    --border: #333333;
+    --border-strong: #4a4a4a;
+    --text: #f0f0f0;
+    --text-muted: #999999;
+    --accent: #ffffff;
+    --accent-text: #111111;
+    --hint-bg: rgba(17, 17, 17, 0.88);
+    --menu-bg: #1d1d1d;
+    --footer-bg: #141414;
+  }
+
+  body.light-theme {
+    --bg: #ffffff;
+    --header-bg: #f4f4f4;
+    --panel-bg: #f9f9f9;
+    --input-bg: #ffffff;
+    --btn-bg: #ffffff;
+    --btn-hover: #e8e8e8;
+    --border: #d0d0d0;
+    --border-strong: #999999;
+    --text: #111111;
+    --text-muted: #555555;
+    --accent: #111111;
+    --accent-text: #ffffff;
+    --hint-bg: rgba(255, 255, 255, 0.94);
+    --menu-bg: #ffffff;
+    --footer-bg: #f4f4f4;
+  }
+
+  body.bio-theme {
+    --bg: #040a16;
+    --header-bg: #071226;
+    --panel-bg: #071122;
+    --input-bg: #030812;
+    --btn-bg: #0e203d;
+    --btn-hover: #17335e;
+    --border: #1b365d;
+    --border-strong: #2d5a88;
+    --text: #e0f7ff;
+    --text-muted: #7aa3cc;
+    --accent: #00e5ff;
+    --accent-text: #040a16;
+    --hint-bg: rgba(4, 10, 22, 0.88);
+    --menu-bg: #0a1830;
+    --footer-bg: #050c1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh; /* 휴대폰 주소창을 뺀 실제 높이 */
+    transition: background 0.2s, color 0.2s;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-right: 2px;
+    color: var(--text);
+  }
+  input[type="text"], select {
+    padding: 5px 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  #conceptInput { flex: 1; min-width: 130px; max-width: 195px; }
+  #searchInput { width: 135px; }
+  button {
+    padding: 5px 8px;
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--btn-hover); border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { opacity: 0.88; }
+  button.active-mode { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  .spacer { flex: 1; }
+  #stats, #autoSaveBadge { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+  .pick-btn { font-variant-numeric: tabular-nums; min-width: 88px; }
+  #zoomPickBtn { min-width: 62px; }
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 245px;
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); z-index: 100;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .dropdown-menu.hidden { display: none; }
+  .pick-menu { left: 0; right: auto; min-width: 100%; }
+  .pick-menu .menu-item { justify-content: center; font-variant-numeric: tabular-nums; }
+  #categoryFilterMenu { min-width: 170px; max-height: 70vh; overflow-y: auto; }
+  #categoryFilterMenu .inline-row button { flex: 1; }
+  #categoryFilterMenu .menu-item { justify-content: flex-start; gap: 8px; flex-shrink: 0; }
+  #categoryFilterMenu .menu-item.off { color: var(--text-muted); }
+  .filter-check { width: 15px; height: 15px; border: 2px solid; border-radius: 3px; font-size: 11px; line-height: 11px; text-align: center; font-weight: 700; }
+  .pick-menu .menu-item.current { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .menu-item {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 7px 10px; background: transparent; border: 1px solid transparent;
+    border-radius: 4px; color: var(--text); font-size: 12px; text-align: left; cursor: pointer;
+  }
+  .menu-item:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+  .menu-item.danger { color: #ff6b6b; }
+  .menu-item.danger:hover { border-color: #ff6b6b; }
+  .menu-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: var(--border); color: var(--text-muted); }
+  .menu-badge.on { background: var(--accent); color: var(--accent-text); }
+  .menu-divider { height: 1px; background: var(--border); margin: 3px 4px; }
+  .menu-slider-box { padding: 4px 10px 6px; display: flex; flex-direction: column; gap: 5px; }
+  .menu-slider-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+  .menu-slider-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .color-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 6px; }
+  .color-row-label { font-size: 11px; color: var(--text-muted); }
+  .color-swatches { display: flex; gap: 6px; }
+  .swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
+  .swatch.active { border-color: var(--text); transform: scale(1.12); }
+
+  /* 우클릭 컨텍스트 메뉴 */
+  #contextMenu {
+    position: fixed;
+    min-width: 210px;
+    max-width: 280px;
+    background: var(--menu-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #contextMenu.hidden { display: none; }
+  .ctx-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 9px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+  .ctx-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 8px 6px;
+  }
+  .ctx-cat-btn {
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ctx-cat-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  #mainArea { display: flex; flex: 1; position: relative; overflow: hidden; }
+  #canvasWrap { position: relative; flex: 1; height: 100%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  canvas:active { cursor: grabbing; }
+  canvas.linking { cursor: crosshair; }
+  canvas.hover-link { cursor: pointer; }
+  .badge-stack {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .mode-indicator {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
+    color: var(--accent-text); background: var(--accent);
+    padding: 3px 8px; border-radius: 3px;
+  }
+  .mode-indicator.hidden { display: none; }
+  #modeIndicator, #isolateIndicator { pointer-events: auto; color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent); }
+  #modeIndicator.flat { color: var(--text); background: var(--btn-bg); border-color: var(--border-strong); }
+  #modeIndicator:hover, #isolateIndicator:hover { opacity: 0.8; }
+  #quickBox { position: absolute; left: 0; top: 100%; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+  #quickBox button { white-space: nowrap; color: var(--text); background: var(--btn-bg); border: 1px solid var(--border-strong); }
+  #quickBox button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+  #quickBox button:hover { opacity: 0.8; }
+  #isolateDepthBox { display: flex; gap: 3px; pointer-events: auto; }
+  #isolateDepthBox button { color: var(--text); background: var(--btn-bg); border: 1px solid var(--border-strong); }
+  #isolateDepthBox button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+  /* 4단계는 빨간 글자 (선택되면 배경색이 바뀌므로 그 위에서 잘 보이는 빨강) */
+  button.depth-last, body.light-theme button.depth-last.active { color: #ff5252 !important; }
+  body.light-theme button.depth-last, button.depth-last.active { color: #c62828 !important; }
+  .ctx-depth { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+  .hint {
+    position: absolute; left: 14px; bottom: 12px; font-size: 11px;
+    color: var(--text-muted); background: var(--hint-bg); padding: 5px 10px;
+    border: 1px solid var(--border); border-radius: 4px; pointer-events: none;
+  }
+
+  #sidePanel {
+    width: 325px; background: var(--panel-bg); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 13px; gap: 11px; overflow-y: auto;
+  }
+  #sidePanel.hidden { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .panel-header h2 { font-size: 14px; color: var(--text); word-break: break-all; }
+  .close-btn { padding: 2px 7px; font-size: 12px; }
+  .panel-meta { font-size: 11px; color: var(--text-muted); }
+  .panel-label { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 5px; display: block; }
+  .label-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .label-row .panel-label { margin-bottom: 0; }
+  .gear-btn { padding: 1px 5px; font-size: 12px; line-height: 1.2; background: transparent; border-color: transparent; }
+  .label-editor { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 4px; }
+  .label-editor.hidden { display: none; }
+  .label-editor input[type="color"] { width: 30px; height: 26px; padding: 1px; background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; }
+  .label-editor input[type="text"] { min-width: 0; }
+  .label-editor .panel-meta-note { flex: 1; font-size: 11px; color: var(--text-muted); }
+  .inline-row { display: flex; gap: 6px; align-items: center; }
+  .inline-row input[type="text"] { flex: 1; }
+  textarea {
+    width: 100%; min-height: 140px; resize: vertical; padding: 8px;
+    background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px;
+    color: var(--text); font-family: inherit; font-size: 12px; line-height: 1.5; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .quick-chip {
+    padding: 3px 7px; font-size: 11px; background: var(--btn-bg);
+    border: 1px solid var(--border-strong); border-radius: 3px; color: var(--text); cursor: pointer;
+  }
+  .quick-chip:hover, .quick-chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; width: 100%; }
+  .weight-badge { font-size: 12px; font-weight: 700; min-width: 34px; text-align: right; color: var(--text); }
+  .neighbor-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .neighbor-item { display: inline-flex; align-items: center; background: var(--btn-bg); border: 1px solid var(--border-strong); border-radius: 3px; overflow: hidden; }
+  .neighbor-chip { padding: 3px 7px; font-size: 11px; background: transparent; border: none; border-radius: 0; color: var(--text); cursor: pointer; }
+  .neighbor-chip:hover { background: var(--accent); color: var(--accent-text); }
+  .unlink-btn { padding: 3px 5px; font-size: 10px; background: transparent; border: none; border-left: 1px solid var(--border); border-radius: 0; color: var(--text-muted); cursor: pointer; }
+  .unlink-btn:hover { background: var(--accent); color: var(--accent-text); }
+  .panel-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+  .panel-actions button { flex: 1; }
+  .save-status { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 3px; }
+  .section-box { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .section-box.hidden { display: none; }
+
+  footer {
+    text-align: center; padding: 4px; font-size: 11px; color: var(--text-muted);
+    background: var(--footer-bg); border-top: 1px solid var(--border);
+  }
+  footer a { color: inherit; }
+  #footerDialog, #exportDialog {
+    margin: auto; padding: 14px; color: var(--text);
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  #footerDialog::backdrop, #exportDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  #footerKey { width: 170px; padding: 6px 8px; background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text); outline: none; }
+  #footerForm { width: min(360px, 80vw); display: flex; flex-direction: column; gap: 10px; }
+  #footerForm input { width: 100%; }
+  #footerForm .inline-row { justify-content: flex-end; }
+  #exportForm { display: flex; flex-direction: column; gap: 10px; }
+  .export-row { display: flex; align-items: center; gap: 5px; }
+  .export-row > span { width: 40px; font-size: 12px; color: var(--text-muted); }
+  .export-row label { position: relative; padding: 5px 10px; font-size: 12px; }
+  .export-row label:has(:checked) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .export-row label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .export-row input { position: absolute; opacity: 0; pointer-events: none; }
+  #footerKey.hidden, #footerForm.hidden { display: none; }
+  #fileInput { display: none; }
+
+  /* 뷰어: 편집 도구를 숨기고 메모를 크게 읽는 화면 (보기용 HTML도 같은 화면) */
+  body.viewer [data-edit]:not([data-viewer]), body.viewer .unlink-btn { display: none !important; }
+  body.viewer .title { order: -3; }
+  body.viewer #viewModeBtn { order: -2; }
+  body.viewer #fileNameLabel { order: -1; font-size: 15px; font-weight: 700; max-width: 340px; margin: 0 8px 0 4px; }
+  body.viewer #searchInput { width: 200px; }
+  body.viewer #sidePanel { width: min(430px, 45vw); padding: 20px; gap: 16px; scrollbar-color: var(--border-strong) transparent; }
+  body.viewer .panel-header h2 { font-size: 21px; line-height: 1.35; }
+  body.viewer .panel-meta { font-size: 13px; }
+  body.viewer .section-box { gap: 18px; }
+  body.viewer .panel-label { font-size: 13px; }
+  body.viewer #memoInput {
+    field-sizing: content; min-height: 90px; resize: none; padding: 14px 16px;
+    font-size: 16px; line-height: 1.75;
+  }
+  body.viewer #memoInput:focus { border-color: var(--border-strong); }
+  body.viewer .neighbor-list { flex-direction: column; flex-wrap: nowrap; }
+  body.viewer .neighbor-item { border-left-width: 4px; flex-shrink: 0; }
+  body.viewer .neighbor-chip { flex: 1; display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; font-size: 14px; text-align: left; white-space: normal; }
+  body.viewer .neighbor-chip span { font-size: 12px; opacity: 0.65; white-space: nowrap; }
+
+  /* 뷰어를 휴대폰에서 볼 때 */
+  @media (pointer: coarse) {
+    body.viewer .hint { font-size: 0; }
+    body.viewer .hint::after { content: '탭: 메모 | 두 번 탭: 집중 보기 | 두 손가락: 확대·이동'; font-size: 11px; }
+    body.viewer #stats { display: none; }
+    body.viewer #searchInput { font-size: 16px; } /* 이보다 작으면 아이폰이 입력할 때 화면을 확대함 */
+  }
+  @media (max-width: 700px) {
+    body.viewer header { position: relative; padding: 6px 8px; }
+    body.viewer .title { max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.viewer #fileNameLabel { max-width: 45vw; }
+    body.viewer #searchInput { flex: 1 1 100%; width: auto; order: 1; }
+    body.viewer .dropdown { position: static; }
+    body.viewer .dropdown-menu { left: 8px; right: 8px; min-width: 0; max-height: 60vh; overflow-y: auto; }
+    body.viewer .badge-stack { right: 14px; }
+    body.viewer #isolateIndicator { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.viewer #isolateDepthBox { flex-shrink: 0; }
+    body.viewer #mainArea { flex-direction: column; min-height: 0; }
+    body.viewer #canvasWrap { height: auto; min-height: 0; }
+    body.viewer #sidePanel { width: 100%; height: 45%; padding: 14px 16px; border-left: none; border-top: 1px solid var(--border-strong); }
+  }
+
+  /* 파일 목록 창 */
+  #fileNameLabel { font-size: 12px; font-weight: 600; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fileDialog {
+    margin: auto; width: min(560px, 92vw); max-height: 80vh; padding: 16px; color: var(--text);
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  #fileDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .file-row input { flex: 1; min-width: 0; }
+  .file-row .file-title { flex: 1; font-weight: 700; font-size: 14px; }
+  .file-note { font-size: 11px; color: var(--text-muted); }
+  #fileList { display: flex; flex-direction: column; gap: 4px; max-height: 48vh; overflow-y: auto; margin-bottom: 10px; }
+  .file-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 9px 11px; text-align: left; }
+  .file-item b { overflow: hidden; text-overflow: ellipsis; }
+  .file-item.current { border-color: var(--accent); border-width: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">이슈04_AI_데이터센터_전력</span>
+  
+  
+  
+  <input type="text" id="searchInput" placeholder="검색 (Enter: 중앙확대)">
+  <div class="dropdown">
+    <button type="button" class="pick-btn" id="categoryFilterBtn" title="보고 싶은 분류만 선택">전체 분류 ▾</button>
+    <div id="categoryFilterMenu" class="dropdown-menu pick-menu hidden"></div>
+  </div>
+
+  
+  
+  
+  <button id="fitAllBtn" title="모든 뉴런 한 화면에 맞춤">전체보기</button>
+  <button id="spreadBtn" title="모든 뉴런을 겹치지 않게 펼침 (다시 누르면 원래 배치)">전체 펼치기</button>
+
+  
+
+  <div class="dropdown">
+    <button type="button" class="pick-btn" id="zoomPickBtn" title="화면 확대/축소">100% ▾</button>
+    <div id="zoomMenu" class="dropdown-menu pick-menu hidden"></div>
+  </div>
+
+  <div class="spacer"></div>
+  
+  
+  <span id="stats">0 / 0</span>
+
+  <div class="dropdown">
+    <button id="optionsBtn">옵션 ▾</button>
+    <div id="optionsMenu" class="dropdown-menu hidden">
+      
+      
+      <button type="button" class="menu-item" id="toggle3DBtn"><span>3D 로 보기</span><span class="menu-badge" id="badge3D">OFF</span></button>
+      <button type="button" class="menu-item" id="toggleAutoRotateBtn"><span>3D 자동 회전</span><span class="menu-badge" id="badgeAutoRotate">OFF</span></button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item" id="toggleBioThemeBtn"><span>생체 발광 뉴런 테마</span><span class="menu-badge" id="badgeBio">OFF</span></button>
+      <button type="button" class="menu-item" id="toggleThemeBtn"><span>화이트(고대비) 테마</span><span class="menu-badge" id="badgeTheme">DARK</span></button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item" id="toggleSignalColorBtn"><span>마지막 신호 색상 구분</span><span class="menu-badge" id="badgeSignalColor">ON</span></button>
+      <button type="button" class="menu-item" id="toggleSignalLoopBtn"><span>신호 반복 재생</span><span class="menu-badge" id="badgeSignalLoop">OFF</span></button>
+      <div class="color-row">
+        <span class="color-row-label">신호 색상</span>
+        <div class="color-swatches">
+          <button type="button" class="swatch active" data-color="#ff6d00" style="background:#ff6d00"></button>
+          <button type="button" class="swatch" data-color="#00e5ff" style="background:#00e5ff"></button>
+          <button type="button" class="swatch" data-color="#ffb300" style="background:#ffb300"></button>
+          <button type="button" class="swatch" data-color="#00e676" style="background:#00e676"></button>
+          <button type="button" class="swatch" data-color="#ff5252" style="background:#ff5252"></button>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+      
+      <button type="button" class="menu-item" id="unfoldAllBtn"><span>접힌/숨긴 노드 모두 보기</span></button>
+      
+      <button type="button" class="menu-item" id="resetViewMenuBtn"><span>시점 / 확대 초기화</span></button>
+      
+      
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+</header>
+
+<div id="mainArea">
+  <div id="canvasWrap">
+    <canvas id="netCanvas"></canvas>
+    <div class="badge-stack">
+      <button type="button" id="modeIndicator" class="mode-indicator flat" title="누르면 2D / 3D 전환">2D VIEW</button>
+      <button type="button" id="isolateIndicator" class="mode-indicator hidden" title="누르면 집중 보기 해제"></button>
+      <span id="isolateDepthBox"></span>
+      <div id="quickBox">
+        <button type="button" id="themeIndicator" class="mode-indicator" title="누를 때마다 테마 변경: WHITE → DARK → 발광 뉴런">DARK</button>
+        <button type="button" id="rotateIndicator" class="mode-indicator" title="3D 자동 회전 켜기/끄기 (2D에서 누르면 3D로 바뀜)">회전</button>
+        <button type="button" id="signalIndicator" class="mode-indicator" title="마지막 신호 색상 구분 켜기/끄기">신호</button>
+      </div>
+    </div>
+    <div class="hint" id="hintBar">노드 클릭: 메모 보기 | 우클릭: 빠른 메뉴 | 노드 더블클릭: 집중 보기 | 휠: 확대/축소 | 가운데 버튼 드래그: 화면 이동 | Esc: 신호 색상 지우기</div>
+  </div>
+
+  <aside id="sidePanel" class="hidden">
+    <div class="panel-header">
+      <h2 id="panelTitle">제목</h2>
+      <button class="close-btn" id="closePanelBtn">✕</button>
+    </div>
+
+    <div id="nodeSection" class="section-box hidden">
+      <div class="panel-meta" id="panelMeta">활성도: 0.00 | 연결: 0개</div>
+
+      
+
+      
+
+      <div>
+        <div class="inline-row" style="justify-content:space-between; margin-bottom:5px;">
+          <label class="panel-label" for="memoInput" style="margin:0;">상세 메모</label>
+          <button type="button" id="copyPathBtn" style="padding:2px 7px; font-size:11px;">경로 복사</button>
+        </div>
+        <textarea id="memoInput" placeholder="메모 없음"></textarea>
+        
+      </div>
+
+      <div>
+        <span class="panel-label">연결된 노드</span>
+        <div class="neighbor-list" id="neighborList"></div>
+      </div>
+
+      <div class="panel-actions">
+        <button id="toggleFoldBtn">하위 접기</button>
+        <button id="fireSignalBtn">신호 전파</button>
+        
+      </div>
+    </div>
+
+    
+  </aside>
+</div>
+
+<!-- 파일 목록 창 -->
+
+
+<!-- 하단 문구 수정 창: 암호를 넣기 전에는 빈 칸만 보임 -->
+
+
+<!-- 보기용 HTML 옵션 창: 파일을 열었을 때 처음 보일 화면 -->
+
+
+<!-- 우클릭 컨텍스트 메뉴 -->
+<div id="contextMenu" class="hidden"></div>
+
+<footer><a href="https://think-logic.tistory.com/" target="_blank" rel="noopener">think-logic</a></footer>
+
+<script type="application/json" id="viewData">{"theme":"dark","nodeSpacing":3,"highlightLastSignal":true,"loopSignal":false,"labels":{"categories":{"현상":{"name":"문제"},"검증":{"name":"지표·점검"},"조직":{"name":"기업·정책"}},"added":[{"key":"시설","color":"#26c6da"},{"key":"전력","color":"#ec407a"},{"key":"냉각","color":"#9ccc65"},{"key":"사업","color":"#8d6e63"}],"presets":["포함","추정 원인","해결책","활용","영향","검증","비교"]},"lastSignalColor":"#ff6d00","is3D":true,"autoRotate":true,"overviewDepth":0,"spreadBackup":null,"nodes":[{"id":"AI 데이터센터·전력","x":1047.876304699992,"y":406.6073211306001,"z":-52.905037096581815,"energy":3,"memo":"뜻: AI를 돌리는 거대한 컴퓨터 시설과 여기에 필요한 전기\n보는 순서: 기본 개념 → 전력 공급 → 냉각 → 문제와 대책\n기준: 2026년 12월, 수치와 계획은 최신 발표 확인","category":"기본"},{"id":"데이터센터 기본 개념","x":1466.592931987456,"y":1014.9413034501938,"z":-560.804566132736,"energy":2,"memo":"처음 보는 사람을 위한 용어","category":"기본"},{"id":"데이터센터","x":1917.112130409433,"y":1400.1081975897569,"z":-722.7413645346659,"energy":1,"memo":"뜻: 서버를 모아 24시간 운영하는 건물","category":"기본"},{"id":"AI 데이터센터","x":1158.3162191665635,"y":1090.85201471218,"z":-1078.852624258014,"energy":1,"memo":"뜻: AI 가속기를 많이 넣은 데이터센터\n차이: 좁은 곳에서 훨씬 많은 전기와 열","category":"기본"},{"id":"일반 데이터센터","x":1243.8628814076847,"y":1569.8331769663725,"z":-711.7502899175532,"energy":1,"memo":"용도: 웹, 저장, 회사 업무 시스템","category":"기본"},{"id":"하이퍼스케일","x":1145.7106748490264,"y":792.9048211104054,"z":-1022.8465953036455,"energy":1,"memo":"뜻: 아주 큰 규모로 짓고 계속 늘리는 방식","category":"기본"},{"id":"코로케이션","x":970.529169324428,"y":1209.7081911366063,"z":-902.9917808021306,"energy":1,"memo":"뜻: 공간과 전기를 빌려주고 서버는 고객이 넣는 방식","category":"기본"},{"id":"엣지 데이터센터","x":1430.3885925272582,"y":1365.1021065440054,"z":-1030.7411441240088,"energy":1,"memo":"뜻: 사용자 가까이에 두는 작은 시설\n장점: 지연 감소","category":"기본"},{"id":"클라우드","x":968.9689428370109,"y":1315.0120630550239,"z":-709.3760569657633,"energy":1,"memo":"뜻: 컴퓨터 자원을 인터넷으로 빌려 쓰는 것","category":"기본"},{"id":"서버","x":1568.7662221737617,"y":1631.9702697127327,"z":-368.60951359397615,"energy":1,"memo":"뜻: 요청을 받아 처리하는 컴퓨터","category":"기본"},{"id":"랙","x":1226.0446565821228,"y":1442.9666180972677,"z":-231.2886503198989,"energy":1,"memo":"뜻: 서버를 층층이 꽂는 선반","category":"기본"},{"id":"IT 부하","x":1973.6183127641832,"y":1084.6022124638234,"z":-98.77251286499123,"energy":1,"memo":"뜻: 서버와 통신 장비가 쓰는 전기","category":"기본"},{"id":"메가와트와 기가와트","x":2050.706197079308,"y":1315.8856480367813,"z":-382.79828811907873,"energy":1,"memo":"뜻: 전력의 크기\n1기가와트 = 1000메가와트","category":"기본"},{"id":"전력량(kWh)","x":1657.5846766880572,"y":1092.7684433520749,"z":-1118.3073478513982,"energy":1,"memo":"뜻: 전력 × 시간\n용도: 전기요금 계산","category":"기본"},{"id":"학습용 시설","x":1441.9748748761228,"y":710.0925475881514,"z":-1140.0323529251314,"energy":1,"memo":"특징: 한곳에 많은 칩을 모음\n입지: 전기가 싼 곳 가능","category":"기본"},{"id":"추론용 시설","x":1938.559426171012,"y":920.2876397078636,"z":-971.7322221765502,"energy":1,"memo":"특징: 사용자에게 빨리 답해야 함\n입지: 도시와 통신망 가까운 곳","category":"기본"},{"id":"가동률 등급","x":2070.0536518689546,"y":999.7169344367306,"z":-714.2391141412479,"energy":1,"memo":"뜻: 얼마나 멈추지 않는지 나눈 등급(Tier)","category":"기본"},{"id":"이중화","x":1826.3958638947204,"y":863.9393121674472,"z":-171.50924252196882,"energy":1,"memo":"뜻: 하나가 고장 나도 버티게 여분을 두는 것","category":"기본"},{"id":"가용 구역","x":1170.0223444143473,"y":487.5326208413897,"z":-556.724029753598,"energy":1,"memo":"뜻: 전원과 통신을 나눠 놓은 별도 시설 묶음","category":"기본"},{"id":"AI 팩토리","x":1645.3292631990907,"y":1554.209426008635,"z":-706.2007723926457,"energy":1,"memo":"뜻: AI 결과를 만들어 내는 공장처럼 데이터센터를 보는 말","category":"기본"},{"id":"부하 변동","x":1692.1597187176612,"y":605.311925878949,"z":-875.3873728523671,"energy":1,"memo":"뜻: 전기 사용이 짧은 시간에 크게 오르내림\n특징: AI 학습에서 두드러짐","category":"기본"},{"id":"건물과 시설","x":1710.3457986316942,"y":-71.73300927320929,"z":-136.8070548121321,"energy":2,"memo":"서버를 담는 건물과 구조","category":"시설"},{"id":"부지 선정","x":1399.3108566780738,"y":-73.51224302489715,"z":-789.728197532372,"energy":1,"memo":"확인: 전기, 물, 통신, 땅값, 재해, 주민","category":"시설"},{"id":"건물 하중","x":1940.848870621493,"y":-131.44274978829955,"z":-700.9327660334135,"energy":1,"memo":"확인: 무거운 AI 랙과 냉각수를 바닥이 버티는지","category":"시설"},{"id":"층고","x":2322.682934538663,"y":142.9129732678679,"z":23.372629709616888,"energy":1,"memo":"확인: 배관, 전선, 공기 통로 공간","category":"시설"},{"id":"서버실","x":2281.981667539764,"y":-170.03686787431883,"z":-423.7301948285028,"energy":1,"memo":"구성: 랙, 통로, 배선, 감시 장치","category":"시설"},{"id":"전기실","x":1613.0957125348314,"y":-239.01092817859904,"z":-776.9621525465462,"energy":1,"memo":"구성: 변압기, 배전반, 무정전 장치","category":"시설"},{"id":"기계실","x":2232.1791986303274,"y":-206.5760217990492,"z":205.33149940918992,"energy":1,"memo":"구성: 냉동기, 펌프, 열교환기","category":"시설"},{"id":"이중 바닥","x":1912.7141121174536,"y":-440.73433394847257,"z":-586.4043490207032,"energy":1,"memo":"뜻: 바닥 아래로 공기나 전선을 보내는 구조\n흐름: 무거운 랙은 바닥 직접 설치도 많음","category":"시설"},{"id":"모듈형 데이터센터","x":1489.1945113796132,"y":551.5479615625917,"z":9.414680954267242,"energy":1,"memo":"뜻: 공장에서 만든 묶음을 현장에서 연결\n장점: 공사 기간 단축","category":"시설"},{"id":"컨테이너형 시설","x":1672.2099438028617,"y":91.27942933278662,"z":449.00248078719693,"energy":1,"memo":"용도: 임시 또는 외딴 곳","category":"시설"},{"id":"내진 설계","x":1224.9123061424257,"y":-438.46746340895714,"z":-337.7934814569074,"energy":1,"memo":"확인: 랙 고정, 배관 흔들림\n필요: 지진 대비","category":"시설"},{"id":"소방 설비","x":1365.9297920895806,"y":-47.79331668141443,"z":-577.1747936323088,"energy":1,"memo":"예: 가스 소화, 조기 연기 감지\n주의: 배터리 화재는 별도 대책","category":"시설"},{"id":"물리 보안","x":2014.2399333981216,"y":-560.2138009063074,"z":240.04725265270304,"energy":1,"memo":"예: 출입 통제, CCTV, 구역 구분","category":"시설"},{"id":"통신 인입","x":1780.957233621587,"y":-697.3347824261944,"z":-198.48297362083807,"energy":1,"memo":"확인: 서로 다른 길로 회선을 둘 이상","category":"시설"},{"id":"해저 케이블","x":1567.7188930033376,"y":-583.7702149050693,"z":-510.04564299003215,"energy":1,"memo":"역할: 나라 사이 인터넷 연결","category":"시설"},{"id":"랙 배치","x":1880.8844913190283,"y":-4.681526864551992,"z":502.899697843335,"energy":1,"memo":"방법: 찬 공기와 더운 공기 통로를 나눔","category":"시설"},{"id":"케이블 정리","x":1985.2723205350696,"y":211.40593025471583,"z":390.02756664573474,"energy":1,"memo":"효과: 공기 흐름과 정비 개선","category":"시설"},{"id":"증설 공간","x":1707.9814188370644,"y":-478.4856508442429,"z":350.5844632067529,"energy":1,"memo":"방법: 처음부터 전기와 냉각 여유를 남김","category":"시설"},{"id":"시공 품질","x":2148.105156680912,"y":-425.08473756821235,"z":-188.5834477979509,"energy":1,"memo":"확인: 용접, 누수, 접지, 청소 상태","category":"시설"},{"id":"시운전","x":1991.1464654200647,"y":384.73643136871584,"z":142.96105607532598,"energy":1,"memo":"방법: 가짜 부하를 걸어 전기와 냉각을 미리 시험","category":"시설"},{"id":"서버와 통신","x":865.1066297117005,"y":-372.30061607781295,"z":-65.23043129700332,"energy":2,"memo":"AI 계산 장비와 이를 잇는 길","category":"시설"},{"id":"AI 가속기 서버","x":433.6635039096975,"y":-381.2958095645532,"z":367.82141292774116,"energy":1,"memo":"구성: GPU 여러 개, CPU, 고속 통신, 전원","category":"시설"},{"id":"GPU 클러스터","x":558.3819231375214,"y":-727.5531437469765,"z":-418.3056183166912,"energy":1,"memo":"뜻: 많은 GPU를 한 시스템처럼 묶은 것","category":"시설"},{"id":"칩 간 고속 통신","x":870.6185480124581,"y":-219.70458962957525,"z":-614.5473801370598,"energy":1,"memo":"뜻: 가속기끼리 자료를 빠르게 주고받는 연결","category":"시설"},{"id":"인피니밴드","x":608.5262072893537,"y":-930.3946595848394,"z":-97.03589845928622,"energy":1,"memo":"뜻: 지연이 적은 고속 통신 방식","category":"시설"},{"id":"이더넷","x":615.0116148046923,"y":-717.1545195060667,"z":455.8609549505647,"energy":1,"memo":"뜻: 널리 쓰는 통신 방식\n흐름: AI용 고속 제품 확대","category":"시설"},{"id":"광트랜시버","x":1085.6660265489706,"y":-901.0513123091755,"z":-302.1744387096455,"energy":1,"memo":"뜻: 전기 신호와 빛을 바꾸는 부품\n특징: 수가 많아 고장 관리 중요","category":"시설"},{"id":"광케이블","x":867.3875316309455,"y":-776.3472941536854,"z":-541.9689558456043,"energy":1,"memo":"장점: 멀리, 빠르게\n주의: 굽힘과 먼지","category":"시설"},{"id":"네트워크 스위치","x":1079.374578449844,"y":-258.72689223355457,"z":-646.6019230939623,"energy":1,"memo":"역할: 자료의 길을 나눠 줌","category":"시설"},{"id":"저장 장치","x":470.5870720565955,"y":-779.7558012874064,"z":190.4343489091212,"energy":1,"memo":"용도: 학습 자료와 결과 보관","category":"시설"},{"id":"고대역폭 메모리","x":303.8967064223791,"y":-328.7337572408705,"z":-44.20429132450549,"energy":1,"memo":"뜻: 가속기 옆에 붙는 빠른 메모리(HBM)","category":"시설"},{"id":"서버 전원 장치","x":1369.1008878447562,"y":3.317952204189312,"z":-282.93532684220577,"energy":1,"memo":"역할: 교류를 칩이 쓰는 직류로 변환\n확인: 효율","category":"시설"},{"id":"액체 냉각 서버","x":1451.5001534955497,"y":-328.6254410164432,"z":-270.80595563292275,"energy":1,"memo":"뜻: 칩 위 냉각판에 액체가 흐르는 서버","category":"시설"},{"id":"서버 교체 주기","x":646.9425922030489,"y":-482.67762400416524,"z":-684.1326121702269,"energy":1,"memo":"특징: AI 칩은 발전이 빨라 짧아질 수 있음","category":"시설"},{"id":"작업 배분 소프트웨어","x":320.8618010697639,"y":-217.68139493372274,"z":196.95756341849633,"energy":1,"memo":"역할: 어느 칩에 어떤 일을 맡길지 정함","category":"시설"},{"id":"가상화","x":1040.0961760940695,"y":-859.338964757817,"z":94.51670932031978,"energy":1,"memo":"뜻: 장비 하나를 여러 대처럼 나눠 쓰는 기술","category":"시설"},{"id":"중간 저장(체크포인트)","x":1103.8126142179872,"y":-539.9031019706944,"z":-629.6206706404757,"energy":1,"memo":"뜻: 학습 중 상태를 저장해 고장 때 이어 감","category":"시설"},{"id":"서버 관리 칩","x":1010.5499629501018,"y":-637.4472303111329,"z":441.1193015052444,"energy":1,"memo":"역할: 온도와 전원을 원격 감시","category":"시설"},{"id":"맞춤형 AI 칩","x":698.8639566430202,"y":-278.30538350324616,"z":609.6579106002046,"energy":1,"memo":"장점: 전력당 성능\n과제: 소프트웨어 지원","category":"시설"},{"id":"중고 장비 처리","x":934.2395269364166,"y":-875.3323353171993,"z":298.0610194397914,"energy":1,"memo":"확인: 자료 완전 삭제와 재활용","category":"시설"},{"id":"전력 공급","x":1698.1661843119796,"y":573.8759109817266,"z":-380.91605923862994,"energy":2,"memo":"발전소에서 칩까지 전기가 오는 길","category":"전력"},{"id":"전력망","x":2247.308304474672,"y":314.09122285479464,"z":-559.2217227597454,"energy":1,"memo":"구성: 발전 → 송전 → 변전 → 배전","category":"전력"},{"id":"송전선","x":1618.5697388825272,"y":1063.9421297995568,"z":-62.06687796276104,"energy":1,"memo":"역할: 높은 전압으로 멀리 보냄\n과제: 주민 반대와 긴 공사","category":"전력"},{"id":"변전소","x":1853.2508609568636,"y":619.9917109524166,"z":176.13591519223968,"energy":1,"memo":"역할: 전압을 바꾸고 나눔\n확인: 남은 용량","category":"전력"},{"id":"변압기","x":1248.136627036726,"y":266.1285540614852,"z":-787.1858033804433,"energy":1,"memo":"역할: 전압을 올리거나 내림\n상황: 납기가 긴 품목","category":"전력"},{"id":"배전반","x":1376.9933540584916,"y":435.63890031404054,"z":-691.2944612152527,"energy":1,"memo":"역할: 전기를 나누고 이상 때 차단","category":"전력"},{"id":"무정전 전원장치(UPS)","x":1423.3110511595164,"y":1000.6712004016086,"z":-130.53298561956518,"energy":1,"memo":"역할: 정전 순간 끊김 없이 전기 공급","category":"전력"},{"id":"비상 발전기","x":2108.552345871717,"y":749.0396312336223,"z":86.47785848650096,"energy":1,"memo":"역할: 긴 정전 때 전기 생산\n주의: 소음과 배출","category":"전력"},{"id":"에너지 저장장치(ESS)","x":1167.5139177476335,"y":721.0033773238814,"z":-755.5341766005716,"energy":1,"memo":"역할: 남는 전기를 저장했다가 사용","category":"전력"},{"id":"직류 배전","x":2137.4752859918194,"y":550.3238888040938,"z":-715.1279874003961,"energy":1,"memo":"뜻: 직류로 나눠 변환 횟수를 줄임","category":"전력"},{"id":"800V 직류","x":1940.1140840602166,"y":1080.156725842041,"z":-448.4604994700691,"energy":1,"memo":"뜻: 랙까지 높은 직류 전압으로 공급하는 방식\n장점: 전류와 구리 감소\n확인: 안전 규격","category":"전력"},{"id":"버스덕트","x":1844.35187808495,"y":372.17637399920807,"z":-972.9991826969915,"energy":1,"memo":"뜻: 굵은 전선 대신 금속 막대로 전기를 보내는 통로","category":"전력"},{"id":"전력 반도체","x":2289.381058069588,"y":843.3833209612224,"z":-188.43912104089785,"energy":1,"memo":"예: SiC, GaN\n효과: 변환 손실 감소","category":"전력"},{"id":"접지","x":1588.053749615859,"y":225.9781362737356,"z":-907.9828559514248,"energy":1,"memo":"역할: 누전과 잡음에서 사람과 장비 보호","category":"전력"},{"id":"차단기","x":1949.1247910694135,"y":167.8899475514343,"z":-707.7675857022997,"energy":1,"memo":"역할: 과전류 때 끊어 사고 확산 방지","category":"전력"},{"id":"이중 전원","x":2301.7777610040366,"y":713.1429243736253,"z":-501.3089486606794,"energy":1,"memo":"뜻: 서로 다른 경로로 전기를 두 번 받음","category":"전력"},{"id":"전력 품질 장치","x":1576.956461539025,"y":1062.042332335424,"z":-665.5328790644772,"energy":1,"memo":"역할: 전압 흔들림과 잡음 보정","category":"전력"},{"id":"계통 연계","x":1129.7400289633051,"y":827.7064288999533,"z":-240.5824376766072,"energy":1,"memo":"뜻: 시설을 전력망에 잇는 절차\n특징: 허가와 공사에 여러 해가 걸리기도 함","category":"전력"},{"id":"전력 계량","x":2283.8489845697427,"y":586.5566142801036,"z":-94.54107818815936,"energy":1,"memo":"방법: 랙, 설비별로 나눠 측정","category":"전력"},{"id":"초고압 직류송전(HVDC)","x":1818.0354248061176,"y":928.8567136829419,"z":113.53864189737384,"energy":1,"memo":"뜻: 직류로 먼 거리를 보내는 기술\n장점: 장거리 손실 감소","category":"전력"},{"id":"발전원","x":267.21541966431374,"y":-31.662035923891192,"z":-18.965168127374497,"energy":2,"memo":"데이터센터가 쓰는 전기의 종류","category":"전력"},{"id":"원자력","x":-97.3175220032112,"y":-469.22313856545475,"z":247.03177128130358,"energy":1,"memo":"장점: 날씨와 관계없이 일정, 운전 중 탄소 적음\n과제: 건설 기간과 폐기물","category":"전력"},{"id":"소형모듈원전","x":-320.8316390363918,"y":59.5656246158015,"z":106.629301049069,"energy":1,"memo":"뜻: 작게 만들어 공장 제작하는 원전\n상태: 상업 운전 시점 확인 필요","category":"전력"},{"id":"원전 재가동","x":-241.77689449032567,"y":-24.852166478142173,"z":362.3533519527899,"energy":1,"memo":"뜻: 멈춘 원전을 다시 돌려 전기를 사는 계약 사례가 미국에서 나옴","category":"전력"},{"id":"천연가스 발전","x":660.8236142530769,"y":-370.41012969993926,"z":279.9142477190721,"energy":1,"memo":"장점: 비교적 빨리 짓고 조절 쉬움\n단점: 탄소와 연료값","category":"전력"},{"id":"가스터빈","x":362.68462205607227,"y":-10.932430882327358,"z":-649.0405015752133,"energy":1,"memo":"상황: 수요가 몰려 납기가 길어짐","category":"전력"},{"id":"연료전지","x":-54.14185705774163,"y":-222.92460852145908,"z":518.2316880618455,"energy":1,"memo":"장점: 부지 안에서 발전, 소음 적음\n확인: 연료와 비용","category":"전력"},{"id":"태양광","x":382.46304987446064,"y":489.58763467213,"z":143.3583623763153,"energy":1,"memo":"장점: 짓기 빠름\n단점: 밤과 흐린 날","category":"전력"},{"id":"육상 풍력","x":330.5880688899352,"y":343.62855901677835,"z":-516.1080319396525,"energy":1,"memo":"장점: 싼 편\n단점: 바람 의존, 입지","category":"전력"},{"id":"해상 풍력","x":244.7850379562625,"y":478.19455547944114,"z":-373.91365381375766,"energy":1,"memo":"장점: 바람이 셈\n단점: 공사비와 송전","category":"전력"},{"id":"수력","x":-9.577750647362766,"y":-224.32939217940742,"z":-570.3401323486655,"energy":1,"memo":"장점: 조절이 쉬움\n한계: 지을 곳이 제한적","category":"전력"},{"id":"지열","x":-263.18168589824506,"y":-136.17954029323033,"z":-231.27241169757957,"energy":1,"memo":"장점: 일정한 전기\n흐름: 깊은 곳을 쓰는 차세대 기술 개발","category":"전력"},{"id":"석탄 발전","x":216.5005994037151,"y":-288.83440661357554,"z":602.9270627914019,"energy":1,"memo":"단점: 탄소와 대기오염이 많음","category":"전력"},{"id":"핵융합","x":212.03597818579945,"y":-597.9764011924019,"z":-254.7951711068765,"energy":1,"memo":"뜻: 태양처럼 원자핵을 합쳐 에너지를 얻는 기술\n상태: 상용화 전","category":"전력"},{"id":"수소 발전","x":269.00026977222416,"y":-425.3593022019653,"z":-544.9179326251809,"energy":1,"memo":"확인: 수소를 어떻게 만들었는지, 가격","category":"전력"},{"id":"양수 발전","x":675.2047834598503,"y":77.23980305545894,"z":-424.4859456806709,"energy":1,"memo":"뜻: 남는 전기로 물을 올렸다가 내려 발전","category":"전력"},{"id":"자가 발전","x":270.65251792734773,"y":194.02470821725774,"z":623.8229620303354,"energy":1,"memo":"뜻: 시설 안이나 옆에서 직접 전기를 만듦","category":"전력"},{"id":"전원 구성","x":-269.51435789468457,"y":229.08896142313085,"z":-207.10275434930017,"energy":1,"memo":"뜻: 발전원을 섞는 비율\n기준: 안정, 비용, 탄소","category":"전력"},{"id":"기저 전력","x":-164.422499507974,"y":-373.76639908504507,"z":-300.03387748080036,"energy":1,"memo":"뜻: 하루 종일 늘 필요한 최소 전력","category":"전력"},{"id":"우주 태양광 구상","x":125.48352619801156,"y":-626.4004844196772,"z":70.24427479014389,"energy":1,"memo":"뜻: 우주에서 태양 전기를 얻자는 구상\n상태: 초기 연구와 실험 단계","category":"전력"},{"id":"냉각 기술","x":1805.7007893464777,"y":221.87289924860815,"z":328.612799571197,"energy":2,"memo":"칩에서 나온 열을 밖으로 보내는 방법","category":"냉각"},{"id":"공랭","x":2028.1742343924268,"y":506.04576573787455,"z":831.1619095560603,"energy":1,"memo":"뜻: 찬 공기로 식힘\n한계: 랙당 전력이 커지면 부족","category":"냉각"},{"id":"액랭","x":1399.1011721779657,"y":249.43418516332747,"z":779.8825096062176,"energy":1,"memo":"뜻: 액체로 식힘\n장점: 공기보다 열을 훨씬 잘 옮김","category":"냉각"},{"id":"직접 칩 냉각","x":1778.560429456263,"y":-352.6851086197583,"z":252.04684184852343,"energy":1,"memo":"뜻: 칩 위 냉각판에 액체를 흘리는 방식","category":"냉각"},{"id":"액침 냉각","x":2090.64185449967,"y":-248.79034207964338,"z":712.9977162867747,"energy":1,"memo":"뜻: 서버를 전기가 안 통하는 액체에 담금\n과제: 정비와 액체 관리","category":"냉각"},{"id":"냉각판","x":1283.5654944718344,"y":-156.24787046693524,"z":268.37700949584973,"energy":1,"memo":"확인: 평탄도, 유로 막힘, 접촉 압력","category":"냉각"},{"id":"냉각수 분배 장치(CDU)","x":2425.6761489323762,"y":398.79050700416406,"z":333.92244335560747,"energy":1,"memo":"역할: 액체의 온도, 압력, 흐름을 조절","category":"냉각"},{"id":"액체 냉각 배관","x":2282.4869355618216,"y":618.2323469429733,"z":458.69029155359596,"energy":1,"memo":"확인: 재질, 누수, 굽힘, 청소","category":"냉각"},{"id":"급속 연결 커플링","x":1773.4167773007348,"y":534.8999731685401,"z":-220.76485816080466,"energy":1,"memo":"역할: 새지 않게 배관을 빼고 꽂음","category":"냉각"},{"id":"후면 도어 냉각","x":2220.1054189321144,"y":271.21158570362087,"z":-161.89079767585164,"energy":1,"memo":"뜻: 랙 뒷문에서 더운 공기를 식힘\n장점: 기존 시설에 추가 쉬움","category":"냉각"},{"id":"냉동기","x":2297.4605991856624,"y":235.61306904523326,"z":654.7867183483486,"energy":1,"memo":"역할: 물을 차갑게 만듦\n특징: 전기를 많이 씀","category":"냉각"},{"id":"냉각탑","x":1619.8492815777693,"y":273.80684332563146,"z":-138.50312079677545,"energy":1,"memo":"역할: 물을 증발시켜 열을 버림\n단점: 물 사용","category":"냉각"},{"id":"드라이쿨러","x":1737.211868108111,"y":46.8689511086098,"z":968.2213367098551,"energy":1,"memo":"뜻: 물을 증발시키지 않고 공기로 식힘\n장점: 물 절약","category":"냉각"},{"id":"외기 냉방","x":1331.199406803539,"y":430.1214285122693,"z":57.070935452599755,"energy":1,"memo":"뜻: 바깥 찬 공기를 이용\n확인: 먼지와 습도","category":"냉각"},{"id":"온수 냉각","x":2073.912978767216,"y":-51.348203825710485,"z":-146.98852725571734,"energy":1,"memo":"뜻: 덜 차가운 물로도 식히는 방식\n효과: 냉동기 사용 감소","category":"냉각"},{"id":"열 재활용","x":1914.1739227639953,"y":-268.98680648395464,"z":33.32287555274954,"energy":1,"memo":"예: 지역난방, 온실, 수영장","category":"냉각"},{"id":"열전달 재료(TIM)","x":2050.724502099777,"y":72.13956673117616,"z":897.0492757603954,"energy":1,"memo":"역할: 칩과 냉각판 사이 틈을 메움","category":"냉각"},{"id":"냉각수 수질 관리","x":1789.522269968398,"y":442.25977384694227,"z":910.4549013465049,"energy":1,"memo":"확인: 부식, 미생물, 찌꺼기","category":"냉각"},{"id":"누수 감지","x":2343.3181425062266,"y":-49.2140987025357,"z":357.8386007423469,"energy":1,"memo":"방법: 감지선, 압력 감시, 자동 차단","category":"냉각"},{"id":"해수 냉각","x":1889.4023970407488,"y":92.66180729771177,"z":-322.57940633521656,"energy":1,"memo":"뜻: 바닷물을 이용\n확인: 부식과 바다 온도 영향","category":"냉각"},{"id":"문제 현상","x":1119.4589877292021,"y":187.5883461262531,"z":329.54793197437965,"energy":2,"memo":"시설과 지역에서 나타나는 문제","category":"현상"},{"id":"전력 연결 대기","x":682.1023653469719,"y":606.160003905423,"z":244.60886381624513,"energy":1,"memo":"뜻: 건물은 지어도 전기를 못 받아 기다리는 상태","category":"현상"},{"id":"송전망 부족","x":1239.4761820877104,"y":804.3585913003893,"z":346.6238706285792,"energy":1,"memo":"영향: 발전소가 있어도 필요한 곳에 못 보냄","category":"현상"},{"id":"전기요금 상승 우려","x":683.3491698190034,"y":412.48744088370023,"z":761.6642523034585,"energy":1,"memo":"쟁점: 전력망 투자비를 누가 내는지","category":"현상"},{"id":"정전 사고","x":1519.294481635901,"y":539.7562607708212,"z":288.13030540966963,"energy":1,"memo":"영향: 서비스 중단과 자료 손상","category":"현상"},{"id":"전압 불안정","x":1355.371655210773,"y":540.4110459044167,"z":-297.86873135113336,"energy":1,"memo":"영향: 장비 정지와 주변 전력망 부담","category":"현상"},{"id":"칩 과열","x":1502.4247616061084,"y":-106.45452842975446,"z":769.339513616942,"energy":1,"memo":"영향: 속도 저하, 고장","category":"현상"},{"id":"열 정체","x":1488.2223262529444,"y":452.98256644108466,"z":767.695728116148,"energy":1,"memo":"뜻: 더운 공기가 빠지지 않고 머무는 현상","category":"현상"},{"id":"냉각수 누수","x":1763.459905870636,"y":58.81350283241213,"z":128.0207257169713,"energy":1,"memo":"영향: 전기 사고와 장비 손상","category":"현상"},{"id":"물 사용 증가","x":1579.719574806842,"y":442.7607211885776,"z":538.5640738103643,"energy":1,"memo":"쟁점: 가뭄 지역의 물 부족","category":"현상"},{"id":"냉방 전력 증가","x":1509.0493276286727,"y":-162.87578202612517,"z":58.86244685436613,"energy":1,"memo":"영향: 전기요금과 효율 악화","category":"현상"},{"id":"탄소 배출 증가","x":661.7463955656036,"y":3.30929907813816,"z":811.8208156371747,"energy":1,"memo":"영향: 기업의 탄소 목표 달성 지연","category":"현상"},{"id":"소음 민원","x":887.3816251439024,"y":610.8411812693819,"z":719.216924228872,"energy":1,"memo":"원인 장비: 팬, 냉각탑, 발전기","category":"현상"},{"id":"배터리 화재","x":1026.221015294299,"y":-201.33679995545432,"z":-89.33719711893144,"energy":1,"memo":"위험: 열폭주, 유독 가스, 긴 진화 시간","category":"현상"},{"id":"통신 장애","x":1255.3375902336277,"y":-412.23750801747025,"z":28.02392163286946,"energy":1,"memo":"영향: 여러 서비스가 함께 멈춤","category":"현상"},{"id":"학습 중단","x":1132.1018097431627,"y":-47.610167351863815,"z":-242.62687584744205,"energy":1,"memo":"영향: 며칠 분량의 계산을 다시 할 수 있음","category":"현상"},{"id":"가속기 공급 부족","x":517.406096167407,"y":205.91964457674638,"z":258.69487748629,"energy":1,"memo":"영향: 시설을 지어도 빈 랙이 생김","category":"현상"},{"id":"낮은 GPU 사용률","x":889.24130129216,"y":-266.26176049526106,"z":321.4516176520831,"energy":1,"memo":"뜻: 비싼 칩이 놀고 있는 상태","category":"현상"},{"id":"폐열 배출","x":1355.4732521349874,"y":-395.62158470206646,"z":354.99618883483276,"energy":1,"memo":"영향: 주변 온도와 에너지 낭비","category":"현상"},{"id":"투자 회수 지연","x":584.6849718078355,"y":233.1436068685245,"z":1.7442565677114712,"energy":1,"memo":"뜻: 투자한 돈만큼 수익이 늦게 나는 문제","category":"현상"},{"id":"문제 원인","x":978.3477628639388,"y":600.0673057300728,"z":346.9052854001313,"energy":2,"memo":"문제가 생기는 배경","category":"원인"},{"id":"AI 사용량 급증","x":584.7016544372274,"y":890.0548540422345,"z":313.7140896545404,"energy":1,"memo":"배경: 이용자 증가, 긴 추론, 영상 생성","category":"원인"},{"id":"랙 전력 밀도 상승","x":1434.1178985256329,"y":368.1770802713315,"z":407.1603500865319,"energy":1,"memo":"뜻: 선반 하나가 쓰는 전기가 크게 늘어남","category":"원인"},{"id":"수도권 집중","x":856.0365680146283,"y":1008.5445577504044,"z":-93.44950244765764,"energy":1,"memo":"이유: 고객, 인력, 통신이 몰려 있음","category":"원인"},{"id":"긴 공사 기간","x":1011.2923028672642,"y":1147.0644466955005,"z":209.9472065167908,"energy":1,"memo":"예: 송전선과 변전소","category":"원인"},{"id":"전력 기기 납기 지연","x":817.9682760326946,"y":306.1878231304598,"z":-276.8388009937681,"energy":1,"memo":"예: 변압기, 가스터빈, 차단기","category":"원인"},{"id":"전력망 투자비 부담","x":481.3465214490763,"y":910.9855764001958,"z":484.61670206811203,"energy":1,"memo":"결과: 일반 가정에 비용이 넘어간다는 우려","category":"원인"},{"id":"한꺼번에 켜지고 꺼지는 계산","x":1104.1827438849762,"y":1076.1778690896444,"z":-70.2850445646247,"energy":1,"memo":"결과: 전기 사용이 순간적으로 출렁임","category":"원인"},{"id":"공기 통로 섞임","x":1214.6215701427968,"y":1087.4947650735483,"z":731.0485720729295,"energy":1,"memo":"결과: 더운 공기가 다시 서버로 들어감","category":"원인"},{"id":"연결부 불량","x":1602.8371306770257,"y":660.3266311731727,"z":398.5854989686108,"energy":1,"memo":"예: 조임 부족, 재질 불일치","category":"원인"},{"id":"유로 막힘","x":1148.9225525466418,"y":413.6361859283514,"z":906.6883193878681,"energy":1,"memo":"예: 찌꺼기, 부식 가루","category":"원인"},{"id":"증발식 냉각 사용","x":1148.687414611763,"y":678.7946586694608,"z":947.951783214518,"energy":1,"memo":"결과: 계속 물을 보충해야 함","category":"원인"},{"id":"화석연료 의존","x":478.35071722318577,"y":610.8427000055959,"z":751.5277484047667,"energy":1,"memo":"결과: 전기를 쓸수록 탄소 증가","category":"원인"},{"id":"노후 배터리","x":1170.6536771870244,"y":420.7158106802491,"z":-197.84542628058963,"energy":1,"memo":"예: 교체 시기를 넘긴 UPS 배터리","category":"원인"},{"id":"설비 용량 부족","x":1456.2011767844006,"y":94.15804704601791,"z":190.48781786106758,"energy":1,"memo":"예: 처음 계획보다 전기를 많이 쓰는 장비 도입","category":"원인"},{"id":"대형 팬 가동","x":793.9370403284656,"y":1166.4461523061657,"z":354.5280350825362,"energy":1,"memo":"결과: 낮은 웅웅거림이 멀리 퍼짐","category":"원인"},{"id":"단일 장애점","x":1097.3704379897902,"y":23.74914377532542,"z":444.05516198083234,"energy":1,"memo":"뜻: 하나만 고장 나도 전체가 멈추는 구조","category":"원인"},{"id":"작업 대기와 자료 지연","x":548.5545790974102,"y":176.05957036295223,"z":608.921625303507,"energy":1,"memo":"결과: 칩이 계산하지 못하고 기다림","category":"원인"},{"id":"과도한 수요 예측","x":626.0200285722259,"y":876.6295805785036,"z":-129.98523961807942,"energy":1,"memo":"결과: 빈 시설과 빚 부담","category":"원인"},{"id":"부품 고장 누적","x":748.1933328107259,"y":427.1935330658293,"z":-199.12731165478004,"energy":1,"memo":"이유: 장비 수가 많아 매일 어딘가 고장","category":"원인"},{"id":"개선 대책","x":907.5727540661692,"y":1112.3615502674859,"z":108.33912539514289,"energy":2,"memo":"문제를 줄이는 방법","category":"대책"},{"id":"지역 분산","x":345.3949133444465,"y":1237.2733405082088,"z":-30.794652897116425,"energy":1,"memo":"방법: 전기 여유가 있는 지역에 건설","category":"대책"},{"id":"전력망 조기 투자","x":1182.7607629714043,"y":1383.703778615818,"z":638.1016134042719,"energy":1,"memo":"방법: 수요를 미리 묶어 송전선과 변전소 계획","category":"대책"},{"id":"유연 부하 운영","x":922.3343958140672,"y":714.0435240637598,"z":-468.139688348744,"energy":1,"memo":"방법: 전기가 부족할 때 급하지 않은 계산을 늦춤","category":"대책"},{"id":"전력 상한 설정","x":1042.4916083228263,"y":838.4963213909738,"z":620.9348449639103,"energy":1,"memo":"방법: 칩 최대 전력을 조금 낮춰 효율 운전","category":"대책"},{"id":"부하 완충 장치","x":1047.787650645396,"y":1693.6189029475433,"z":-44.70697320666551,"energy":1,"memo":"방법: 커패시터, 배터리로 순간 변동 흡수","category":"대책"},{"id":"비용 부담 원칙","x":499.6687306440121,"y":1429.6815519201577,"z":121.87914461814522,"energy":1,"memo":"방법: 큰 사용자가 필요한 설비비를 내게 함","category":"대책"},{"id":"통로 밀폐","x":981.773995492558,"y":1623.9518032142014,"z":456.81757913569265,"energy":1,"memo":"방법: 찬 통로나 더운 통로를 막아 섞이지 않게","category":"대책"},{"id":"빈 칸 막음판","x":1219.304798738347,"y":1605.5676148849063,"z":336.4583828276006,"energy":1,"memo":"방법: 비어 있는 랙 칸을 막아 공기 역류 방지","category":"대책"},{"id":"배관 압력 시험","x":1451.064199599281,"y":1279.2959322178604,"z":416.7953747047064,"energy":1,"memo":"방법: 가동 전에 압력을 걸어 새는지 확인","category":"대책"},{"id":"필터와 세척","x":880.7249272397961,"y":997.4446335173227,"z":765.9193409023653,"energy":1,"memo":"방법: 배관 청소 뒤 여과기 관리","category":"대책"},{"id":"재이용수 사용","x":698.3815935024504,"y":947.6455927793263,"z":655.2457238117732,"energy":1,"memo":"방법: 처리한 하수나 빗물 활용","category":"대책"},{"id":"무탄소 전력 조달","x":305.111338065744,"y":1074.4883130251326,"z":331.8435094582622,"energy":1,"memo":"방법: 재생에너지, 원전 전력 계약","category":"대책"},{"id":"배터리 구역 분리","x":990.6106641879549,"y":950.80823747007,"z":-503.1287893786581,"energy":1,"memo":"방법: 방화 구역, 가스 배출, 온도 감시","category":"대책"},{"id":"방음 설계","x":764.2139967502533,"y":1674.6792041742099,"z":-12.23315211398097,"energy":1,"memo":"방법: 저소음 팬, 방음벽, 배치 조정","category":"대책"},{"id":"단계별 증설","x":662.1865980522063,"y":1430.359362327464,"z":-418.74624229154574,"energy":1,"memo":"방법: 계약이 확보된 만큼 나눠 지음","category":"대책"},{"id":"예비 장비 자동 교체","x":720.9233086216414,"y":1033.3435001985272,"z":-456.9345754307807,"energy":1,"memo":"방법: 고장 난 장비를 빼고 다른 장비로 이어 감","category":"대책"},{"id":"AI 모델 경량화","x":828.7361349471586,"y":1389.099472402458,"z":647.2817692300013,"energy":1,"memo":"효과: 같은 답을 적은 전기로 처리","category":"대책"},{"id":"표준 설계 반복","x":987.3316463440342,"y":1446.2561629282857,"z":-360.8509354338937,"energy":1,"memo":"방법: 같은 설계를 여러 곳에 써서 기간 단축","category":"대책"},{"id":"장비 조기 발주","x":877.8864026108927,"y":559.7756426920267,"z":249.3081255893637,"energy":1,"memo":"방법: 납기가 긴 변압기부터 먼저 계약","category":"대책"},{"id":"지표와 점검","x":1183.5194916166922,"y":576.5341398869417,"z":678.9355060322829,"energy":2,"memo":"잘 운영되는지 숫자로 보는 방법","category":"검증"},{"id":"전력 사용 효율(PUE)","x":1897.8013918525153,"y":653.6269520519309,"z":425.14800888462446,"energy":1,"memo":"계산: 전체 전기 ÷ IT 장비 전기\n의미: 1에 가까울수록 좋음","category":"검증"},{"id":"물 사용 효율(WUE)","x":1128.3464241464906,"y":834.9875329536108,"z":210.1141678600529,"energy":1,"memo":"계산: 물 사용량 ÷ IT 전력량","category":"검증"},{"id":"탄소 사용 효율(CUE)","x":997.2207289576191,"y":313.2000424681101,"z":1238.3253487833815,"energy":1,"memo":"계산: 탄소 배출량 ÷ IT 전력량","category":"검증"},{"id":"랙당 전력","x":1398.3508889216384,"y":1013.2976112866519,"z":253.84668799716945,"energy":1,"memo":"의미: 냉각 방식을 정하는 기준","category":"검증"},{"id":"GPU 사용률","x":947.7682662583273,"y":44.94714647678952,"z":915.6205350085837,"energy":1,"memo":"확인: 실제 계산한 시간의 비율","category":"검증"},{"id":"와트당 성능","x":752.9271186381508,"y":197.10066878296732,"z":1063.1782356865226,"energy":1,"memo":"의미: 같은 전기로 얼마나 계산하는지","category":"검증"},{"id":"토큰당 전력","x":1231.1498170442114,"y":1146.6844913929203,"z":1040.9593513724512,"energy":1,"memo":"의미: AI 답변 하나에 드는 전기를 비교하는 기준","category":"검증"},{"id":"가동 시간","x":1612.3619403721077,"y":989.0810030023135,"z":841.4660053070558,"energy":1,"memo":"계산: 정상 시간 ÷ 전체 시간","category":"검증"},{"id":"평균 복구 시간","x":843.8939971920238,"y":95.39133060049843,"z":556.8345473108623,"energy":1,"memo":"뜻: 고장부터 정상까지 걸린 시간","category":"검증"},{"id":"온도와 습도 감시","x":1392.737094342972,"y":270.2597831919789,"z":1181.8605571722997,"energy":1,"memo":"확인: 서버 입구 온도, 결로","category":"검증"},{"id":"열화상 점검","x":1273.0172963041432,"y":678.6414267326523,"z":-34.99971748009201,"energy":1,"memo":"용도: 전기 접속부 과열 찾기","category":"검증"},{"id":"비상 전원 훈련","x":1227.8529471717006,"y":1088.3934773391481,"z":457.46615626740044,"energy":1,"memo":"방법: 실제로 전원을 바꿔 보는 시험","category":"검증"},{"id":"배터리 상태 점검","x":1291.853266888296,"y":108.52440680147775,"z":348.8139038993072,"energy":1,"memo":"확인: 전압, 내부 저항, 온도","category":"검증"},{"id":"냉각수 유량 점검","x":1556.9687935464938,"y":714.9247374423269,"z":1194.8839022658076,"energy":1,"memo":"확인: 흐름, 압력, 온도 차이","category":"검증"},{"id":"전력 요금 분석","x":879.4321935472423,"y":193.3755504541456,"z":269.22914752297436,"energy":1,"memo":"확인: 최대 전력과 시간대별 단가","category":"검증"},{"id":"소음 측정","x":1151.402712567783,"y":774.9396034437403,"z":1253.5831358342775,"energy":1,"memo":"위치: 부지 경계와 가까운 집","category":"검증"},{"id":"부하 시험","x":1696.5075822630517,"y":898.2125035450264,"z":438.2967477070769,"energy":1,"memo":"방법: 실제와 비슷한 전기와 열을 걸어 봄","category":"검증"},{"id":"정기 안전 점검","x":807.3036708195666,"y":872.993127700758,"z":1142.6507813699013,"energy":1,"memo":"확인: 소방, 전기, 가스, 비상구","category":"검증"},{"id":"환경 공시","x":618.7233011160474,"y":577.9949564545217,"z":1026.386503519787,"energy":1,"memo":"내용: 전기, 물, 탄소 사용량 공개","category":"검증"},{"id":"사업과 투자","x":377.48259115020323,"y":463.73782382954545,"z":-188.92410862658178,"energy":2,"memo":"돈의 흐름과 위험. 투자 추천이 아님","category":"사업"},{"id":"설비 투자","x":-125.77098383032329,"y":451.02862955990867,"z":299.81821090356965,"energy":1,"memo":"구성: 땅, 건물, 전기, 냉각, 서버\n특징: 서버 비중이 큼","category":"사업"},{"id":"운영비","x":114.68537432903649,"y":805.4301507989143,"z":-736.007633047854,"energy":1,"memo":"구성: 전기, 인력, 정비, 통신, 보험","category":"사업"},{"id":"임대 계약","x":686.301608768326,"y":761.9699185502246,"z":-652.9552619384381,"energy":1,"memo":"확인: 기간, 해지 조건, 전기요금 부담 주체","category":"사업"},{"id":"장기 전력 계약","x":215.80989951311454,"y":278.3096279860672,"z":394.6508595400041,"energy":1,"memo":"뜻: 발전사와 오랜 기간 전기를 사는 계약(PPA)","category":"사업"},{"id":"네오클라우드","x":-213.65333496193637,"y":525.2105845266345,"z":-432.50164696974355,"energy":1,"memo":"뜻: AI 칩을 빌려주는 데 집중한 새 클라우드 회사\n예: 코어위브","category":"사업"},{"id":"신용 위험","x":15.592549928760153,"y":577.5942276562095,"z":134.85543248192644,"energy":1,"memo":"내용: 빚으로 지은 회사의 상환 우려\n보도: 2026년 10월 코어위브 신용 불안이 증시에 영향","category":"사업"},{"id":"장비 감가","x":553.2700463805943,"y":125.21326529511754,"z":-650.224221781073,"energy":1,"memo":"뜻: 칩값이 빨리 떨어지는 부담","category":"사업"},{"id":"AI 거품 논쟁","x":89.69345778541617,"y":947.4762965959653,"z":19.082411776170098,"energy":1,"memo":"쟁점: 실제 수익이 투자를 따라가는지","category":"사업"},{"id":"데이터센터 리츠","x":-244.10045811144025,"y":535.4140528883426,"z":-0.5208754533471875,"energy":1,"memo":"뜻: 시설에 투자하고 임대료를 나누는 부동산 상품\n주의: 원금 손실 가능","category":"사업"},{"id":"프로젝트 금융","x":-108.01838726449108,"y":787.2143266622803,"z":-433.85746764075367,"energy":1,"memo":"뜻: 사업의 미래 수입을 보고 돈을 빌리는 방식","category":"사업"},{"id":"전력 기기 산업","x":661.6844412326993,"y":475.6492131898406,"z":-790.1275749737651,"energy":1,"memo":"예: 변압기, 차단기, 전선\n상황: 수요 증가로 호황","category":"사업"},{"id":"냉각 산업","x":767.6127165545287,"y":404.5091703043649,"z":385.09007318360005,"energy":1,"memo":"예: 냉각판, CDU, 냉동기","category":"사업"},{"id":"건설 산업","x":86.87879691028215,"y":78.76058973835241,"z":173.91542349021287,"energy":1,"memo":"영향: 전기와 기계 공사 비중 증가","category":"사업"},{"id":"구독형 AI 수익","x":113.25780184963067,"y":552.7817153698426,"z":424.2960818221564,"energy":1,"memo":"질문: 이용료로 전기와 장비값을 감당하는지","category":"사업"},{"id":"수요처 확보","x":415.5892906425721,"y":690.6486963396333,"z":-715.2975480637153,"energy":1,"memo":"방법: 짓기 전에 큰 고객과 계약","category":"사업"},{"id":"보험","x":902.7215018639193,"y":676.1517116300945,"z":64.63841944166828,"energy":1,"memo":"범위: 화재, 정전, 영업 중단","category":"사업"},{"id":"토지 확보 경쟁","x":845.2567712680558,"y":262.4224162118932,"z":-656.2662208368627,"energy":1,"memo":"이유: 전기를 받을 수 있는 땅이 적음","category":"사업"},{"id":"총소유비용","x":-79.14624215961662,"y":294.31924929077496,"z":-622.8480752401665,"energy":1,"memo":"계산: 짓는 돈 + 쓰는 동안의 돈","category":"사업"},{"id":"냉각 부품 설계 기회","x":692.3152760586978,"y":26.358626678900738,"z":92.56263549830095,"energy":1,"memo":"예: 냉각판, 커플링, 누수 방지 구조\n연결: 기구설계 역량 활용","category":"사업"},{"id":"기업","x":562.5892182521624,"y":380.14401968022946,"z":-631.9439225456019,"energy":2,"memo":"주요 회사. 계획은 자주 바뀌므로 최신 발표 확인","category":"조직"},{"id":"마이크로소프트","x":129.88436419139876,"y":302.8892798643525,"z":-187.8632979442186,"energy":1,"memo":"방향: AI 시설과 원전 전력 계약","category":"조직"},{"id":"구글","x":5.9324845958485595,"y":76.17111750109731,"z":-766.8195842305673,"energy":1,"memo":"방향: 자체 AI 칩, 지열과 원전 계약","category":"조직"},{"id":"아마존","x":477.5203564112754,"y":1017.8747830430651,"z":-644.6044068416401,"energy":1,"memo":"방향: 클라우드 1위권, 자체 칩과 전력 투자","category":"조직"},{"id":"메타","x":891.1304177747031,"y":553.8537468358815,"z":-1102.3471557562154,"energy":1,"memo":"방향: 초대형 학습 시설 건설","category":"조직"},{"id":"오픈AI","x":603.0085796262032,"y":602.0684729034692,"z":-1211.579496916144,"energy":1,"memo":"방향: 협력사와 대규모 시설 계획(스타게이트)","category":"조직"},{"id":"오라클","x":109.50525478832324,"y":131.48114227834748,"z":-272.73080492853165,"energy":1,"memo":"방향: AI 클라우드 확대, 차입 부담 관심","category":"조직"},{"id":"코어위브","x":78.42687698203035,"y":516.3868371509463,"z":-964.0359322067811,"energy":1,"memo":"특징: GPU 임대 전문 회사","category":"조직"},{"id":"엔비디아","x":498.1894147760863,"y":-46.78968006100875,"z":-174.45583888075103,"energy":1,"memo":"역할: 가속기와 랙 단위 시스템 공급","category":"조직"},{"id":"버티브","x":398.0507640644728,"y":666.8697069610628,"z":-81.47175088353676,"energy":1,"memo":"역할: 전원과 냉각 장비","category":"조직"},{"id":"슈나이더 일렉트릭","x":375.57521350578793,"y":-25.606646266520247,"z":-1032.0944253414752,"energy":1,"memo":"역할: 전력 관리와 설비","category":"조직"},{"id":"HD현대일렉트릭","x":771.4985398705155,"y":81.48341319538515,"z":-1130.4815294077055,"energy":1,"memo":"역할: 변압기 등 전력 기기","category":"조직"},{"id":"효성중공업","x":841.5661740092669,"y":-106.88265447643222,"z":-975.2544524940582,"energy":1,"memo":"역할: 초고압 변압기와 차단기","category":"조직"},{"id":"LS일렉트릭","x":1017.6524191203393,"y":250.29271883805418,"z":-1101.1737183528965,"energy":1,"memo":"역할: 배전 기기","category":"조직"},{"id":"네이버","x":1120.4264864609534,"y":291.4866541189193,"z":-580.6726823673547,"energy":1,"memo":"특징: 자체 데이터센터 각(閣) 운영","category":"조직"},{"id":"카카오","x":579.9575407951374,"y":-226.53287124391554,"z":-554.9681827225717,"energy":1,"memo":"배운 점: 2022년 데이터센터 화재로 서비스 장애","category":"조직"},{"id":"SK그룹","x":586.7839022347156,"y":923.0535789126383,"z":-1017.1956692745979,"energy":1,"memo":"방향: AI 데이터센터 건설 협력","category":"조직"},{"id":"삼성물산","x":284.95112095539866,"y":-99.97515443515049,"z":-367.0632611404674,"energy":1,"memo":"역할: 데이터센터 시공과 냉각 기술","category":"조직"},{"id":"두산에너빌리티","x":327.18367629452706,"y":329.84065182216546,"z":-1154.8040367948186,"energy":1,"memo":"역할: 원전 기기와 가스터빈","category":"조직"},{"id":"GS그룹","x":236.23129156429033,"y":936.1407270747227,"z":-553.4409189818673,"energy":1,"memo":"보도: 2026년 11월 동해 AI 데이터센터 착공식","category":"조직"},{"id":"정책과 제도","x":397.6829520718061,"y":1029.4222867888743,"z":194.67683856706176,"energy":2,"memo":"나라와 지역의 규칙","category":"조직"},{"id":"분산에너지 특별법","x":483.5860652916208,"y":1662.7354111711077,"z":215.9512861554067,"energy":1,"memo":"내용: 전기를 많이 쓰는 시설의 계통 영향을 평가\n확인: 최신 기준","category":"조직"},{"id":"전력계통 영향평가","x":695.7835283549047,"y":1278.3185430603846,"z":-207.48254475513764,"energy":1,"memo":"뜻: 큰 시설이 전력망에 주는 영향을 심사","category":"조직"},{"id":"AI 데이터센터 특별법 논의","x":609.1919900105339,"y":1273.3511218391682,"z":728.6945300354562,"energy":1,"memo":"쟁점: 인허가 단축과 전력 특례\n확인: 통과 여부와 내용","category":"조직"},{"id":"3대 메가 프로젝트","x":24.736313031698806,"y":1507.954051265557,"z":281.44410832842635,"energy":1,"memo":"내용: 정부가 반도체, 피지컬 AI, AI 데이터센터 육성을 추진한다는 보도","category":"조직"},{"id":"지역별 차등 요금","x":152.91599831129298,"y":1394.3403005126725,"z":563.3261388466534,"energy":1,"memo":"뜻: 발전소와의 거리 등에 따라 요금을 다르게 하는 제도","category":"조직"},{"id":"전력수급기본계획","x":-129.61439460971513,"y":836.0399593287791,"z":-105.104262369291,"energy":1,"memo":"뜻: 나라의 장기 발전 계획\n확인: 최신 차수","category":"조직"},{"id":"인허가 절차","x":581.5474892842402,"y":1516.0492500077569,"z":487.94026810286937,"energy":1,"memo":"예: 건축, 환경, 소방, 전기","category":"조직"},{"id":"주민 협의","x":392.00888165622,"y":538.1890824378885,"z":418.578656887112,"energy":1,"memo":"방법: 소음, 전자파, 물 사용 자료 공개","category":"조직"},{"id":"전자파 우려","x":261.0757168360477,"y":798.7633766019208,"z":-214.74257995550226,"energy":1,"memo":"방법: 실제 측정값을 공개하고 기준과 비교","category":"조직"},{"id":"데이터 주권","x":217.9138590947929,"y":1543.1141379199273,"z":-172.87738790942356,"energy":1,"memo":"뜻: 자료를 어느 나라에 보관하는지의 문제","category":"조직"},{"id":"소버린 AI","x":-192.898065764591,"y":1207.2219947341066,"z":118.89406223975168,"energy":1,"memo":"뜻: 나라 안에 AI 시설과 모델을 갖추려는 방향","category":"조직"},{"id":"재생에너지 100% 약속(RE100)","x":-45.15986333505176,"y":1244.0184909837842,"z":-167.2792362336176,"energy":1,"memo":"뜻: 쓰는 전기를 재생에너지로 바꾸겠다는 기업 약속","category":"조직"},{"id":"무탄소 에너지(CFE)","x":-197.95001805883666,"y":979.7533838204853,"z":365.8076794213147,"energy":1,"memo":"뜻: 원전까지 포함해 탄소 없는 전기를 쓰자는 움직임","category":"조직"},{"id":"미국 전력망 규칙","x":254.610356424286,"y":1263.3140605630704,"z":-398.3707901113464,"energy":1,"memo":"쟁점: 큰 사용자의 접속 순서와 비용 부담","category":"조직"},{"id":"유럽 에너지 효율 규정","x":147.48474523439498,"y":764.1076915437897,"z":749.0455583966592,"energy":1,"memo":"내용: 큰 데이터센터의 에너지 자료 보고","category":"조직"},{"id":"재해 복구 의무","x":600.5950928967388,"y":648.2048304903868,"z":-200.01474493939537,"energy":1,"memo":"내용: 큰 서비스 회사의 장애 대비 강화","category":"조직"},{"id":"세제 지원","x":-38.34897703235199,"y":950.281863546925,"z":619.5523922920988,"energy":1,"memo":"내용: 투자 세액 공제\n확인: 대상과 기간","category":"조직"},{"id":"전기 안전 법규","x":337.624910856062,"y":1106.2794021057323,"z":856.7103184224216,"energy":1,"memo":"확인: 자격자 선임, 정기 검사","category":"조직"},{"id":"운영과 사람","x":1171.2340153030786,"y":-289.1161581672766,"z":232.27492240239337,"energy":2,"memo":"매일 멈추지 않게 하는 일","category":"시설"},{"id":"원격 관제","x":1174.634615569692,"y":-300.1026227072964,"z":918.5431124500035,"energy":1,"memo":"역할: 온도, 전기, 통신을 한 화면에서 감시","category":"시설"},{"id":"설비 관리 시스템(DCIM)","x":1638.3153710158206,"y":-444.5041457829785,"z":-107.01396494529813,"energy":1,"memo":"역할: 장비 위치, 전력, 용량 관리","category":"시설"},{"id":"예방 정비","x":725.1627981480603,"y":-248.89974409365655,"z":-193.96024484611823,"energy":1,"memo":"방법: 고장 전에 정해진 주기로 교체","category":"시설"},{"id":"AI 냉각 제어","x":1291.654384777394,"y":-716.004399026937,"z":-150.84128276576445,"energy":1,"memo":"방법: 날씨와 부하를 보고 냉각을 자동 조절","category":"시설"},{"id":"재해 복구","x":872.4656571170252,"y":66.21079089576223,"z":-103.32030496141482,"energy":1,"memo":"방법: 다른 지역에 복제하고 정기 훈련","category":"시설"},{"id":"변경 관리","x":1536.891038559249,"y":-785.3913276417703,"z":343.7712137080237,"energy":1,"memo":"방법: 작업 전 영향과 되돌릴 방법을 확인","category":"시설"},{"id":"작업자 실수","x":1636.9148318022108,"y":-185.30242446114025,"z":532.0226238959903,"energy":1,"memo":"예: 다른 장비의 전원을 내림","category":"시설"},{"id":"감전 사고","x":1545.1279489379426,"y":-92.89199822856993,"z":-358.305152156292,"energy":1,"memo":"대책: 전원 차단, 잠금, 보호구","category":"시설"},{"id":"무단 침입","x":1616.8762281932447,"y":-475.6763959222147,"z":717.8679842088269,"energy":1,"memo":"위험: 자료와 장비 도난","category":"시설"},{"id":"운영 인력 부족","x":1205.2601672761443,"y":-569.0030922066123,"z":765.3724482674539,"energy":1,"memo":"분야: 전기, 냉각, 네트워크를 함께 아는 사람","category":"시설"},{"id":"야간 근무","x":1362.9341664914182,"y":-747.1246925635486,"z":599.7506096539403,"energy":1,"memo":"주의: 피로 관리와 2인 작업","category":"시설"},{"id":"교육과 훈련","x":1137.3707667896106,"y":41.06305581577531,"z":682.5416979400736,"energy":1,"memo":"내용: 정전, 화재, 누수 상황 연습","category":"시설"},{"id":"예비 부품","x":849.2532336209762,"y":-480.8365603275371,"z":769.4245674141067,"energy":1,"memo":"예: 팬, 전원, 광모듈, 펌프","category":"시설"},{"id":"작업 절차서","x":1202.9062558744135,"y":-107.58641120099944,"z":857.2655688901414,"energy":1,"memo":"내용: 순서, 확인 서명, 중단 기준","category":"시설"},{"id":"사고 보고서","x":748.1447845169663,"y":-544.5547221687766,"z":-110.69560388736893,"energy":1,"memo":"내용: 시간순 기록, 원인, 재발 방지","category":"시설"},{"id":"전력망 부담 시간","x":1008.6544239395402,"y":32.18771950683588,"z":-386.27304224984545,"energy":1,"memo":"뜻: 더운 날 저녁처럼 전기 사용이 몰리는 때","category":"시설"},{"id":"전자 폐기물","x":1469.1091892731747,"y":-842.4696336240441,"z":62.440623220386684,"energy":1,"memo":"예: 교체한 서버와 배터리","category":"시설"},{"id":"일자리 효과","x":626.2179035886866,"y":-64.69192988892681,"z":392.0186024652052,"energy":1,"memo":"특징: 공사 때는 많고 운영 때는 적은 편","category":"시설"},{"id":"설비 세부 과제","x":1512.77435619667,"y":822.4676402338366,"z":57.622202474599284,"energy":2,"memo":"설계와 운영에서 따로 챙겨야 할 기술 문제","category":"현상"},{"id":"랙 무게 증가","x":1618.9657497898609,"y":291.5094761545976,"z":-409.78914847942394,"energy":1,"memo":"이유: 장비와 냉각수가 함께 무거워짐\n확인: 바닥 하중, 운반 경로","category":"현상"},{"id":"통신 병목","x":1159.1012251329043,"y":167.7883977925985,"z":-141.20989021890583,"energy":1,"memo":"뜻: 칩은 빈손인데 자료 전달을 기다리는 현상","category":"현상"},{"id":"전력 변환 손실","x":1889.0111127047335,"y":388.1141205509797,"z":-156.84827160337673,"energy":1,"memo":"뜻: 전압과 교류·직류를 바꿀 때 열로 버려지는 전기","category":"현상"},{"id":"발전량 변동","x":861.8412073162252,"y":638.4200783016132,"z":-244.64111980800544,"energy":1,"memo":"뜻: 날씨에 따라 전기 생산이 바뀜","category":"현상"},{"id":"결로","x":1630.4576141428527,"y":763.0860445958771,"z":779.9467915922467,"energy":1,"memo":"뜻: 찬 표면에 물방울이 맺힘\n위험: 누전과 부식","category":"현상"},{"id":"배관 부식","x":1951.2905240105736,"y":962.454936905843,"z":602.67224703548,"energy":1,"memo":"이유: 서로 다른 금속이 닿거나 수질이 나쁨","category":"현상"},{"id":"접속부 과열","x":1291.6531786696735,"y":1174.636634912825,"z":-399.0330845262962,"energy":1,"memo":"이유: 볼트 풀림, 접촉 불량\n영향: 화재","category":"현상"},{"id":"팬 진동","x":1281.3947292451692,"y":1400.6453493886158,"z":85.54072730287766,"energy":1,"memo":"영향: 소음과 저장 장치 오류","category":"현상"},{"id":"펌프 고장","x":1503.0503567616618,"y":1378.2583499296059,"z":-180.7606370103397,"energy":1,"memo":"영향: 냉각 흐름 중단\n대비: 예비 펌프","category":"현상"},{"id":"냉각 전환 공사","x":1887.9086416675304,"y":710.1648453657033,"z":-428.90876707013393,"energy":1,"memo":"어려움: 운영 중인 시설에 배관을 새로 넣음","category":"현상"},{"id":"전선 굵기 한계","x":1909.605042397322,"y":1360.0473907706985,"z":116.61390146264097,"energy":1,"memo":"이유: 낮은 전압일수록 전류가 커짐","category":"현상"},{"id":"고조파","x":1750.2702257935862,"y":1386.8682144856407,"z":-157.59564494203394,"energy":1,"memo":"뜻: 전원 장치가 만드는 전기 찌꺼기 파형\n영향: 변압기 발열","category":"현상"},{"id":"순간 정전","x":1583.2380452357606,"y":1471.0623203106666,"z":216.7290439912895,"energy":1,"memo":"뜻: 아주 짧게 전기가 끊김\n영향: 장비 재시작","category":"현상"},{"id":"발전기 시동 실패","x":1748.770490030923,"y":1311.616408670768,"z":505.2115980744702,"energy":1,"memo":"이유: 배터리 방전, 연료 문제","category":"현상"},{"id":"소화 약제 피해","x":1331.8178195421983,"y":208.276980373534,"z":32.78091746298506,"energy":1,"memo":"주의: 가스 방출 때 사람 대피와 장비 영향","category":"현상"},{"id":"먼지 유입","x":1430.2636367895202,"y":845.6760487763045,"z":620.192812050862,"energy":1,"memo":"영향: 필터 막힘과 접촉 불량\n시기: 공사 중 특히 주의","category":"현상"},{"id":"정전기 손상","x":1577.393556294964,"y":717.1670278929207,"z":-570.6916963140321,"energy":1,"memo":"대책: 손목띠, 바닥재, 습도 관리","category":"현상"},{"id":"커플링 규격 차이","x":1320.1985132278087,"y":919.8356669562918,"z":-491.219535763334,"energy":1,"memo":"문제: 제조사마다 맞지 않음\n대책: 규격 통일 요구","category":"현상"},{"id":"냉각액 호환성","x":2043.5159233845475,"y":1142.7537763145738,"z":333.4678377956682,"energy":1,"memo":"확인: 고무, 플라스틱, 금속과의 반응","category":"현상"},{"id":"랙 운반 사고","x":1195.4825239824697,"y":438.6057046187133,"z":502.20923177555886,"energy":1,"memo":"대책: 운반 장비, 경로 점검, 2인 이상 작업","category":"현상"}],"links":[{"source":"AI 데이터센터·전력","target":"데이터센터 기본 개념","weight":2.5,"label":"분야"},{"source":"데이터센터 기본 개념","target":"데이터센터","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"AI 데이터센터","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"일반 데이터센터","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"하이퍼스케일","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"코로케이션","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"엣지 데이터센터","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"클라우드","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"서버","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"랙","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"IT 부하","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"메가와트와 기가와트","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"전력량(kWh)","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"학습용 시설","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"추론용 시설","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"가동률 등급","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"이중화","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"가용 구역","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"AI 팩토리","weight":1.5,"label":"포함"},{"source":"데이터센터 기본 개념","target":"부하 변동","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"건물과 시설","weight":2.5,"label":"분야"},{"source":"건물과 시설","target":"부지 선정","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"건물 하중","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"층고","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"서버실","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"전기실","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"기계실","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"이중 바닥","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"모듈형 데이터센터","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"컨테이너형 시설","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"내진 설계","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"소방 설비","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"물리 보안","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"통신 인입","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"해저 케이블","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"랙 배치","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"케이블 정리","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"증설 공간","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"시공 품질","weight":1.5,"label":"포함"},{"source":"건물과 시설","target":"시운전","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"서버와 통신","weight":2.5,"label":"분야"},{"source":"서버와 통신","target":"AI 가속기 서버","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"GPU 클러스터","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"칩 간 고속 통신","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"인피니밴드","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"이더넷","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"광트랜시버","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"광케이블","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"네트워크 스위치","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"저장 장치","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"고대역폭 메모리","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"서버 전원 장치","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"액체 냉각 서버","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"서버 교체 주기","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"작업 배분 소프트웨어","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"가상화","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"중간 저장(체크포인트)","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"서버 관리 칩","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"맞춤형 AI 칩","weight":1.5,"label":"포함"},{"source":"서버와 통신","target":"중고 장비 처리","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"전력 공급","weight":2.5,"label":"분야"},{"source":"전력 공급","target":"전력망","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"송전선","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"변전소","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"변압기","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"배전반","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"무정전 전원장치(UPS)","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"비상 발전기","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"에너지 저장장치(ESS)","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"직류 배전","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"800V 직류","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"버스덕트","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"전력 반도체","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"접지","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"차단기","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"이중 전원","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"전력 품질 장치","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"계통 연계","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"전력 계량","weight":1.5,"label":"포함"},{"source":"전력 공급","target":"초고압 직류송전(HVDC)","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"발전원","weight":2.5,"label":"분야"},{"source":"발전원","target":"원자력","weight":1.5,"label":"포함"},{"source":"발전원","target":"소형모듈원전","weight":1.5,"label":"포함"},{"source":"발전원","target":"원전 재가동","weight":1.5,"label":"포함"},{"source":"발전원","target":"천연가스 발전","weight":1.5,"label":"포함"},{"source":"발전원","target":"가스터빈","weight":1.5,"label":"포함"},{"source":"발전원","target":"연료전지","weight":1.5,"label":"포함"},{"source":"발전원","target":"태양광","weight":1.5,"label":"포함"},{"source":"발전원","target":"육상 풍력","weight":1.5,"label":"포함"},{"source":"발전원","target":"해상 풍력","weight":1.5,"label":"포함"},{"source":"발전원","target":"수력","weight":1.5,"label":"포함"},{"source":"발전원","target":"지열","weight":1.5,"label":"포함"},{"source":"발전원","target":"석탄 발전","weight":1.5,"label":"포함"},{"source":"발전원","target":"핵융합","weight":1.5,"label":"포함"},{"source":"발전원","target":"수소 발전","weight":1.5,"label":"포함"},{"source":"발전원","target":"양수 발전","weight":1.5,"label":"포함"},{"source":"발전원","target":"자가 발전","weight":1.5,"label":"포함"},{"source":"발전원","target":"전원 구성","weight":1.5,"label":"포함"},{"source":"발전원","target":"기저 전력","weight":1.5,"label":"포함"},{"source":"발전원","target":"우주 태양광 구상","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"냉각 기술","weight":2.5,"label":"분야"},{"source":"냉각 기술","target":"공랭","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"액랭","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"직접 칩 냉각","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"액침 냉각","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"냉각판","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"냉각수 분배 장치(CDU)","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"액체 냉각 배관","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"급속 연결 커플링","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"후면 도어 냉각","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"냉동기","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"냉각탑","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"드라이쿨러","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"외기 냉방","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"온수 냉각","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"열 재활용","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"열전달 재료(TIM)","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"냉각수 수질 관리","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"누수 감지","weight":1.5,"label":"포함"},{"source":"냉각 기술","target":"해수 냉각","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"문제 현상","weight":2.5,"label":"분야"},{"source":"문제 현상","target":"전력 연결 대기","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"송전망 부족","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"전기요금 상승 우려","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"정전 사고","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"전압 불안정","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"칩 과열","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"열 정체","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"냉각수 누수","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"물 사용 증가","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"냉방 전력 증가","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"탄소 배출 증가","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"소음 민원","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"배터리 화재","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"통신 장애","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"학습 중단","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"가속기 공급 부족","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"낮은 GPU 사용률","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"폐열 배출","weight":1.5,"label":"포함"},{"source":"문제 현상","target":"투자 회수 지연","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"문제 원인","weight":2.5,"label":"분야"},{"source":"문제 원인","target":"AI 사용량 급증","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"랙 전력 밀도 상승","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"수도권 집중","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"긴 공사 기간","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"전력 기기 납기 지연","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"전력망 투자비 부담","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"한꺼번에 켜지고 꺼지는 계산","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"공기 통로 섞임","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"연결부 불량","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"유로 막힘","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"증발식 냉각 사용","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"화석연료 의존","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"노후 배터리","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"설비 용량 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"대형 팬 가동","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"단일 장애점","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"작업 대기와 자료 지연","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"과도한 수요 예측","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"부품 고장 누적","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"개선 대책","weight":2.5,"label":"분야"},{"source":"개선 대책","target":"지역 분산","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"전력망 조기 투자","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"유연 부하 운영","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"전력 상한 설정","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"부하 완충 장치","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"비용 부담 원칙","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"통로 밀폐","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"빈 칸 막음판","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"배관 압력 시험","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"필터와 세척","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"재이용수 사용","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"무탄소 전력 조달","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"배터리 구역 분리","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"방음 설계","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"단계별 증설","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"예비 장비 자동 교체","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"AI 모델 경량화","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"표준 설계 반복","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"장비 조기 발주","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"지표와 점검","weight":2.5,"label":"분야"},{"source":"지표와 점검","target":"전력 사용 효율(PUE)","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"물 사용 효율(WUE)","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"탄소 사용 효율(CUE)","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"랙당 전력","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"GPU 사용률","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"와트당 성능","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"토큰당 전력","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"가동 시간","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"평균 복구 시간","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"온도와 습도 감시","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"열화상 점검","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"비상 전원 훈련","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"배터리 상태 점검","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"냉각수 유량 점검","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"전력 요금 분석","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"소음 측정","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"부하 시험","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"정기 안전 점검","weight":1.5,"label":"포함"},{"source":"지표와 점검","target":"환경 공시","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"사업과 투자","weight":2.5,"label":"분야"},{"source":"사업과 투자","target":"설비 투자","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"운영비","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"임대 계약","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"장기 전력 계약","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"네오클라우드","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"신용 위험","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"장비 감가","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"AI 거품 논쟁","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"데이터센터 리츠","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"프로젝트 금융","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"전력 기기 산업","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"냉각 산업","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"건설 산업","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"구독형 AI 수익","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"수요처 확보","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"보험","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"토지 확보 경쟁","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"총소유비용","weight":1.5,"label":"포함"},{"source":"사업과 투자","target":"냉각 부품 설계 기회","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"기업","weight":2.5,"label":"분야"},{"source":"기업","target":"마이크로소프트","weight":1.5,"label":"포함"},{"source":"기업","target":"구글","weight":1.5,"label":"포함"},{"source":"기업","target":"아마존","weight":1.5,"label":"포함"},{"source":"기업","target":"메타","weight":1.5,"label":"포함"},{"source":"기업","target":"오픈AI","weight":1.5,"label":"포함"},{"source":"기업","target":"오라클","weight":1.5,"label":"포함"},{"source":"기업","target":"코어위브","weight":1.5,"label":"포함"},{"source":"기업","target":"엔비디아","weight":1.5,"label":"포함"},{"source":"기업","target":"버티브","weight":1.5,"label":"포함"},{"source":"기업","target":"슈나이더 일렉트릭","weight":1.5,"label":"포함"},{"source":"기업","target":"HD현대일렉트릭","weight":1.5,"label":"포함"},{"source":"기업","target":"효성중공업","weight":1.5,"label":"포함"},{"source":"기업","target":"LS일렉트릭","weight":1.5,"label":"포함"},{"source":"기업","target":"네이버","weight":1.5,"label":"포함"},{"source":"기업","target":"카카오","weight":1.5,"label":"포함"},{"source":"기업","target":"SK그룹","weight":1.5,"label":"포함"},{"source":"기업","target":"삼성물산","weight":1.5,"label":"포함"},{"source":"기업","target":"두산에너빌리티","weight":1.5,"label":"포함"},{"source":"기업","target":"GS그룹","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"정책과 제도","weight":2.5,"label":"분야"},{"source":"정책과 제도","target":"분산에너지 특별법","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"전력계통 영향평가","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"AI 데이터센터 특별법 논의","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"3대 메가 프로젝트","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"지역별 차등 요금","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"전력수급기본계획","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"인허가 절차","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"주민 협의","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"전자파 우려","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"데이터 주권","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"소버린 AI","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"재생에너지 100% 약속(RE100)","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"무탄소 에너지(CFE)","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"미국 전력망 규칙","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"유럽 에너지 효율 규정","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"재해 복구 의무","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"세제 지원","weight":1.5,"label":"포함"},{"source":"정책과 제도","target":"전기 안전 법규","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"운영과 사람","weight":2.5,"label":"분야"},{"source":"운영과 사람","target":"원격 관제","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"설비 관리 시스템(DCIM)","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"예방 정비","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"AI 냉각 제어","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"재해 복구","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"변경 관리","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"작업자 실수","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"감전 사고","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"무단 침입","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"운영 인력 부족","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"야간 근무","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"교육과 훈련","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"예비 부품","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"작업 절차서","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"사고 보고서","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"전력망 부담 시간","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"전자 폐기물","weight":1.5,"label":"포함"},{"source":"운영과 사람","target":"일자리 효과","weight":1.5,"label":"포함"},{"source":"AI 데이터센터·전력","target":"설비 세부 과제","weight":2.5,"label":"분야"},{"source":"설비 세부 과제","target":"랙 무게 증가","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"통신 병목","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"전력 변환 손실","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"발전량 변동","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"결로","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"배관 부식","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"접속부 과열","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"팬 진동","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"펌프 고장","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"냉각 전환 공사","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"전선 굵기 한계","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"고조파","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"순간 정전","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"발전기 시동 실패","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"소화 약제 피해","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"먼지 유입","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"정전기 손상","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"커플링 규격 차이","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"냉각액 호환성","weight":1.5,"label":"포함"},{"source":"설비 세부 과제","target":"랙 운반 사고","weight":1.5,"label":"포함"},{"source":"AI 데이터센터","target":"일반 데이터센터","weight":0.8,"label":"비교"},{"source":"코로케이션","target":"임대 계약","weight":0.8,"label":"활용"},{"source":"랙","target":"랙당 전력","weight":0.8,"label":"영향"},{"source":"IT 부하","target":"전력 사용 효율(PUE)","weight":0.8,"label":"영향"},{"source":"학습용 시설","target":"추론용 시설","weight":0.8,"label":"비교"},{"source":"가동률 등급","target":"이중화","weight":0.8,"label":"활용"},{"source":"이중화","target":"정전 사고","weight":0.8,"label":"해결책"},{"source":"가용 구역","target":"재해 복구","weight":0.8,"label":"활용"},{"source":"부하 변동","target":"전압 불안정","weight":0.8,"label":"영향"},{"source":"건물 하중","target":"랙 무게 증가","weight":0.8,"label":"영향"},{"source":"층고","target":"액체 냉각 배관","weight":0.8,"label":"영향"},{"source":"전기실","target":"변압기","weight":0.8,"label":"활용"},{"source":"기계실","target":"냉동기","weight":0.8,"label":"활용"},{"source":"모듈형 데이터센터","target":"긴 공사 기간","weight":0.8,"label":"해결책"},{"source":"컨테이너형 시설","target":"모듈형 데이터센터","weight":0.8,"label":"비교"},{"source":"내진 설계","target":"재해 복구","weight":0.8,"label":"영향"},{"source":"소방 설비","target":"배터리 화재","weight":0.8,"label":"해결책"},{"source":"물리 보안","target":"무단 침입","weight":0.8,"label":"해결책"},{"source":"통신 인입","target":"통신 장애","weight":0.8,"label":"해결책"},{"source":"해저 케이블","target":"통신 장애","weight":0.8,"label":"영향"},{"source":"랙 배치","target":"열 정체","weight":0.8,"label":"해결책"},{"source":"케이블 정리","target":"열 정체","weight":0.8,"label":"해결책"},{"source":"증설 공간","target":"설비 용량 부족","weight":0.8,"label":"해결책"},{"source":"시공 품질","target":"냉각수 누수","weight":0.8,"label":"영향"},{"source":"시운전","target":"설비 용량 부족","weight":0.8,"label":"검증"},{"source":"GPU 클러스터","target":"칩 간 고속 통신","weight":0.8,"label":"활용"},{"source":"칩 간 고속 통신","target":"통신 병목","weight":0.8,"label":"해결책"},{"source":"인피니밴드","target":"이더넷","weight":0.8,"label":"비교"},{"source":"광트랜시버","target":"통신 장애","weight":0.8,"label":"영향"},{"source":"네트워크 스위치","target":"통신 병목","weight":0.8,"label":"영향"},{"source":"고대역폭 메모리","target":"가속기 공급 부족","weight":0.8,"label":"영향"},{"source":"서버 전원 장치","target":"전력 변환 손실","weight":0.8,"label":"영향"},{"source":"액체 냉각 서버","target":"직접 칩 냉각","weight":0.8,"label":"활용"},{"source":"서버 교체 주기","target":"장비 감가","weight":0.8,"label":"영향"},{"source":"작업 배분 소프트웨어","target":"낮은 GPU 사용률","weight":0.8,"label":"해결책"},{"source":"가상화","target":"낮은 GPU 사용률","weight":0.8,"label":"해결책"},{"source":"중간 저장(체크포인트)","target":"학습 중단","weight":0.8,"label":"해결책"},{"source":"서버 관리 칩","target":"원격 관제","weight":0.8,"label":"활용"},{"source":"맞춤형 AI 칩","target":"가속기 공급 부족","weight":0.8,"label":"해결책"},{"source":"중고 장비 처리","target":"전자 폐기물","weight":0.8,"label":"해결책"},{"source":"송전선","target":"송전망 부족","weight":0.8,"label":"영향"},{"source":"변전소","target":"송전망 부족","weight":0.8,"label":"영향"},{"source":"변압기","target":"전력 기기 납기 지연","weight":0.8,"label":"영향"},{"source":"무정전 전원장치(UPS)","target":"정전 사고","weight":0.8,"label":"해결책"},{"source":"비상 발전기","target":"정전 사고","weight":0.8,"label":"해결책"},{"source":"에너지 저장장치(ESS)","target":"부하 변동","weight":0.8,"label":"해결책"},{"source":"직류 배전","target":"전력 변환 손실","weight":0.8,"label":"해결책"},{"source":"800V 직류","target":"직류 배전","weight":0.8,"label":"활용"},{"source":"전력 반도체","target":"전력 변환 손실","weight":0.8,"label":"해결책"},{"source":"접지","target":"감전 사고","weight":0.8,"label":"해결책"},{"source":"차단기","target":"감전 사고","weight":0.8,"label":"해결책"},{"source":"이중 전원","target":"이중화","weight":0.8,"label":"활용"},{"source":"전력 품질 장치","target":"전압 불안정","weight":0.8,"label":"해결책"},{"source":"계통 연계","target":"전력 연결 대기","weight":0.8,"label":"영향"},{"source":"전력 계량","target":"전력 사용 효율(PUE)","weight":0.8,"label":"검증"},{"source":"초고압 직류송전(HVDC)","target":"송전망 부족","weight":0.8,"label":"해결책"},{"source":"소형모듈원전","target":"원자력","weight":0.8,"label":"비교"},{"source":"원전 재가동","target":"장기 전력 계약","weight":0.8,"label":"활용"},{"source":"천연가스 발전","target":"탄소 배출 증가","weight":0.8,"label":"영향"},{"source":"가스터빈","target":"전력 기기 납기 지연","weight":0.8,"label":"영향"},{"source":"연료전지","target":"자가 발전","weight":0.8,"label":"활용"},{"source":"태양광","target":"발전량 변동","weight":0.8,"label":"영향"},{"source":"육상 풍력","target":"발전량 변동","weight":0.8,"label":"영향"},{"source":"해상 풍력","target":"발전량 변동","weight":0.8,"label":"영향"},{"source":"석탄 발전","target":"탄소 배출 증가","weight":0.8,"label":"영향"},{"source":"양수 발전","target":"발전량 변동","weight":0.8,"label":"해결책"},{"source":"자가 발전","target":"전력 연결 대기","weight":0.8,"label":"해결책"},{"source":"기저 전력","target":"원자력","weight":0.8,"label":"활용"},{"source":"공랭","target":"열 정체","weight":0.8,"label":"영향"},{"source":"액랭","target":"공랭","weight":0.8,"label":"비교"},{"source":"직접 칩 냉각","target":"칩 과열","weight":0.8,"label":"해결책"},{"source":"액침 냉각","target":"직접 칩 냉각","weight":0.8,"label":"비교"},{"source":"냉각판","target":"칩 과열","weight":0.8,"label":"영향"},{"source":"급속 연결 커플링","target":"냉각수 누수","weight":0.8,"label":"해결책"},{"source":"냉동기","target":"전력 사용 효율(PUE)","weight":0.8,"label":"영향"},{"source":"냉각탑","target":"물 사용 증가","weight":0.8,"label":"영향"},{"source":"드라이쿨러","target":"물 사용 증가","weight":0.8,"label":"해결책"},{"source":"외기 냉방","target":"냉방 전력 증가","weight":0.8,"label":"해결책"},{"source":"온수 냉각","target":"냉방 전력 증가","weight":0.8,"label":"해결책"},{"source":"열 재활용","target":"폐열 배출","weight":0.8,"label":"해결책"},{"source":"열전달 재료(TIM)","target":"칩 과열","weight":0.8,"label":"해결책"},{"source":"냉각수 수질 관리","target":"유로 막힘","weight":0.8,"label":"해결책"},{"source":"누수 감지","target":"냉각수 누수","weight":0.8,"label":"해결책"},{"source":"해수 냉각","target":"냉방 전력 증가","weight":0.8,"label":"해결책"},{"source":"송전망 부족","target":"전력 연결 대기","weight":0.8,"label":"추정 원인"},{"source":"전압 불안정","target":"학습 중단","weight":0.8,"label":"추정 원인"},{"source":"열 정체","target":"칩 과열","weight":0.8,"label":"추정 원인"},{"source":"낮은 GPU 사용률","target":"투자 회수 지연","weight":0.8,"label":"영향"},{"source":"AI 사용량 급증","target":"가속기 공급 부족","weight":0.8,"label":"추정 원인"},{"source":"AI 사용량 급증","target":"송전망 부족","weight":0.8,"label":"추정 원인"},{"source":"랙 전력 밀도 상승","target":"칩 과열","weight":0.8,"label":"추정 원인"},{"source":"랙 전력 밀도 상승","target":"냉방 전력 증가","weight":0.8,"label":"추정 원인"},{"source":"수도권 집중","target":"송전망 부족","weight":0.8,"label":"추정 원인"},{"source":"긴 공사 기간","target":"전력 연결 대기","weight":0.8,"label":"추정 원인"},{"source":"전력 기기 납기 지연","target":"전력 연결 대기","weight":0.8,"label":"추정 원인"},{"source":"전력망 투자비 부담","target":"전기요금 상승 우려","weight":0.8,"label":"추정 원인"},{"source":"한꺼번에 켜지고 꺼지는 계산","target":"전압 불안정","weight":0.8,"label":"추정 원인"},{"source":"공기 통로 섞임","target":"열 정체","weight":0.8,"label":"추정 원인"},{"source":"연결부 불량","target":"냉각수 누수","weight":0.8,"label":"추정 원인"},{"source":"유로 막힘","target":"칩 과열","weight":0.8,"label":"추정 원인"},{"source":"증발식 냉각 사용","target":"물 사용 증가","weight":0.8,"label":"추정 원인"},{"source":"화석연료 의존","target":"탄소 배출 증가","weight":0.8,"label":"추정 원인"},{"source":"노후 배터리","target":"배터리 화재","weight":0.8,"label":"추정 원인"},{"source":"노후 배터리","target":"정전 사고","weight":0.8,"label":"추정 원인"},{"source":"설비 용량 부족","target":"칩 과열","weight":0.8,"label":"추정 원인"},{"source":"대형 팬 가동","target":"소음 민원","weight":0.8,"label":"추정 원인"},{"source":"단일 장애점","target":"정전 사고","weight":0.8,"label":"추정 원인"},{"source":"단일 장애점","target":"통신 장애","weight":0.8,"label":"추정 원인"},{"source":"작업 대기와 자료 지연","target":"낮은 GPU 사용률","weight":0.8,"label":"추정 원인"},{"source":"과도한 수요 예측","target":"투자 회수 지연","weight":0.8,"label":"추정 원인"},{"source":"부품 고장 누적","target":"학습 중단","weight":0.8,"label":"추정 원인"},{"source":"지역 분산","target":"수도권 집중","weight":0.8,"label":"해결책"},{"source":"전력망 조기 투자","target":"송전망 부족","weight":0.8,"label":"해결책"},{"source":"유연 부하 운영","target":"전력망 부담 시간","weight":0.8,"label":"해결책"},{"source":"전력 상한 설정","target":"랙 전력 밀도 상승","weight":0.8,"label":"해결책"},{"source":"부하 완충 장치","target":"한꺼번에 켜지고 꺼지는 계산","weight":0.8,"label":"해결책"},{"source":"비용 부담 원칙","target":"전력망 투자비 부담","weight":0.8,"label":"해결책"},{"source":"통로 밀폐","target":"공기 통로 섞임","weight":0.8,"label":"해결책"},{"source":"빈 칸 막음판","target":"공기 통로 섞임","weight":0.8,"label":"해결책"},{"source":"배관 압력 시험","target":"연결부 불량","weight":0.8,"label":"해결책"},{"source":"필터와 세척","target":"유로 막힘","weight":0.8,"label":"해결책"},{"source":"재이용수 사용","target":"증발식 냉각 사용","weight":0.8,"label":"해결책"},{"source":"무탄소 전력 조달","target":"화석연료 의존","weight":0.8,"label":"해결책"},{"source":"배터리 구역 분리","target":"노후 배터리","weight":0.8,"label":"해결책"},{"source":"방음 설계","target":"대형 팬 가동","weight":0.8,"label":"해결책"},{"source":"단계별 증설","target":"과도한 수요 예측","weight":0.8,"label":"해결책"},{"source":"예비 장비 자동 교체","target":"부품 고장 누적","weight":0.8,"label":"해결책"},{"source":"AI 모델 경량화","target":"AI 사용량 급증","weight":0.8,"label":"해결책"},{"source":"표준 설계 반복","target":"긴 공사 기간","weight":0.8,"label":"해결책"},{"source":"장비 조기 발주","target":"전력 기기 납기 지연","weight":0.8,"label":"해결책"},{"source":"물 사용 효율(WUE)","target":"물 사용 증가","weight":0.8,"label":"검증"},{"source":"탄소 사용 효율(CUE)","target":"탄소 배출 증가","weight":0.8,"label":"검증"},{"source":"랙당 전력","target":"랙 전력 밀도 상승","weight":0.8,"label":"검증"},{"source":"GPU 사용률","target":"낮은 GPU 사용률","weight":0.8,"label":"검증"},{"source":"와트당 성능","target":"맞춤형 AI 칩","weight":0.8,"label":"비교"},{"source":"토큰당 전력","target":"AI 모델 경량화","weight":0.8,"label":"검증"},{"source":"가동 시간","target":"정전 사고","weight":0.8,"label":"확인"},{"source":"평균 복구 시간","target":"재해 복구","weight":0.8,"label":"확인"},{"source":"온도와 습도 감시","target":"칩 과열","weight":0.8,"label":"검증"},{"source":"열화상 점검","target":"배전반","weight":0.8,"label":"확인"},{"source":"비상 전원 훈련","target":"정전 사고","weight":0.8,"label":"검증"},{"source":"배터리 상태 점검","target":"노후 배터리","weight":0.8,"label":"검증"},{"source":"냉각수 유량 점검","target":"유로 막힘","weight":0.8,"label":"검증"},{"source":"전력 요금 분석","target":"전기요금 상승 우려","weight":0.8,"label":"확인"},{"source":"소음 측정","target":"소음 민원","weight":0.8,"label":"검증"},{"source":"부하 시험","target":"시운전","weight":0.8,"label":"활용"},{"source":"환경 공시","target":"주민 협의","weight":0.8,"label":"활용"},{"source":"장기 전력 계약","target":"전기요금 상승 우려","weight":0.8,"label":"해결책"},{"source":"네오클라우드","target":"신용 위험","weight":0.8,"label":"영향"},{"source":"신용 위험","target":"투자 회수 지연","weight":0.8,"label":"영향"},{"source":"장비 감가","target":"투자 회수 지연","weight":0.8,"label":"추정 원인"},{"source":"AI 거품 논쟁","target":"과도한 수요 예측","weight":0.8,"label":"영향"},{"source":"프로젝트 금융","target":"신용 위험","weight":0.8,"label":"영향"},{"source":"전력 기기 산업","target":"변압기","weight":0.8,"label":"활용"},{"source":"냉각 산업","target":"액랭","weight":0.8,"label":"활용"},{"source":"구독형 AI 수익","target":"AI 거품 논쟁","weight":0.8,"label":"영향"},{"source":"수요처 확보","target":"과도한 수요 예측","weight":0.8,"label":"해결책"},{"source":"보험","target":"정전 사고","weight":0.8,"label":"활용"},{"source":"토지 확보 경쟁","target":"부지 선정","weight":0.8,"label":"영향"},{"source":"총소유비용","target":"운영비","weight":0.8,"label":"비교"},{"source":"냉각 부품 설계 기회","target":"냉각판","weight":0.8,"label":"활용"},{"source":"마이크로소프트","target":"장기 전력 계약","weight":0.8,"label":"활용"},{"source":"구글","target":"지열","weight":0.8,"label":"활용"},{"source":"아마존","target":"클라우드","weight":0.8,"label":"활용"},{"source":"메타","target":"학습용 시설","weight":0.8,"label":"활용"},{"source":"오픈AI","target":"하이퍼스케일","weight":0.8,"label":"활용"},{"source":"오라클","target":"신용 위험","weight":0.8,"label":"영향"},{"source":"코어위브","target":"네오클라우드","weight":0.8,"label":"활용"},{"source":"엔비디아","target":"AI 가속기 서버","weight":0.8,"label":"활용"},{"source":"버티브","target":"냉각 산업","weight":0.8,"label":"활용"},{"source":"슈나이더 일렉트릭","target":"전력 기기 산업","weight":0.8,"label":"활용"},{"source":"HD현대일렉트릭","target":"변압기","weight":0.8,"label":"활용"},{"source":"효성중공업","target":"변압기","weight":0.8,"label":"활용"},{"source":"LS일렉트릭","target":"배전반","weight":0.8,"label":"활용"},{"source":"네이버","target":"외기 냉방","weight":0.8,"label":"활용"},{"source":"카카오","target":"재해 복구","weight":0.8,"label":"영향"},{"source":"SK그룹","target":"AI 데이터센터","weight":0.8,"label":"활용"},{"source":"삼성물산","target":"건설 산업","weight":0.8,"label":"활용"},{"source":"두산에너빌리티","target":"가스터빈","weight":0.8,"label":"활용"},{"source":"GS그룹","target":"지역 분산","weight":0.8,"label":"활용"},{"source":"분산에너지 특별법","target":"전력계통 영향평가","weight":0.8,"label":"활용"},{"source":"전력계통 영향평가","target":"계통 연계","weight":0.8,"label":"영향"},{"source":"AI 데이터센터 특별법 논의","target":"긴 공사 기간","weight":0.8,"label":"영향"},{"source":"지역별 차등 요금","target":"지역 분산","weight":0.8,"label":"영향"},{"source":"전력수급기본계획","target":"전원 구성","weight":0.8,"label":"영향"},{"source":"인허가 절차","target":"긴 공사 기간","weight":0.8,"label":"영향"},{"source":"주민 협의","target":"소음 민원","weight":0.8,"label":"해결책"},{"source":"전자파 우려","target":"주민 협의","weight":0.8,"label":"확인"},{"source":"소버린 AI","target":"데이터 주권","weight":0.8,"label":"영향"},{"source":"재생에너지 100% 약속(RE100)","target":"무탄소 전력 조달","weight":0.8,"label":"활용"},{"source":"무탄소 에너지(CFE)","target":"재생에너지 100% 약속(RE100)","weight":0.8,"label":"비교"},{"source":"미국 전력망 규칙","target":"비용 부담 원칙","weight":0.8,"label":"영향"},{"source":"유럽 에너지 효율 규정","target":"환경 공시","weight":0.8,"label":"영향"},{"source":"재해 복구 의무","target":"재해 복구","weight":0.8,"label":"영향"},{"source":"세제 지원","target":"설비 투자","weight":0.8,"label":"영향"},{"source":"전기 안전 법규","target":"정기 안전 점검","weight":0.8,"label":"영향"},{"source":"원격 관제","target":"온도와 습도 감시","weight":0.8,"label":"활용"},{"source":"설비 관리 시스템(DCIM)","target":"설비 용량 부족","weight":0.8,"label":"해결책"},{"source":"예방 정비","target":"부품 고장 누적","weight":0.8,"label":"해결책"},{"source":"AI 냉각 제어","target":"냉방 전력 증가","weight":0.8,"label":"해결책"},{"source":"재해 복구","target":"단일 장애점","weight":0.8,"label":"해결책"},{"source":"변경 관리","target":"작업자 실수","weight":0.8,"label":"해결책"},{"source":"작업자 실수","target":"정전 사고","weight":0.8,"label":"추정 원인"},{"source":"운영 인력 부족","target":"작업자 실수","weight":0.8,"label":"영향"},{"source":"야간 근무","target":"작업자 실수","weight":0.8,"label":"영향"},{"source":"교육과 훈련","target":"작업자 실수","weight":0.8,"label":"해결책"},{"source":"예비 부품","target":"평균 복구 시간","weight":0.8,"label":"영향"},{"source":"작업 절차서","target":"작업자 실수","weight":0.8,"label":"해결책"},{"source":"사고 보고서","target":"재해 복구","weight":0.8,"label":"활용"},{"source":"일자리 효과","target":"주민 협의","weight":0.8,"label":"영향"},{"source":"통신 병목","target":"낮은 GPU 사용률","weight":0.8,"label":"추정 원인"},{"source":"전력 변환 손실","target":"전력 사용 효율(PUE)","weight":0.8,"label":"영향"},{"source":"에너지 저장장치(ESS)","target":"발전량 변동","weight":0.8,"label":"해결책"},{"source":"온도와 습도 감시","target":"결로","weight":0.8,"label":"해결책"},{"source":"냉각수 수질 관리","target":"배관 부식","weight":0.8,"label":"해결책"},{"source":"접속부 과열","target":"열화상 점검","weight":0.8,"label":"검증"},{"source":"방음 설계","target":"팬 진동","weight":0.8,"label":"해결책"},{"source":"이중화","target":"펌프 고장","weight":0.8,"label":"해결책"},{"source":"후면 도어 냉각","target":"냉각 전환 공사","weight":0.8,"label":"해결책"},{"source":"800V 직류","target":"전선 굵기 한계","weight":0.8,"label":"해결책"},{"source":"전력 품질 장치","target":"고조파","weight":0.8,"label":"해결책"},{"source":"무정전 전원장치(UPS)","target":"순간 정전","weight":0.8,"label":"해결책"},{"source":"비상 전원 훈련","target":"발전기 시동 실패","weight":0.8,"label":"해결책"},{"source":"소화 약제 피해","target":"소방 설비","weight":0.8,"label":"확인"},{"source":"먼지 유입","target":"외기 냉방","weight":0.8,"label":"영향"},{"source":"접지","target":"정전기 손상","weight":0.8,"label":"해결책"},{"source":"커플링 규격 차이","target":"급속 연결 커플링","weight":0.8,"label":"영향"},{"source":"냉각액 호환성","target":"액체 냉각 배관","weight":0.8,"label":"확인"},{"source":"작업 절차서","target":"랙 운반 사고","weight":0.8,"label":"해결책"},{"source":"액체 냉각 서버","target":"랙 무게 증가","weight":0.8,"label":"추정 원인"},{"source":"모듈형 데이터센터","target":"냉각 전환 공사","weight":0.8,"label":"해결책"},{"source":"교육과 훈련","target":"소화 약제 피해","weight":0.8,"label":"해결책"},{"source":"필터와 세척","target":"먼지 유입","weight":0.8,"label":"해결책"},{"source":"표준 설계 반복","target":"커플링 규격 차이","weight":0.8,"label":"해결책"},{"source":"배관 압력 시험","target":"냉각액 호환성","weight":0.8,"label":"검증"},{"source":"작업 배분 소프트웨어","target":"작업 대기와 자료 지연","weight":0.8,"label":"해결책"}]}</script><script>
+(() => {
+   // 화면이 바뀌기 전의 프로그램 원본 (보기용 HTML을 만들 때 사용)
+  
+  const MIN_SPACING = 0.6;
+  const MAX_SPACING = 10.0;
+  const MIN_ZOOM = matchMedia('(pointer: coarse)').matches ? 0.02 : 0.08; // 휴대폰의 좁은 화면에도 전체가 들어가도록
+  const MAX_ZOOM = 3.5;
+  
+
+  const CATEGORIES = {
+    '기본': { dark: '#ffffff', light: '#111111', bio: '#00e5ff' },
+    '현상': { dark: '#ff5252', light: '#c62828', bio: '#ff5252' },
+    '원인': { dark: '#ffb300', light: '#c77c00', bio: '#ffb300' },
+    '대책': { dark: '#00e676', light: '#008744', bio: '#00e676' },
+    '검증': { dark: '#448aff', light: '#1565c0', bio: '#448aff' },
+    '조직': { dark: '#b388ff', light: '#5e35b1', bio: '#b388ff' }
+  };
+
+  const canvas = document.getElementById('netCanvas');
+  const ctx = canvas.getContext('2d');
+  const contextMenu = document.getElementById('contextMenu');
+  const conceptInput = document.getElementById('conceptInput');
+  const searchInput = document.getElementById('searchInput');
+  const categoryFilterBtn = document.getElementById('categoryFilterBtn');
+  const categoryFilterMenu = document.getElementById('categoryFilterMenu');
+  const addBtn = document.getElementById('addBtn');
+  const sampleBtn = document.getElementById('sampleBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const freezeBtn = document.getElementById('freezeBtn');
+  const fitAllBtn = document.getElementById('fitAllBtn');
+  const spreadBtn = document.getElementById('spreadBtn');
+  const spacingPickBtn = document.getElementById('spacingPickBtn');
+  const spacingMenu = document.getElementById('spacingMenu');
+  const zoomPickBtn = document.getElementById('zoomPickBtn');
+  const zoomMenu = document.getElementById('zoomMenu');
+  const pngExportBtn = document.getElementById('pngExportBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const fileInput = document.getElementById('fileInput');
+  const fileNameLabel = document.getElementById('fileNameLabel');
+  const fileDialog = document.getElementById('fileDialog');
+  const saveAsForm = document.getElementById('saveAsForm');
+  const saveAsInput = document.getElementById('saveAsInput');
+  const fileList = document.getElementById('fileList');
+  const folderLabel = document.getElementById('folderLabel');
+  const statsEl = document.getElementById('stats');
+  const autoSaveBadge = document.getElementById('autoSaveBadge');
+
+  const optionsBtn = document.getElementById('optionsBtn');
+  const optionsMenu = document.getElementById('optionsMenu');
+  const spacingSlider = document.getElementById('spacingSlider');
+  const spacingSliderVal = document.getElementById('spacingSliderVal');
+  const toggle3DBtn = document.getElementById('toggle3DBtn');
+  const badge3D = document.getElementById('badge3D');
+  const toggleAutoRotateBtn = document.getElementById('toggleAutoRotateBtn');
+  const badgeAutoRotate = document.getElementById('badgeAutoRotate');
+  const toggleBioThemeBtn = document.getElementById('toggleBioThemeBtn');
+  const badgeBio = document.getElementById('badgeBio');
+  const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+  const badgeTheme = document.getElementById('badgeTheme');
+  const toggleSignalColorBtn = document.getElementById('toggleSignalColorBtn');
+  const badgeSignalColor = document.getElementById('badgeSignalColor');
+  const toggleSignalLoopBtn = document.getElementById('toggleSignalLoopBtn');
+  const badgeSignalLoop = document.getElementById('badgeSignalLoop');
+  const swatchButtons = document.querySelectorAll('.swatch');
+  const autoArrangeBtn = document.getElementById('autoArrangeBtn');
+  
+  const unfoldAllBtn = document.getElementById('unfoldAllBtn');
+  const resetViewMenuBtn = document.getElementById('resetViewMenuBtn');
+  const modeIndicator = document.getElementById('modeIndicator');
+  const themeIndicator = document.getElementById('themeIndicator');
+  const rotateIndicator = document.getElementById('rotateIndicator');
+  const signalIndicator = document.getElementById('signalIndicator');
+  const isolateIndicator = document.getElementById('isolateIndicator');
+  const isolateDepthBox = document.getElementById('isolateDepthBox');
+
+  const sidePanel = document.getElementById('sidePanel');
+  const panelTitle = document.getElementById('panelTitle');
+  const closePanelBtn = document.getElementById('closePanelBtn');
+  const nodeSection = document.getElementById('nodeSection');
+  const panelMeta = document.getElementById('panelMeta');
+  const nodeRenameInput = document.getElementById('nodeRenameInput');
+  const nodeRenameBtn = document.getElementById('nodeRenameBtn');
+  const categoryChips = document.getElementById('categoryChips');
+  const categoryEditor = document.getElementById('categoryEditor');
+  const presetChips = document.getElementById('presetChips');
+  const presetEditor = document.getElementById('presetEditor');
+  const copyPathBtn = document.getElementById('copyPathBtn');
+  const memoInput = document.getElementById('memoInput');
+  const saveStatus = document.getElementById('saveStatus');
+  const neighborList = document.getElementById('neighborList');
+  const toggleFoldBtn = document.getElementById('toggleFoldBtn');
+  const fireSignalBtn = document.getElementById('fireSignalBtn');
+  const deleteNodeBtn = document.getElementById('deleteNodeBtn');
+
+  const linkSection = document.getElementById('linkSection');
+  const linkMeta = document.getElementById('linkMeta');
+  const linkLabelInput = document.getElementById('linkLabelInput');
+  const linkWeightSlider = document.getElementById('linkWeightSlider');
+  const linkWeightVal = document.getElementById('linkWeightVal');
+  const pulseLinkBtn = document.getElementById('pulseLinkBtn');
+  const deleteLinkBtn = document.getElementById('deleteLinkBtn');
+
+  let width = 800, height = 600, dpr = window.devicePixelRatio || 1;
+  let nodes = [], links = [], nodeMap = new Map(), pulses = [];
+  let hiddenNodeIds = new Set();
+  let foldedParents = new Map();
+  const FOCUS_MAX = 120; // 집중 보기에서 고리로 배치할 최대 뉴런 수
+  let isolatedNodeId = null, isolateDepth = 1; // 집중 보기: 중심 뉴런과 몇 단계까지 보일지 (1~4)
+  let overviewDepth = 0; // 전체 보기: 관계망 가운데 뉴런에서 몇 단계까지 보일지 (0: 전부, 1~4)
+
+  let undoStack = [], redoStack = [];
+  const bgParticles = Array.from({ length: 48 }, () => ({
+    rx: Math.random(), ry: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00025, vy: (Math.random() - 0.5) * 0.00025,
+    size: 4 + Math.random() * 18, alpha: 0.06 + Math.random() * 0.14, isWarm: Math.random() < 0.25
+  }));
+
+  let themeMode = 'dark', nodeSpacing = 1.0, isFrozen = false;
+  let spreadBackup = null; // 전체 펼치기 중이면 원래 배치 { pos: { id: [x, y] }, isFrozen, is3D, groups: 묶어서 펼쳤을 때 { id: 묶음 번호 }, partial: 집중 보기에서 일부만 펼쳤는지, auto: 집중 보기가 스스로 펼쳤는지, parents: 고리로 배치했을 때 { id: 중심 쪽 뉴런 } }
+  const SIGNAL_FADE = [0.55, 0.45, 0.28, 0.17, 0.09]; // 신호 색 진하기: 선택한 뉴런, 1~4단계 (뒤로 갈수록 연하게)
+  let lastSignalGen = 0, highlightLastSignal = true, lastSignalColor = '#ff6d00';
+  let loopSignal = false, lastSignalRootId = null, signalLoopTimer = null;
+  const offCategories = new Set(); // 분류 필터에서 선택을 해제한 분류
+
+  let is3D = false, autoRotate = false, rotX = -0.25, rotY = 0.45, isRotating3D = false;
+  let rotStart = { x: 0, y: 0, rx: 0, ry: 0 };
+  let zoom = 1.0, panX = 0, panY = 0, isPanning = false, panStart = { x: 0, y: 0 };
+
+  let selectedNodeId = null, selectedLink = null, hoverLink = null, searchQuery = '';
+  let draggingNode = null, linkingFromNode = null, hoverTargetNode = null;
+  let screenPointerPos = { x: 0, y: 0 }, worldPointerPos = { x: 0, y: 0 };
+  let viewMode = Boolean(document.getElementById('viewData')); // 뷰어 화면인지 (보기용 HTML은 항상 뷰어)
+  let lastClick = { node: null, time: 0 }; // 물리 효과로 뉴런이 움직여도 더블클릭을 놓치지 않도록 기억
+  let dragMoved = false, downPos = { x: 0, y: 0 }, saveTimer = null;
+
+  function rebuildNodeMap() { nodeMap.clear(); for (const n of nodes) nodeMap.set(n.id, n); }
+
+  // 저장본·불러온 파일·실행취소가 함께 쓰는 데이터 정리 함수
+  function normalizeData(data) {
+    const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+    const ids = new Set();
+    const ns = [];
+    for (const n of data.nodes) {
+      if (!n || typeof n.id !== 'string' || !n.id || ids.has(n.id)) continue;
+      ids.add(n.id);
+      const obj = {
+        ...n,
+        x: num(n.x, width / 2 + (Math.random() - 0.5) * 300),
+        y: num(n.y, height / 2 + (Math.random() - 0.5) * 300),
+        vx: 0, vy: 0, vz: 0, flash: 0, lastGen: 0,
+        energy: num(n.energy, 1.0), memo: n.memo || '', category: n.category || '기본'
+      };
+      ensureZ(obj); ns.push(obj);
+    }
+    const ls = data.links
+      .filter(l => l && ids.has(l.source) && ids.has(l.target) && l.source !== l.target)
+      .map(l => ({ ...l, lastGen: 0, weight: num(l.weight, 1.0), label: l.label || '' }));
+    return { nodes: ns, links: ls };
+  }
+
+  // 방향(source → target)을 따라 모든 하위 노드를 찾음
+  function getDescendants(rootId) {
+    const found = new Set(), queue = [rootId];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const l of links) {
+        if (l.source === cur && l.target !== rootId && !found.has(l.target)) { found.add(l.target); queue.push(l.target); }
+      }
+    }
+    return found;
+  }
+
+  // 다른 노드까지의 거리 합이 가장 작은 노드 (아주 큰 관계망은 연결이 가장 많은 노드)
+  function findCenter(ids, neighbors) {
+    if (ids.length > 400) return ids.reduce((a, b) => neighbors.get(b).size > neighbors.get(a).size ? b : a);
+    let best = null, bestScore = Infinity;
+    for (const id of ids) {
+      const dist = new Map([[id, 0]]); let sum = 0;
+      for (const [cur, d] of dist) { sum += d; for (const next of neighbors.get(cur)) if (!dist.has(next)) dist.set(next, d + 1); }
+      if (sum < bestScore) { bestScore = sum; best = id; }
+    }
+    return best;
+  }
+
+  // 서로 이어지지 않은 묶음마다 가운데 노드를 하나씩 찾음
+  function getCenterIds() {
+    const neighbors = new Map(nodes.map(n => [n.id, new Set()])), seen = new Set(), centers = [];
+    for (const l of links) { neighbors.get(l.source).add(l.target); neighbors.get(l.target).add(l.source); }
+    for (const n of nodes) {
+      if (seen.has(n.id)) continue;
+      const ids = [n.id]; seen.add(n.id);
+      for (const id of ids) for (const next of neighbors.get(id)) if (!seen.has(next)) { seen.add(next); ids.push(next); }
+      centers.push(findCenter(ids, neighbors));
+    }
+    return centers;
+  }
+
+  // 접힘·집중 보기·전체 보기 단계 상태로부터 숨김 목록을 다시 계산
+  function syncHidden() {
+    hiddenNodeIds.clear();
+    for (const id of [...foldedParents.keys()]) {
+      const kids = nodeMap.has(id) ? getDescendants(id) : new Set();
+      if (kids.size) foldedParents.set(id, kids); else foldedParents.delete(id);
+    }
+    foldedParents.forEach(kids => kids.forEach(k => hiddenNodeIds.add(k)));
+    if (overviewDepth && !overviewCenters.every(id => nodeMap.has(id))) overviewCenters = getCenterIds();
+    if (isolatedNodeId || overviewDepth) {
+      const keep = new Set(isolatedNodeId ? [isolatedNodeId] : overviewCenters);
+      for (let step = 0; step < (isolatedNodeId ? isolateDepth : overviewDepth); step++) {
+        const inside = new Set(keep);
+        for (const l of links) {
+          if (inside.has(l.source)) keep.add(l.target);
+          if (inside.has(l.target)) keep.add(l.source);
+        }
+      }
+      for (const n of nodes) if (!keep.has(n.id)) hiddenNodeIds.add(n.id);
+    }
+  }
+
+  
+
+  function ensureZ(node) {
+    if (typeof node.z !== 'number' || Number.isNaN(node.z)) node.z = (Math.random() - 0.5) * 260;
+    if (typeof node.vz !== 'number' || Number.isNaN(node.vz)) node.vz = 0;
+  }
+
+  // 사용자가 바꾼 분류 이름·색상과 기본 관계 설명 (JSON 파일마다 따로 저장)
+  // 노드에는 원래 분류 이름을 그대로 저장하므로, 이름을 바꿔도 기존 파일의 분류가 유지됨
+  
+  const DEFAULT_PRESETS = ['원인', '해결책', '영향', '검증', '소속'];
+  const labelSettings = { categories: {}, added: [], presets: [...DEFAULT_PRESETS] }; // added: 사용자가 추가한 분류 [{ key, color }]
+  const ADD_COLORS = ['#ec407a', '#26c6da', '#8d6e63', '#9ccc65', '#ff7043', '#78909c'];
+  function registerCategory({ key, color }) { CATEGORIES[key] = { dark: color, light: color, bio: color }; }
+  let oldSharedLabels = null;
+  
+
+  // 연 파일의 설정으로 교체 (설정이 없으면 v26·v27 공통 설정, 그것도 없으면 기본값)
+  function applyLabels(data) {
+    const src = data || oldSharedLabels || {};
+    for (const a of labelSettings.added) delete CATEGORIES[a.key];
+    labelSettings.categories = src.categories && typeof src.categories === 'object' ? { ...src.categories } : {};
+    labelSettings.presets = Array.isArray(src.presets) ? src.presets.filter(p => typeof p === 'string') : [...DEFAULT_PRESETS];
+    labelSettings.added = [];
+    for (const a of Array.isArray(src.added) ? src.added : []) {
+      if (!a || typeof a.key !== 'string' || typeof a.color !== 'string' || a.key in CATEGORIES) continue;
+      labelSettings.added.push({ key: a.key, color: a.color }); registerCategory(a);
+    }
+    for (const cat of [...offCategories]) if (!(cat in CATEGORIES)) offCategories.delete(cat);
+    
+  }
+  applyLabels(null);
+  
+
+  function getCategoryName(cat) { const custom = labelSettings.categories[cat]; return (custom && custom.name) || cat; }
+
+  function getCategoryColor(cat) {
+    const custom = labelSettings.categories[cat in CATEGORIES ? cat : '기본'];
+    if (custom && custom.color) return custom.color;
+    const entry = CATEGORIES[cat] || CATEGORIES['기본'];
+    return entry[themeMode] || entry.dark;
+  }
+
+  function screenToWorld2D(sx, sy) { return { x: (sx - panX) / zoom, y: (sy - panY) / zoom }; }
+
+  // 3D 회전 중심: 선택한 노드, 선택이 없으면 화면 중앙 (뷰어는 관계망 가운데)
+  let pivot = null, recenter3D = false;
+  function getPivotTarget() {
+    const sel = selectedNodeId && !hiddenNodeIds.has(selectedNodeId) ? nodeMap.get(selectedNodeId) : null;
+    if (sel) return { x: sel.x, y: sel.y, z: sel.z || 0 };
+    const visible = viewMode ? nodes.filter(n => !hiddenNodeIds.has(n.id)) : [];
+    if (visible.length === 0) return { x: width / 2, y: height / 2, z: 0 };
+    const middle = (axis) => { // 뷰어는 배치가 멈춰 있으므로 보이는 관계망의 가운데를 중심으로 회전
+      let min = Infinity, max = -Infinity;
+      for (const n of visible) { min = Math.min(min, n[axis] || 0); max = Math.max(max, n[axis] || 0); }
+      return (min + max) / 2;
+    };
+    return { x: middle('x'), y: middle('y'), z: middle('z') };
+  }
+  function updatePivot() {
+    const t = getPivotTarget();
+    if (!pivot || !is3D) { pivot = t; return; }
+    if (recenter3D) { // 다른 노드를 선택하면 옮겨 둔 화면을 풀고 그 노드를 가운데로
+      panX *= 0.85; panY *= 0.85;
+      if (Math.hypot(panX, panY) < 0.5) { panX = 0; panY = 0; recenter3D = false; }
+    }
+    if (draggingNode) return; // 드래그 중에는 중심을 고정해야 노드가 마우스를 따라감
+    pivot.x += (t.x - pivot.x) * 0.15; pivot.y += (t.y - pivot.y) * 0.15; pivot.z += (t.z - pivot.z) * 0.15;
+  }
+
+  function projectNode(node) {
+    if (!is3D) return { sx: node.x * zoom + panX, sy: node.y * zoom + panY, scale: zoom, pz: 0 };
+    ensureZ(node);
+    const cx = width / 2, cy = height / 2;
+    const pv = pivot || { x: cx, y: cy, z: 0 };
+    const dx = node.x - pv.x, dy = node.y - pv.y, dz = node.z - pv.z;
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const x1 = dx * cosY - dz * sinY, z1 = dx * sinY + dz * cosY;
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    const y2 = dy * cosX - z1 * sinX, z2 = dy * sinX + z1 * cosX;
+    const fov = 700, scale = (fov / Math.max(120, fov + z2)) * zoom;
+    return { sx: cx + panX + x1 * scale, sy: cy + panY + y2 * scale, scale, pz: z2 };
+  }
+
+  function getCurveControlPoint(pa, pb, link) {
+    const mx = (pa.sx + pb.sx) / 2, my = (pa.sy + pb.sy) / 2;
+    const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, dist = Math.hypot(dx, dy) || 1;
+    const key = link.source + '::' + link.target;
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+    const offset = Math.min(90, dist * (0.14 + (Math.abs(hash) % 10) * 0.012)) * (hash % 2 === 0 ? 1 : -1);
+    return { cx: mx + (-dy / dist) * offset, cy: my + (dx / dist) * offset };
+  }
+
+  function quadPoint(pa, cp, pb, t) {
+    const inv = 1 - t;
+    return { x: inv * inv * pa.sx + 2 * inv * t * cp.cx + t * t * pb.sx, y: inv * inv * pa.sy + 2 * inv * t * cp.cy + t * t * pb.sy };
+  }
+
+  function getEffectiveSignalColor() {
+    if (themeMode === 'bio') return '#ff6d00';
+    if (themeMode === 'light') {
+      if (lastSignalColor === '#00e5ff') return '#0088a8';
+      if (lastSignalColor === '#ffb300') return '#c77c00';
+      if (lastSignalColor === '#00e676') return '#00964a';
+      if (lastSignalColor === '#ff5252') return '#c62828';
+      if (lastSignalColor === '#ff6d00') return '#d84315';
+    }
+    return lastSignalColor;
+  }
+
+  
+
+  function updateZoomLabel() { zoomPickBtn.textContent = `${Math.round(zoom * 100)}% ▾`; }
+
+  function applyZoomFactor(factor, anchorX = width / 2, anchorY = height / 2) {
+    const prevZoom = zoom;
+    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+    if (!is3D) { panX = anchorX - (anchorX - panX) * (zoom / prevZoom); panY = anchorY - (anchorY - panY) * (zoom / prevZoom); }
+    updateZoomLabel();
+  }
+
+  
+
+  // 분류 글자상자 테두리를 뉴런 색과 맞춤 (테마가 바뀌면 다시 칠함)
+  function isCategoryOn(node) { return !offCategories.has(node.category in CATEGORIES ? node.category : '기본'); }
+
+  // 위쪽 분류 필터: 여러 분류를 골라 켜고 끔
+  function renderCategoryFilter() {
+    const cats = Object.keys(CATEGORIES), on = cats.filter(cat => !offCategories.has(cat));
+    const label = on.length === cats.length ? '전체 분류' : on.length === 0 ? '선택 없음' : on.length === 1 ? getCategoryName(on[0]) : `분류 ${on.length}/${cats.length}`;
+    categoryFilterBtn.textContent = `${label} ▾`;
+    categoryFilterBtn.style.borderColor = on.length === 1 ? getCategoryColor(on[0]) : '';
+    const change = (apply) => {
+      apply(); renderCategoryFilter();
+      if (offCategories.size > 0) fitToNodes(nodes.filter(isCategoryOn));
+    };
+    const scroll = categoryFilterMenu.scrollTop;
+    categoryFilterMenu.innerHTML = '';
+    const row = document.createElement('div'); row.className = 'inline-row';
+    for (const [text, apply] of [['전체 선택', () => offCategories.clear()], ['전체 해제', () => cats.forEach(cat => offCategories.add(cat))]]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = text;
+      btn.addEventListener('click', () => change(apply)); row.appendChild(btn);
+    }
+    const line = document.createElement('div'); line.className = 'menu-divider';
+    categoryFilterMenu.append(row, line);
+    for (const cat of cats) {
+      const isOn = !offCategories.has(cat), color = getCategoryColor(cat);
+      const item = document.createElement('button'); item.type = 'button'; item.className = 'menu-item' + (isOn ? '' : ' off');
+      const check = document.createElement('span'); check.className = 'filter-check'; check.textContent = isOn ? '✓' : ''; check.style.color = color; check.style.borderColor = color;
+      item.append(check, getCategoryName(cat));
+      item.addEventListener('click', () => change(() => { if (isOn) offCategories.add(cat); else offCategories.delete(cat); }));
+      categoryFilterMenu.appendChild(item);
+    }
+    categoryFilterMenu.scrollTop = scroll;
+  }
+
+  function updateCategoryColors() {
+    
+    renderCategoryFilter();
+  }
+
+  
+
+  function updateModeUI() {
+    document.body.classList.toggle('viewer', viewMode);
+    memoInput.readOnly = viewMode;
+    
+    document.body.classList.toggle('light-theme', themeMode === 'light');
+    document.body.classList.toggle('bio-theme', themeMode === 'bio');
+    badgeBio.textContent = themeMode === 'bio' ? 'ON' : 'OFF';
+    badgeBio.classList.toggle('on', themeMode === 'bio');
+    badgeTheme.textContent = themeMode === 'light' ? 'LIGHT' : 'DARK';
+    badgeTheme.classList.toggle('on', themeMode === 'light');
+    badge3D.textContent = is3D ? 'ON' : 'OFF';
+    badge3D.classList.toggle('on', is3D);
+    optionsBtn.classList.toggle('active-mode', is3D || themeMode === 'bio');
+    modeIndicator.classList.toggle('flat', !is3D);
+    modeIndicator.textContent = is3D ? '3D VIEW' : '2D VIEW';
+    themeIndicator.textContent = { light: 'WHITE', dark: 'DARK', bio: '발광 뉴런' }[themeMode];
+    isolateIndicator.classList.toggle('hidden', !isolatedNodeId);
+    isolateIndicator.textContent = isolatedNodeId ? `집중 보기: ${isolatedNodeId} ✕` : '';
+    isolateDepthBox.innerHTML = '';
+    addDepthButtons(isolateDepthBox, 'mode-indicator', isolatedNodeId ? nodeMap.get(isolatedNodeId) : null);
+    const rotating = is3D && autoRotate; // 2D에서는 회전하지 않으므로 꺼진 것으로 표시
+    badgeAutoRotate.textContent = rotating ? 'ON' : 'OFF';
+    badgeAutoRotate.classList.toggle('on', rotating);
+    rotateIndicator.classList.toggle('active', rotating);
+    badgeSignalColor.textContent = highlightLastSignal ? 'ON' : 'OFF';
+    badgeSignalColor.classList.toggle('on', highlightLastSignal);
+    signalIndicator.classList.toggle('active', highlightLastSignal);
+    badgeSignalLoop.textContent = loopSignal ? 'ON' : 'OFF';
+    badgeSignalLoop.classList.toggle('on', loopSignal);
+    
+    spreadBtn.classList.toggle('active-mode', Boolean(spreadBackup));
+    spreadBtn.textContent = spreadBackup ? '펼침 해제' : '전체 펼치기';
+    swatchButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.color === lastSignalColor));
+    
+    updateCategoryColors();
+    
+  }
+
+  
+
+  function resetView() { zoom = 1.0; panX = 0; panY = 0; rotX = -0.25; rotY = 0.45; updateZoomLabel(); }
+
+  function fitToNodes(targetNodes) {
+    const visible = targetNodes.filter(n => !hiddenNodeIds.has(n.id));
+    if (visible.length === 0) return;
+    if (is3D) {
+      let maxRadius = 0;
+      const c = getPivotTarget();
+      for (const n of visible) { ensureZ(n); maxRadius = Math.max(maxRadius, Math.hypot(n.x - c.x, n.y - c.y, n.z - c.z)); }
+      zoom = Math.max(MIN_ZOOM, Math.min(2.2, maxRadius > 0 ? (Math.min(width, height) * 0.42) / maxRadius : 1.0));
+      panX = 0; panY = 0; updateZoomLabel(); return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of visible) { minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x); minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y); }
+    const pad = 120;
+    const targetZoom = Math.max(MIN_ZOOM, Math.min(2.2, Math.min(width / Math.max(180, maxX - minX + pad * 2), height / Math.max(180, maxY - minY + pad * 2))));
+    zoom = targetZoom;
+    panX = width / 2 - ((minX + maxX) / 2) * zoom;
+    panY = height / 2 - ((minY + maxY) / 2) * zoom;
+    updateZoomLabel();
+  }
+
+  // 펼친 상태에서 평소 길이보다 많이 길어진 선 (점선으로 표시)
+  function isStretched(link) {
+    const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+    return Math.hypot(b.x - a.x, b.y - a.y) > 1.6 * Math.max(70, (210 - link.weight * 14) * nodeSpacing);
+  }
+
+  // ── 전체 펼치기: 가운데 노드에서 바깥으로, 이름표가 겹치지 않는 간격으로 배치 ──
+  function layoutComponent(ids, neighbors, aspect) {
+    const walk = (start) => { // 가까운 노드부터 방문한 순서, 거리, 하위 목록
+      const dist = new Map([[start, 0]]), kids = new Map(), order = [start];
+      for (const id of order) for (const next of neighbors.get(id)) {
+        if (dist.has(next)) continue;
+        dist.set(next, dist.get(id) + 1); order.push(next);
+        if (kids.has(id)) kids.get(id).push(next); else kids.set(id, [next]);
+      }
+      return { dist, kids, order };
+    };
+    const best = ids.includes(isolatedNodeId) ? isolatedNodeId : findCenter(ids, neighbors);
+    const { dist, kids, order } = walk(best);
+
+    // 필요한 각도 = 이름표 폭 / 가운데에서의 거리. 하위가 많으면 하위의 합만큼 차지
+    const share = new Map();
+    for (const id of [...order].reverse()) {
+      const own = dist.get(id) ? Math.max(90, ctx.measureText(id).width + 34) / dist.get(id) : 0;
+      share.set(id, Math.max(own, (kids.get(id) || []).reduce((sum, k) => sum + share.get(k), 0)));
+    }
+    const total = share.get(best) || 1, ring = Math.max(150, total / (Math.PI * 2));
+    const getAngles = () => {
+      const angle = new Map([[best, 0]]), start = new Map([[best, 0]]);
+      for (const id of order) {
+        const list = kids.get(id) || [], used = list.reduce((sum, k) => sum + share.get(k), 0);
+        let at = start.get(id) + (share.get(id) - used) / 2;
+        for (const k of list) { start.set(k, at); angle.set(k, (at + share.get(k) / 2) / total * Math.PI * 2); at += share.get(k); }
+      }
+      return angle;
+    };
+    // 가지끼리 가로지르는 선이 있으면, 같은 가지 안의 순서를 바꿔 가며 선이 덜 교차하는 배치를 고름
+    const inTree = new Set(); kids.forEach((list, id) => list.forEach(k => inTree.add(id + '\n' + k)));
+    const edges = [];
+    for (const id of order) for (const k of neighbors.get(id)) if (id < k) edges.push([id, k, !inTree.has(id + '\n' + k) && !inTree.has(k + '\n' + id)]);
+    const cross = edges.filter(e => e[2]);
+    if (best === isolatedNodeId && ids.length <= FOCUS_MAX) return layoutFocus(best, kids, edges, Math.min(2, aspect));
+    const countCrossings = () => {
+      const angle = getAngles(), pos = new Map(order.map(id => [id, [Math.cos(angle.get(id)) * dist.get(id), Math.sin(angle.get(id)) * dist.get(id)]]));
+      const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      let count = 0, length = 0;
+      for (const [a, b] of cross) {
+        const p = pos.get(a), q = pos.get(b); length += Math.hypot(p[0] - q[0], p[1] - q[1]);
+        for (const [c, d] of edges) {
+          if (c === a || c === b || d === a || d === b) continue;
+          const r = pos.get(c), t = pos.get(d);
+          if (side(p, q, r) * side(p, q, t) < 0 && side(r, t, p) * side(r, t, q) < 0) count++;
+        }
+      }
+      return count + length * 0.01;
+    };
+    if (cross.length > 0 && cross.length * edges.length < 20000) {
+      const deadline = performance.now() + 400; // 큰 관계망에서도 화면이 멈추지 않도록 시간 제한
+      let score = countCrossings(), improved = true;
+      while (improved && performance.now() < deadline) {
+        improved = false;
+        for (const list of kids.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+          if (performance.now() > deadline) break;
+          [list[i], list[j]] = [list[j], list[i]];
+          const next = countCrossings();
+          if (next < score - 1e-6) { score = next; improved = true; } else [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+    }
+    const angle = getAngles();
+    // 화면을 가장 크게 채우는 방향으로 돌리고, 남는 가로 폭만큼 옆으로 늘림
+    let result = null;
+    for (let step = 0; step < 36; step++) {
+      const turn = step / 36 * Math.PI * 2;
+      const pts = order.map(id => [id, Math.cos(angle.get(id) + turn) * dist.get(id) * ring, Math.sin(angle.get(id) + turn) * dist.get(id) * ring]);
+      const xs = pts.map(p => p[1]), ys = pts.map(p => p[2]);
+      const minX = Math.min(...xs), minY = Math.min(...ys), h = Math.max(...ys) - minY + 100, rawW = Math.max(...xs) - minX;
+      const stretch = Math.max(1, Math.min(1.6, (aspect * h - 140) / Math.max(1, rawW))), w = rawW * stretch + 140;
+      const score = Math.max(w / aspect, h);
+      if (!result || score < result.score) result = { score, w, h, pts: pts.map(([id, x, y]) => [id, (x - minX) * stretch + 70, y - minY + 50]) };
+    }
+    // 뉴런이 많아 이름이 안 보일 만큼 작아지면, 가운데 노드의 가지별로 묶어서 배치
+    if (height / result.score < 0.5) return layoutGroups(best, kids);
+    return result;
+  }
+
+  // 가지 하나를 중심 노드 둘레의 타원 고리로 배치. 이름표가 겹치지 않는 가장 작은 모양을 고름 (z: 예상 확대 비율)
+  function shapeGroup(list, parentIndex, z) {
+    const count = list.length, font = Math.max(10, Math.round(12 * Math.max(0.75, z)));
+    const radius = list.map(id => getNodeRadius(nodeMap.get(id)));
+    const half = list.map(id => (ctx.measureText(id).width * font / 24 + 6) / z + 4);
+    const bottom = radius.map(r => r + (font + 9) / z + 4);
+    const overlaps = (x, y) => {
+      for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) {
+        if (Math.abs(x[a] - x[b]) < half[a] + half[b] && y[a] - radius[a] - 4 < y[b] + bottom[b] && y[b] - radius[b] - 4 < y[a] + bottom[a]) return true;
+      }
+      return false;
+    };
+    const countHits = (x, y) => { // 선이 다른 노드 위를 지나가는 횟수
+      let hits = 0;
+      for (let a = 1; a < count; a++) {
+        const p = parentIndex[a], dx = x[a] - x[p], dy = y[a] - y[p], len2 = dx * dx + dy * dy;
+        for (let b = 0; b < count; b++) {
+          if (b === a || b === p) continue;
+          const t = Math.max(0, Math.min(1, ((x[b] - x[p]) * dx + (y[b] - y[p]) * dy) / len2));
+          if (Math.hypot(x[p] + dx * t - x[b], y[p] + dy * t - y[b]) < radius[b] + 3) hits++;
+        }
+      }
+      return hits;
+    };
+    let best = null;
+    for (let first = 3; first <= 9; first++) for (const offset of [0, 0.25, 0.5]) for (const wide of [1.3, 1.7, 2.2]) {
+      const ux = [0], uy = [0];
+      for (let ring = 1; ux.length < count; ring++) {
+        const inRing = Math.min(first * ring, count - ux.length);
+        for (let k = 0; k < inRing; k++) {
+          const angle = (k + offset * (ring % 2 ? 1 : 2) + (ring % 2 ? 0 : 0.5)) / inRing * Math.PI * 2;
+          ux.push(Math.cos(angle) * ring * wide); uy.push(Math.sin(angle) * ring);
+        }
+      }
+      let size = 50, x, y;
+      do { size *= 1.08; x = ux.map(v => v * size); y = uy.map(v => v * size); } while (size < 2000 && overlaps(x, y));
+      const minX = Math.min(...x.map((v, a) => v - half[a])), minY = Math.min(...y.map((v, a) => v - radius[a] - 4));
+      const w = Math.max(...x.map((v, a) => v + half[a])) - minX + 24, h = Math.max(...y.map((v, a) => v + bottom[a])) - minY + 24;
+      const score = w * h * (1 + countHits(x, y) * 0.15);
+      if (!best || score < best.score) best = { score, w, h, pts: list.map((id, a) => [id, x[a] - minX + 12, y[a] - minY + 12]) };
+    }
+    return best;
+  }
+
+  // 집중 보기: 고른 뉴런을 가운데 두고 단계별로 타원 고리에 배치. 선이 덜 교차하고 다른 뉴런 위를 덜 지나는 순서를 고름
+  function layoutFocus(root, kids, edges, aspect) {
+    const measure = new Map(), parent = { [root]: null };
+    kids.forEach((list, id) => list.forEach(k => { parent[k] = id; }));
+    for (const id of Object.keys(parent)) measure.set(id, { r: getNodeRadius(nodeMap.get(id)), w: ctx.measureText(id).width });
+    const getRings = () => { const rings = [[root]]; for (;;) { const next = rings[rings.length - 1].flatMap(id => kids.get(id) || []); if (!next.length) return rings; rings.push(next); } };
+    const place = (blend, cap) => { // blend: 하위가 많은 뉴런에 각도를 더 줄 비율, cap: 고리 한 줄에 놓을 수
+      const unit = new Map([[root, [0, 0]]]), angle = new Map([[root, 0]]), rings = getRings(); let row = 1;
+      for (let d = 1; d < rings.length; d++) {
+        const ring = rings[d], below = rings[d + 1] ? rings[d + 1].length : 0, lines = Math.min(3, Math.ceil(ring.length / (cap * row)));
+        let at = 0; const raw = ring.map(id => {
+          const part = below ? (1 - blend) / ring.length + blend * (kids.get(id) || []).length / below : 1 / ring.length;
+          at += part; return (at - part / 2) * Math.PI * 2;
+        });
+        let sx = 0, sy = 0; // 중심 쪽 뉴런과 방향이 맞도록 고리를 돌림
+        ring.forEach((id, k) => { const diff = angle.get(parent[id]) - raw[k]; sx += Math.cos(diff); sy += Math.sin(diff); });
+        const turn = d === 1 ? -Math.PI / 2 : Math.atan2(sy, sx);
+        ring.forEach((id, k) => { const t = raw[k] + turn, far = row + k % lines; angle.set(id, t); unit.set(id, [Math.cos(t) * far * aspect, Math.sin(t) * far]); });
+        row += lines;
+      }
+      return unit;
+    };
+    const countCost = (pos, size) => {
+      const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      let cost = 0;
+      for (let i = 0; i < edges.length; i++) {
+        const [a, b, isSide] = edges[i], p = pos.get(a), q = pos.get(b), dx = q[0] - p[0], dy = q[1] - p[1], len2 = dx * dx + dy * dy || 1;
+        for (let j = i + 1; j < edges.length; j++) {
+          const [c, d, otherSide] = edges[j];
+          if (c === a || c === b || d === a || d === b) continue;
+          const r = pos.get(c), t = pos.get(d);
+          if (side(p, q, r) * side(p, q, t) < 0 && side(r, t, p) * side(r, t, q) < 0) cost += isSide || otherSide ? 1 : 5;
+        }
+        pos.forEach((v, id) => {
+          if (id === a || id === b) return;
+          const t = Math.max(0, Math.min(1, ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / len2));
+          if (Math.hypot(p[0] + dx * t - v[0], p[1] + dy * t - v[1]) * size < measure.get(id).r + 4) cost += isSide ? 2 : 10;
+        });
+      }
+      return cost;
+    };
+    // 이름이 겹치지 않는 가장 작은 크기로 키움 (z: 예상 확대 비율)
+    const grow = (unit, z) => {
+      const font = Math.max(10, Math.round(12 * Math.max(0.75, z)));
+      const box = [...unit].map(([id, u]) => { const m = measure.get(id); return { u, half: (m.w * font / 24 + 6) / z + 4, up: m.r + 4, down: m.r + (font + 9) / z + 4 }; });
+      let size = 60;
+      const overlaps = () => box.some((a, i) => { for (let j = i + 1; j < box.length; j++) { const b = box[j], dy = (b.u[1] - a.u[1]) * size; if (Math.abs(a.u[0] - b.u[0]) * size < a.half + b.half && dy < a.down + b.up && -dy < b.down + a.up) return true; } return false; });
+      while (size < 3000 && overlaps()) size *= 1.05;
+      return size;
+    };
+    const finish = (unit) => {
+      let result = null;
+      for (const z of [1, 0.85, 0.7, 0.6, 0.5, 0.4, 0.3]) {
+        const size = grow(unit, z), xs = [...unit.values()].map(u => u[0] * size), ys = [...unit.values()].map(u => u[1] * size);
+        const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(...xs) - minX, h = Math.max(...ys) - minY;
+        result = { size, z: Math.min(width / (w + 240), height / (h + 240)), w: w + 140, h: h + 100, pts: [...unit.keys()].map((id, i) => [id, xs[i] - minX + 70, ys[i] - minY + 50]) };
+        if (result.z >= z) break;
+      }
+      return result;
+    };
+    const deadline = performance.now() + 700; let best;
+    const pick = () => { // 지금 순서에서 크게 보이면서 겹침이 적은 고리 모양
+      best = null;
+      for (const blend of [0, 0.25, 0.5, 0.75]) for (const cap of [6, 8, 12, 18]) {
+        const unit = place(blend, cap), shape = finish(unit), score = shape.z / (1 + countCost(unit, shape.size) * 0.006);
+        if (!best || score > best.score) best = { score, blend, cap, size: shape.size };
+      }
+    };
+    pick();
+    for (let round = 0; round < 3 && performance.now() < deadline; round++) {
+      let cost = countCost(place(best.blend, best.cap), best.size), improved = true;
+      while (improved && performance.now() < deadline) {
+        improved = false;
+        for (const list of kids.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length && performance.now() < deadline; j++) {
+          [list[i], list[j]] = [list[j], list[i]];
+          const next = countCost(place(best.blend, best.cap), best.size);
+          if (next < cost) { cost = next; improved = true; } else [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      pick();
+    }
+    return { ...finish(place(best.blend, best.cap)), parents: parent };
+  }
+
+  function layoutGroups(root, kids) {
+    // 묶음 = 가운데 노드 하나 + 가운데 노드의 가지마다 하나
+    const lists = [[root]], parents = [[0]], groupOf = new Map([[root, 0]]);
+    for (const top of kids.get(root)) {
+      const list = [top], parentIndex = [0];
+      for (let a = 0; a < list.length; a++) for (const k of kids.get(list[a]) || []) { list.push(k); parentIndex.push(a); }
+      for (const id of list) groupOf.set(id, lists.length);
+      lists.push(list); parents.push(parentIndex);
+    }
+    const between = new Map(); // 묶음 사이의 관계 수
+    for (const l of links) {
+      if (!groupOf.has(l.source) || !groupOf.has(l.target)) continue;
+      const a = groupOf.get(l.source), b = groupOf.get(l.target);
+      if (a !== b) { const key = Math.min(a, b) * lists.length + Math.max(a, b); between.set(key, (between.get(key) || 0) + 1); }
+    }
+    // 묶음을 여러 줄로 놓음. 화면이 크게 보이면서 관계가 많은 묶음끼리 가까운 순서를 고름
+    const pack = (boxes, seq) => {
+      let best = null;
+      const area = boxes.reduce((sum, b) => sum + b.w * b.h, 0), widest = Math.max(...boxes.map(b => b.w));
+      for (let step = 0; step < 12; step++) {
+        const limit = Math.max(widest, Math.sqrt(area * width / height) * (0.8 + step * 0.06));
+        const rows = [[]]; let used = 0;
+        for (const g of seq) {
+          if (used > 0 && used + boxes[g].w > limit) { rows.push([]); used = 0; }
+          rows[rows.length - 1].push(g); used += boxes[g].w;
+        }
+        const at = []; let w = 0, y = 0;
+        for (const row of rows) w = Math.max(w, row.reduce((sum, g) => sum + boxes[g].w, 0));
+        for (const row of rows) {
+          const rowH = Math.max(...row.map(g => boxes[g].h)), gap = (w - row.reduce((sum, g) => sum + boxes[g].w, 0)) / row.length;
+          let x = gap / 2;
+          for (const g of row) { at[g] = [x, y + (rowH - boxes[g].h) / 2]; x += boxes[g].w + gap; }
+          y += rowH;
+        }
+        let distance = 0, total = 0;
+        between.forEach((n, key) => {
+          const a = Math.floor(key / lists.length), b = key % lists.length;
+          distance += n * Math.hypot(at[a][0] + boxes[a].w / 2 - at[b][0] - boxes[b].w / 2, at[a][1] + boxes[a].h / 2 - at[b][1] - boxes[b].h / 2); total += n;
+        });
+        const z = Math.min(width / (w + 100), height / (y + 140)), score = z - 0.2 * distance / Math.max(1, total) / Math.hypot(w, y);
+        if (!best || score > best.score) best = { score, z, w, h: y, at };
+      }
+      return best;
+    };
+    let boxes, placed, seq = lists.map((_, g) => g);
+    seq.splice(Math.floor(seq.length / 2), 0, seq.shift()); // 가운데 노드는 가운데 순서에서 시작
+    for (const z of [0.9, 0.75, 0.6, 0.5, 0.4, 0.3]) {
+      boxes = lists.map((list, g) => shapeGroup(list, parents[g], z)); placed = pack(boxes, seq);
+      if (placed.z >= z) break;
+    }
+    const deadline = performance.now() + 300; let improved = true;
+    while (improved && performance.now() < deadline) {
+      improved = false;
+      for (let a = 0; a < seq.length; a++) for (let b = a + 1; b < seq.length && performance.now() < deadline; b++) {
+        [seq[a], seq[b]] = [seq[b], seq[a]];
+        const next = pack(boxes, seq);
+        if (next.score > placed.score + 1e-6) { placed = next; improved = true; } else [seq[a], seq[b]] = [seq[b], seq[a]];
+      }
+    }
+    const pts = boxes.flatMap((box, g) => box.pts.map(([id, x, y]) => [id, x + placed.at[g][0], y + placed.at[g][1]]));
+    return { w: placed.w, h: placed.h, pts, groupOf };
+  }
+
+  function spreadNodes() {
+    ctx.font = '600 12px "Segoe UI", "Malgun Gothic", sans-serif';
+    const shown = nodes.filter(n => !hiddenNodeIds.has(n.id));
+    const neighbors = new Map(shown.map(n => [n.id, new Set()]));
+    for (const l of links) if (neighbors.has(l.source) && neighbors.has(l.target)) { neighbors.get(l.source).add(l.target); neighbors.get(l.target).add(l.source); }
+    spreadBackup.groups = null; spreadBackup.parents = null; spreadBackup.partial = Boolean(isolatedNodeId || overviewDepth);
+    const aspect = width / height, seen = new Set(), parts = [];
+    for (const n of shown) {
+      if (seen.has(n.id)) continue;
+      const ids = [n.id]; seen.add(n.id);
+      for (const id of ids) for (const next of neighbors.get(id)) if (!seen.has(next)) { seen.add(next); ids.push(next); }
+      parts.push(layoutComponent(ids, neighbors, aspect));
+    }
+    // 서로 이어지지 않은 묶음은 큰 것부터 줄을 맞춰 놓음
+    parts.sort((a, b) => b.w * b.h - a.w * a.h);
+    const rowWidth = Math.max(parts[0].w, Math.sqrt(parts.reduce((sum, p) => sum + p.w * p.h, 0) * aspect));
+    let x = 0, y = 0, rowH = 0;
+    for (const p of parts) {
+      if (p.parents) spreadBackup.parents = p.parents;
+      if (p.groupOf) spreadBackup.groups = { ...spreadBackup.groups, ...Object.fromEntries(p.groupOf) };
+      if (x > 0 && x + p.w > rowWidth) { x = 0; y += rowH; rowH = 0; }
+      for (const [id, px, py] of p.pts) { const n = nodeMap.get(id); n.x = x + px; n.y = y + py; n.vx = 0; n.vy = 0; n.vz = 0; }
+      x += p.w; rowH = Math.max(rowH, p.h);
+    }
+  }
+
+  function startSpread(auto) {
+    spreadBackup = { pos: Object.fromEntries(nodes.map(n => [n.id, [n.x, n.y]])), isFrozen, is3D, auto };
+    isFrozen = true; is3D = false; // 펼친 배치가 다시 뭉치지 않도록 고정하고 평면으로 보기
+  }
+
+  function endSpread() {
+    for (const n of nodes) { const p = spreadBackup.pos[n.id]; if (p) { n.x = p[0]; n.y = p[1]; } }
+    ({ isFrozen, is3D } = spreadBackup); spreadBackup = null; panX = 0; panY = 0;
+  }
+
+  // 저장할 위치: 집중 보기가 스스로 펼친 동안에는 원래 위치
+  function getHome(n) {
+    const p = spreadBackup && spreadBackup.auto && spreadBackup.pos[n.id];
+    return p ? { x: p[0], y: p[1] } : { x: n.x, y: n.y };
+  }
+
+  function toggleSpread() {
+    if (!spreadBackup) {
+      if (nodes.length === 0) return;
+      startSpread(false);
+      foldedParents.clear(); showNodes(true); // 집중 보기 중이면 보이는 뉴런만 펼침
+    } else {
+      endSpread(); updateModeUI(); fitToNodes(nodes);
+    }
+    saveState();
+  }
+
+  
+
+  function toggleFoldNode(node) {
+    if (!node) return;
+    if (foldedParents.has(node.id)) {
+      foldedParents.delete(node.id);
+    } else {
+      const kids = getDescendants(node.id);
+      if (kids.size === 0) return;
+      foldedParents.set(node.id, kids);
+    }
+    syncHidden();
+    if (selectedNodeId === node.id) updatePanelMeta(node);
+    updateStats();
+  }
+
+  function isolateNode(node, depth) {
+    if (!node) return;
+    isolatedNodeId = node.id; isolateDepth = depth; overviewDepth = 0;
+    showDepth();
+  }
+
+  // 전체 보기에서 가운데 뉴런부터 몇 단계까지 볼지 (0: 전부)
+  function setOverview(depth) {
+    if (!depth) { unfoldAll(); return; }
+    if (!overviewDepth) overviewCenters = getCenterIds();
+    overviewDepth = depth;
+    showDepth();
+  }
+
+  function showDepth() {
+    foldedParents.clear();
+    syncHidden();
+    const fits = nodes.length - hiddenNodeIds.size <= FOCUS_MAX;
+    if (!spreadBackup && !is3D && fits) startSpread(true); // 전체 기준 위치 그대로면 선이 겹치므로 보이는 뉴런만 다시 배치
+    else if (spreadBackup && spreadBackup.auto && !fits) endSpread();
+    showNodes(true);
+  }
+
+  function unfoldAll() {
+    const wasIsolated = Boolean(isolatedNodeId || overviewDepth);
+    foldedParents.clear(); isolatedNodeId = null; overviewDepth = 0;
+    if (spreadBackup && spreadBackup.auto) { endSpread(); saveState(); }
+    showNodes(wasIsolated);
+  }
+
+  // 보일 뉴런이 바뀐 뒤 화면을 다시 맞춤. 전체 펼치기 중이면 보이는 뉴런끼리 다시 펼침
+  function showNodes(respread) {
+    syncHidden();
+    if (respread && spreadBackup) { spreadNodes(); saveState(); }
+    if (selectedNodeId) { const sel = nodeMap.get(selectedNodeId); if (sel) updatePanelMeta(sel); }
+    updateModeUI();
+    updateStats();
+    fitToNodes(nodes);
+    if (spreadBackup && (spreadBackup.groups || spreadBackup.parents)) panY -= 22; // 맨 아래 이름이 안내 글에 가리지 않도록
+  }
+
+  // 집중 보기가 메뉴를 거치지 않고 끝난 경우(삭제, 실행 취소, 새로고침): 일부만 펼쳐 둔 배치를 원래대로 되돌리거나 전체로 다시 펼침
+  function respreadAll() {
+    if (!spreadBackup || !spreadBackup.partial || isolatedNodeId || overviewDepth) return;
+    if (spreadBackup.auto) endSpread(); else spreadNodes();
+    fitToNodes(nodes);
+  }
+
+  
+
+  function saveState() {
+    
+  }
+
+  function restartSignalLoopTimer() {
+    clearInterval(signalLoopTimer);
+    signalLoopTimer = null;
+    if (!loopSignal) return;
+    signalLoopTimer = setInterval(() => {
+      if (!loopSignal || !lastSignalRootId || lastSignalGen === 0) return;
+      const rootNode = nodeMap.get(lastSignalRootId);
+      if (rootNode && !hiddenNodeIds.has(rootNode.id)) {
+        triggerSignal(rootNode, lastSignalGen);
+      }
+    }, 1800);
+  }
+
+  
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    width = Math.max(100, rect.width); height = Math.max(100, rect.height);
+    canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
+  }
+  window.addEventListener('resize', resize); resize();
+  matchMedia('(orientation: portrait)').addEventListener('change', () => { if (viewMode) { resize(); fitToNodes(nodes); } }); // 휴대폰을 돌리면 다시 맞춤
+
+  function updateStats() {
+    const vis = nodes.length - hiddenNodeIds.size;
+    statsEl.textContent = hiddenNodeIds.size > 0 ? `${vis}/${nodes.length} | ${links.length}` : `${nodes.length} / ${links.length}`;
+  }
+
+  function isMatch(node) {
+    if (hiddenNodeIds.has(node.id)) return false;
+    if (!isCategoryOn(node)) return false;
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return node.id.toLowerCase().includes(q) || (node.memo || '').toLowerCase().includes(q);
+  }
+
+  function isLinkMatch(link) {
+    if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) return false;
+    const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+    if (!a || !b) return false;
+    if (!searchQuery && offCategories.size === 0) return true;
+    if (searchQuery && (link.label || '').toLowerCase().includes(searchQuery.toLowerCase())) return true;
+    return isMatch(a) || isMatch(b);
+  }
+
+  function findNodeAtScreen(sx, sy, touch = false) {
+    const projected = nodes.filter(n => !hiddenNodeIds.has(n.id)).map(n => ({ node: n, p: projectNode(n) })).sort((a, b) => a.p.pz - b.p.pz);
+    if (touch) projected.sort((a, b) => Math.hypot(sx - a.p.sx, sy - a.p.sy) - Math.hypot(sx - b.p.sx, sy - b.p.sy)); // 손가락은 가장 가까운 뉴런을 고름
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    for (const item of projected) {
+      if (filtering && !isMatch(item.node)) continue;
+      const r = (getNodeRadius(item.node) + 2) * item.p.scale;
+      if (Math.hypot(sx - item.p.sx, sy - item.p.sy) <= Math.max(touch ? 20 : 10, r)) return item.node;
+    }
+    return null;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function findLinkAtScreen(sx, sy) {
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    let closest = null, minDist = 11;
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      if (filtering && !isLinkMatch(link)) continue;
+      const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+      if (!a || !b) continue;
+      const pa = projectNode(a), pb = projectNode(b);
+      let d;
+      if (themeMode === 'bio') {
+        const cp = getCurveControlPoint(pa, pb, link);
+        d = Infinity;
+        let prev = { x: pa.sx, y: pa.sy };
+        for (let step = 1; step <= 10; step++) {
+          const cur = quadPoint(pa, cp, pb, step / 10);
+          d = Math.min(d, distToSegment(sx, sy, prev.x, prev.y, cur.x, cur.y)); prev = cur;
+        }
+      } else d = distToSegment(sx, sy, pa.sx, pa.sy, pb.sx, pb.sy);
+      if (d < minDist) { minDist = d; closest = link; }
+    }
+    return closest;
+  }
+
+  function closePanel() {
+    selectedNodeId = null; selectedLink = null;
+    sidePanel.classList.add('hidden'); nodeSection.classList.add('hidden'); 
+    resize();
+  }
+
+  
+
+  function openNodePanel(node) {
+    if (!node) return closePanel();
+    if (is3D && selectedNodeId !== node.id) recenter3D = true;
+    selectedLink = null; selectedNodeId = node.id;
+    sidePanel.classList.remove('hidden');  nodeSection.classList.remove('hidden');
+    panelTitle.textContent = node.id; 
+    memoInput.value = node.memo || ''; 
+     updatePanelMeta(node); resize();
+    if (!viewMode) return;
+    if (!CSS.supports('field-sizing', 'content')) { memoInput.style.height = 'auto'; memoInput.style.height = `${memoInput.scrollHeight + 2}px`; } // 메모 전체가 보이도록
+    const p = projectNode(node);
+    if (!is3D && (p.sx < 20 || p.sx > width - 20 || p.sy < 20 || p.sy > height - 40)) { panX += width / 2 - p.sx; panY += height / 2 - p.sy; } // 메모 창에 가리면 가운데로
+  }
+
+  
+
+  function updatePanelMeta(node) {
+    if (!node) return;
+    const connected = links.filter(l => l.source === node.id || l.target === node.id);
+    const isFolded = foldedParents.has(node.id);
+    toggleFoldBtn.textContent = isFolded ? '하위 펼치기' : '하위 접기';
+    panelMeta.textContent = `${viewMode ? getCategoryName(node.category) + ' | ' : ''}연결: ${connected.length}개${isFolded ? ' (접힘)' : ''}`;
+    neighborList.innerHTML = '';
+    if (connected.length === 0) { neighborList.innerHTML = '<span style="font-size:11px;color:var(--text-muted)">연결된 노드 없음</span>'; return; }
+    for (const l of connected) {
+      const otherId = l.source === node.id ? l.target : l.source;
+      const wrap = document.createElement('div'); wrap.className = 'neighbor-item';
+      const chip = document.createElement('button'); chip.className = 'neighbor-chip';
+      if (viewMode) {
+        const relation = document.createElement('span'); relation.textContent = l.label || '';
+        chip.append(otherId, relation); wrap.style.borderLeftColor = getCategoryColor(nodeMap.get(otherId).category);
+      } else chip.textContent = `${otherId}${l.label ? ` [${l.label}]` : ''} (${l.weight.toFixed(1)})`;
+      chip.addEventListener('click', () => {
+        if (hiddenNodeIds.has(otherId)) unfoldAll();
+        const other = nodeMap.get(otherId);
+        if (other) { triggerSignal(other); openNodePanel(other); }
+      });
+      
+      wrap.appendChild(chip);  neighborList.appendChild(wrap);
+    }
+  }
+
+  
+
+  // 뉴런에서 4단계까지 신호를 보냄. gen이 없으면 새 신호, 있으면 그 신호를 반복
+  function triggerSignal(node, gen = null) {
+    if (!node) return;
+    if (gen === null) {
+      gen = ++lastSignalGen;
+      pulses = pulses.filter(p => !p.signal); // 아직 퍼지던 이전 신호는 멈춤
+      lastSignalRootId = node.id;
+      restartSignalLoopTimer();
+    }
+    const neighbors = new Map();
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      for (const [id, next] of [[link.source, link.target], [link.target, link.source]]) {
+        if (neighbors.has(id)) neighbors.get(id).push([next, link]); else neighbors.set(id, [[next, link]]);
+      }
+    }
+    const steps = new Map([[node.id, 0]]); // 가장 짧은 길로 몇 단계인지
+    for (const [id, step] of steps) {
+      if (step === SIGNAL_FADE.length - 1) break;
+      for (const [next] of neighbors.get(id) || []) if (!steps.has(next)) steps.set(next, step + 1);
+    }
+    passSignal(node, { gen, steps, neighbors, passed: new Set() });
+  }
+
+  function passSignal(node, signal) {
+    const { gen, steps, neighbors, passed } = signal, step = steps.get(node.id);
+    node.flash = 1.0; node.lastGen = gen; node.signalStep = step;
+    if (passed.has(node.id) || step === SIGNAL_FADE.length - 1) return;
+    passed.add(node.id);
+    for (const [next, link] of neighbors.get(node.id) || []) {
+      if (steps.get(next) < step || (steps.get(next) === step && passed.has(next))) continue; // 온 길로 되돌아가지 않음
+      link.lastGen = gen; link.signalStep = step + 1;
+      pulses.push({ source: node.id, target: next, t: 0, speed: 0.022 + Math.min(0.02, link.weight * 0.003), gen, step: step + 1, signal, linkRef: link });
+    }
+  }
+
+  function clearSignalHighlight() {
+    lastSignalGen = 0;
+    lastSignalRootId = null;
+    clearInterval(signalLoopTimer);
+    signalLoopTimer = null;
+    pulses = [];
+    for (const n of nodes) {
+      n.lastGen = 0;
+      n.flash = 0;
+    }
+    for (const l of links) {
+      l.lastGen = 0;
+    }
+  }
+
+  function hideContextMenu() { contextMenu.classList.add('hidden'); }
+
+  function addCtxItem(label, onClick, isDanger = false) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-item' + (isDanger ? ' danger' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideContextMenu();
+      onClick();
+    });
+    contextMenu.appendChild(btn);
+  }
+
+  // 1~4단계 버튼: 우클릭 메뉴와 왼쪽 위 표시가 함께 사용. node가 없으면 전체 보기용(전체, 1~4단계)
+  function addDepthButtons(container, className, node) {
+    for (const depth of node ? [1, 2, 3, 4] : [0, 1, 2, 3, 4]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = depth ? `${depth}단계` : '전체';
+      btn.className = className + (depth === 4 ? ' depth-last' : '') + ((node ? isolatedNodeId === node.id && isolateDepth === depth : overviewDepth === depth) ? ' active' : '');
+      btn.title = !depth ? '모든 뉴런 보기' : (node ? '' : '가운데 뉴런에서 ') + (depth === 1 ? '바로 연결된 뉴런까지' : `선을 ${depth}번 따라간 뉴런까지`);
+      btn.addEventListener('click', () => { hideContextMenu(); if (node) isolateNode(node, depth); else setOverview(depth); });
+      container.appendChild(btn);
+    }
+  }
+
+  function addCtxDivider() {
+    const div = document.createElement('div');
+    div.className = 'menu-divider';
+    contextMenu.appendChild(div);
+  }
+
+  function showNodeContextMenu(node, clientX, clientY) {
+    contextMenu.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'ctx-header';
+    hdr.textContent = `뉴런: ${node.id}`;
+    contextMenu.appendChild(hdr);
+
+    
+
+    const depthLabel = document.createElement('div');
+    depthLabel.className = 'ctx-depth'; depthLabel.textContent = '🎯 집중 보기';
+    addDepthButtons(depthLabel, 'ctx-cat-btn', node);
+    contextMenu.appendChild(depthLabel);
+    if (isolatedNodeId === node.id) addCtxItem('👁 집중 보기 해제', () => unfoldAll());
+
+    addCtxItem('⚡ 신호 전파 발사', () => triggerSignal(node));
+
+    
+
+    addCtxItem(foldedParents.has(node.id) ? '📂 하위 펼치기' : '📁 하위 접기', () => toggleFoldNode(node));
+
+    
+
+    positionContextMenu(clientX, clientY);
+  }
+
+  
+
+  function showCanvasContextMenu(sPos, clientX, clientY) {
+    contextMenu.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'ctx-header';
+    hdr.textContent = '캔버스 메뉴';
+    contextMenu.appendChild(hdr);
+
+    
+
+    addCtxItem('🔍 전체 보기 (Fit All)', () => fitToNodes(nodes));
+
+    if (lastSignalGen > 0 || pulses.length > 0) {
+      addCtxItem('🧹 신호 강조 색상 지우기 (Esc)', () => clearSignalHighlight());
+    }
+
+    if (hiddenNodeIds.size > 0 || isolatedNodeId) {
+      addCtxItem('👁 집중 보기 / 접힘 모두 해제', () => unfoldAll());
+    }
+    
+
+    positionContextMenu(clientX, clientY);
+  }
+
+  function positionContextMenu(clientX, clientY) {
+    contextMenu.classList.remove('hidden');
+    const mw = contextMenu.offsetWidth || 215;
+    const mh = contextMenu.offsetHeight || 280;
+    const left = Math.min(window.innerWidth - mw - 8, Math.max(8, clientX));
+    const top = Math.min(window.innerHeight - mh - 8, Math.max(8, clientY));
+    contextMenu.style.left = `${left}px`;
+    contextMenu.style.top = `${top}px`;
+  }
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    draggingNode = null; isPanning = false; isRotating3D = false; // 길게 눌러 메뉴가 열리면 끌기를 끝냄
+    optionsMenu.classList.add('hidden');
+    const sPos = getScreenPos(e);
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y);
+    
+    if (hitNode) showNodeContextMenu(hitNode, e.clientX, e.clientY);
+    
+    else showCanvasContextMenu(sPos, e.clientX, e.clientY);
+  });
+
+  function stepPhysics() {
+    updatePivot();
+    if (is3D && autoRotate && !isRotating3D) rotY += 0.004;
+    if (themeMode === 'bio') {
+      for (const bp of bgParticles) {
+        bp.rx += bp.vx; bp.ry += bp.vy;
+        if (bp.rx < -0.05) bp.rx = 1.05; if (bp.rx > 1.05) bp.rx = -0.05;
+        if (bp.ry < -0.05) bp.ry = 1.05; if (bp.ry > 1.05) bp.ry = -0.05;
+      }
+    }
+    for (const n of nodes) n.flash *= 0.94;
+    if (isFrozen || viewMode) return; // 뷰어에서는 배치가 움직이지 않음
+
+    const cx = width / 2, cy = height / 2;
+    const minDist = (is3D ? 210 : 185) * nodeSpacing;
+    const centerPull = 0.0006 / Math.max(0.8, nodeSpacing * 0.75);
+    const activeNodes = hiddenNodeIds.size === 0 ? nodes : nodes.filter(n => !hiddenNodeIds.has(n.id));
+
+    for (let i = 0; i < activeNodes.length; i++) {
+      for (let j = i + 1; j < activeNodes.length; j++) {
+        const a = activeNodes[i], b = activeNodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = is3D ? (b.z - a.z) : 0;
+        const dist = Math.hypot(dx, dy, dz) || 0.1;
+        if (dist < minDist) {
+          const force = ((minDist - dist) / minDist) * 0.55;
+          const fx = (dx / dist) * force, fy = (dy / dist) * force, fz = (dz / dist) * force;
+          a.vx -= fx; a.vy -= fy; a.vz -= fz; b.vx += fx; b.vy += fy; b.vz += fz;
+        }
+      }
+    }
+
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+      if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, dz = is3D ? (b.z - a.z) : 0;
+      const dist = Math.hypot(dx, dy, dz) || 0.1;
+      const targetDist = Math.max(70, (210 - link.weight * 14) * nodeSpacing);
+      const force = (dist - targetDist) * 0.0035 * (1 + link.weight * 0.12);
+      const fx = (dx / dist) * force, fy = (dy / dist) * force, fz = (dz / dist) * force;
+      a.vx += fx; a.vy += fy; a.vz += fz; b.vx -= fx; b.vy -= fy; b.vz -= fz;
+    }
+
+    for (const n of activeNodes) {
+      if (n !== draggingNode) {
+        n.vx += (cx - n.x) * centerPull; n.vy += (cy - n.y) * centerPull;
+        if (is3D) n.vz += (0 - n.z) * centerPull;
+        n.vx *= 0.88; n.vy *= 0.88; n.vz *= 0.88;
+        n.x += n.vx; n.y += n.vy; if (is3D) n.z += n.vz;
+      }
+    }
+  }
+
+  function stepPulses() {
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i]; p.t += p.speed;
+      if (p.t >= 1) {
+        const targetNode = nodeMap.get(p.target);
+        if (targetNode) {
+          if (p.signal) passSignal(targetNode, p.signal); else targetNode.flash = 1.0;
+        }
+        pulses.splice(i, 1);
+      }
+    }
+  }
+
+  function renderBioBackground() {
+    const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.48, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+    bgGrad.addColorStop(0, '#0c2240'); bgGrad.addColorStop(0.55, '#061226'); bgGrad.addColorStop(1, '#030812');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, width, height);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const bp of bgParticles) {
+      const x = bp.rx * width, y = bp.ry * height;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, bp.size);
+      grad.addColorStop(0, bp.isWarm ? `rgba(255,110,30,${bp.alpha})` : `rgba(0,200,255,${bp.alpha})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, bp.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 노드 크기: 연결 수가 많을수록 커지고 8개 이상이면 최대 (energy 값은 이전 버전 파일 호환용으로만 보관)
+  let linkCounts = new Map();
+  function updateLinkCounts() {
+    linkCounts = new Map();
+    for (const l of links) for (const id of [l.source, l.target]) linkCounts.set(id, (linkCounts.get(id) || 0) + 1);
+  }
+  function getNodeRadius(node) { return 10 + 6 * Math.min(3, 0.7 + 0.3 * (linkCounts.get(node.id) || 0)); }
+  // 크기가 최대가 된 뒤(연결 9개~19개 이상, 10~20단계)에는 안쪽을 분류 색으로 점점 진하게
+  function getNodeFillAlpha(node) {
+    const step = Math.min(11, (linkCounts.get(node.id) || 0) - 8);
+    return step > 0 ? 0.15 + 0.065 * (step - 1) : 0;
+  }
+
+  function render() {
+    updateLinkCounts();
+    const isBio = themeMode === 'bio', isLight = themeMode === 'light';
+    const bgColor = isLight ? '#ffffff' : '#111111';
+    const fgRGB = isLight ? '17, 17, 17' : (isBio ? '0, 229, 255' : '255, 255, 255');
+    const nodeFillNormal = isLight ? '#f2f2f2' : '#222222';
+    const nodeFillSelected = isLight ? '#dcdcdc' : '#3a3a3a';
+    const accentColor = isLight ? '#111111' : (isBio ? '#00e5ff' : '#ffffff');
+    const textColor = isLight ? '#111111' : (isBio ? '#e0f7ff' : '#f0f0f0');
+    const badgeBgNormal = isLight ? '#ffffff' : (isBio ? 'rgba(6, 18, 38, 0.9)' : '#181818');
+    const badgeTextActive = isLight ? '#ffffff' : '#111111';
+    const badgeBorderNormal = isLight ? '#888888' : (isBio ? '#0088a8' : '#666666');
+    const nodeLabelBg = isLight ? 'rgba(255, 255, 255, 0.86)' : (isBio ? 'rgba(4, 12, 26, 0.82)' : 'rgba(17, 17, 17, 0.84)');
+    const sigColor = getEffectiveSignalColor();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (isBio) renderBioBackground(); else { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, width, height); }
+
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    const projMap = new Map();
+    for (const n of nodes) if (!hiddenNodeIds.has(n.id)) projMap.set(n.id, projectNode(n));
+
+    const groups = spreadBackup && spreadBackup.groups, parents = spreadBackup && spreadBackup.parents;
+    for (const link of links) {
+      const pa = projMap.get(link.source), pb = projMap.get(link.target);
+      if (!pa || !pb) continue;
+      const isPicked = link === selectedLink || link === hoverLink || link.source === selectedNodeId || link.target === selectedNodeId;
+      const isSide = Boolean(parents && link.source in parents && link.target in parents && parents[link.source] !== link.target && parents[link.target] !== link.source); // 집중 보기에서 가지끼리 가로지르는 선
+      const isQuiet = (groups || isSide) && !isPicked; // 펼친 상태에서 고르지 않은 선
+      const isSelected = link === selectedLink, isHovered = link === hoverLink;
+      const isLastSigLink = highlightLastSignal && lastSignalGen > 0 && link.lastGen === lastSignalGen;
+      const matched = !filtering || isLinkMatch(link);
+      const avgScale = (pa.scale + pb.scale) / 2;
+      const depthFade = is3D ? Math.max(0.28, Math.min(1.0, avgScale / zoom)) : 1.0;
+      const alpha = (isSelected || isHovered) ? 1.0 : (matched ? Math.min(0.95, (isBio ? 0.35 : 0.25) + link.weight * 0.1) * depthFade : 0.08);
+      const cp = isBio ? getCurveControlPoint(pa, pb, link) : null;
+
+      ctx.save(); ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy);
+      if (isBio && cp) ctx.quadraticCurveTo(cp.cx, cp.cy, pb.sx, pb.sy); else ctx.lineTo(pb.sx, pb.sy);
+      if (isBio) ctx.globalCompositeOperation = 'lighter';
+      const lineW = Math.max(0.8, Math.min(8, link.weight * 0.9) * avgScale) + (isSelected ? 2 : 0);
+      if (isLastSigLink) { // 신호 색은 원래 선 뒤에 그림자처럼 번지게
+        ctx.save(); ctx.globalAlpha = matched ? SIGNAL_FADE[link.signalStep] * depthFade : 0.05;
+        ctx.strokeStyle = sigColor; ctx.lineWidth = lineW + 5;
+        if (link.signalStep <= 2) { ctx.shadowColor = sigColor; ctx.shadowBlur = 10; }
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.strokeStyle = `rgba(${fgRGB}, ${alpha})`;
+      ctx.globalAlpha = !matched ? 0.14 : (isQuiet && (isSide || groups[link.source] !== groups[link.target]) ? 0.4 : 1.0);
+      ctx.lineWidth = lineW;
+      if (parents ? isSide : spreadBackup && isStretched(link)) ctx.setLineDash([7, 5]);
+      if (isSelected || isHovered) { ctx.shadowColor = accentColor; ctx.shadowBlur = isLight ? 6 : 12; }
+      ctx.stroke(); ctx.restore();
+
+      if (link.label && link.label.trim().length > 0 && !isQuiet && (avgScale > 0.28 || isSelected || (filtering && matched))) {
+        const midPt = (isBio && cp) ? quadPoint(pa, cp, pb, 0.5) : { x: (pa.sx + pb.sx) / 2, y: (pa.sy + pb.sy) / 2 };
+        ctx.save(); ctx.globalAlpha = matched ? depthFade : 0.14;
+        const fs = Math.max(9, Math.round(11 * avgScale));
+        ctx.font = `600 ${fs}px "Segoe UI", "Malgun Gothic", sans-serif`;
+        const text = link.label.trim(), bw = ctx.measureText(text).width + 12 * Math.max(0.6, avgScale), bh = 18 * Math.max(0.6, avgScale);
+        ctx.fillStyle = isSelected ? accentColor : badgeBgNormal;
+        ctx.strokeStyle = isSelected ? accentColor : badgeBorderNormal;
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(midPt.x - bw / 2, midPt.y - bh / 2, bw, bh, 4); ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isSelected ? badgeTextActive : textColor;
+        ctx.fillText(text, midPt.x, midPt.y + 0.5); ctx.restore();
+      }
+    }
+
+    if (linkingFromNode) {
+      const pFrom = projMap.get(linkingFromNode.id), pTo = hoverTargetNode ? projMap.get(hoverTargetNode.id) : null;
+      if (pFrom) {
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(pFrom.sx, pFrom.sy);
+        ctx.lineTo(pTo ? pTo.sx : screenPointerPos.x, pTo ? pTo.sy : screenPointerPos.y);
+        ctx.strokeStyle = pTo ? accentColor : `rgba(${fgRGB}, 0.65)`; ctx.lineWidth = pTo ? 2.5 : 1.5; ctx.stroke(); ctx.restore();
+      }
+    }
+
+    for (const p of pulses) {
+      const pa = projMap.get(p.source), pb = projMap.get(p.target);
+      if (!pa || !pb) continue;
+      const isLastSigPulse = highlightLastSignal && lastSignalGen > 0 && p.gen === lastSignalGen;
+      const pulseColor = isLastSigPulse ? sigColor : accentColor;
+      const pos = (isBio && p.linkRef)
+        ? quadPoint(p.linkRef.source === p.source ? pa : pb, getCurveControlPoint(pa, pb, p.linkRef), p.linkRef.source === p.source ? pb : pa, p.t)
+        : { x: pa.sx + (pb.sx - pa.sx) * p.t, y: pa.sy + (pb.sy - pa.sy) * p.t };
+      const pr = Math.max(2.5, (isLastSigPulse ? 6.0 : 4.5) * ((pa.scale + pb.scale) / 2));
+      ctx.save(); ctx.beginPath(); ctx.arc(pos.x, pos.y, pr, 0, Math.PI * 2);
+      if (isLastSigPulse) ctx.globalAlpha = Math.min(1, SIGNAL_FADE[p.step] * 2.2);
+      ctx.fillStyle = pulseColor; if (!(p.step > 2)) { ctx.shadowColor = pulseColor; ctx.shadowBlur = 12; } ctx.fill(); ctx.restore();
+    }
+
+    const visibleNodes = nodes.filter(n => !hiddenNodeIds.has(n.id)).sort((a, b) => {
+      const ma = filtering && isMatch(a) ? 1 : 0, mb = filtering && isMatch(b) ? 1 : 0;
+      if (ma !== mb) return ma - mb;
+      return projMap.get(b.id).pz - projMap.get(a.id).pz;
+    });
+
+    for (const n of visibleNodes) {
+      const pn = projMap.get(n.id), r = Math.max(3.5, getNodeRadius(n) * pn.scale);
+      const matched = isMatch(n), isSelected = n.id === selectedNodeId;
+      const isSearchHit = Boolean(searchQuery) && matched, isLinkTarget = hoverTargetNode && hoverTargetNode.id === n.id;
+      const isLastSigNode = highlightLastSignal && lastSignalGen > 0 && n.lastGen === lastSignalGen;
+      const catColor = getCategoryColor(n.category || '기본');
+      const depthFade = is3D ? Math.max(0.32, Math.min(1.0, pn.scale / zoom)) : 1.0;
+
+      ctx.save(); ctx.globalAlpha = matched ? depthFade : 0.14;
+      if (isLastSigNode) { // 신호 색은 노드 뒤에 그림자처럼, 신호가 닿는 순간만 조금 진하게
+        ctx.save(); ctx.globalAlpha *= SIGNAL_FADE[n.signalStep] * (1 + 0.8 * n.flash);
+        ctx.beginPath(); ctx.arc(pn.sx, pn.sy, r + 5 * Math.max(0.6, pn.scale), 0, Math.PI * 2);
+        ctx.fillStyle = sigColor;
+        if (n.signalStep <= 2) { ctx.shadowColor = sigColor; ctx.shadowBlur = 16; }
+        ctx.fill(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(pn.sx, pn.sy, isLinkTarget ? r + 3 : r, 0, Math.PI * 2);
+      ctx.fillStyle = ((n.flash > 0.3 && !isLastSigNode) || isSearchHit || isLinkTarget) ? catColor : (isSelected ? nodeFillSelected : nodeFillNormal);
+      ctx.strokeStyle = catColor; ctx.lineWidth = (isSelected || isLinkTarget || isSearchHit) ? 3 : 2;
+      if (isSelected || isLinkTarget || isSearchHit) { ctx.shadowColor = catColor; ctx.shadowBlur = isLight ? 6 : 14; }
+      ctx.fill();
+      const fillAlpha = getNodeFillAlpha(n);
+      if (fillAlpha > 0) {
+        ctx.save(); ctx.globalAlpha *= fillAlpha; ctx.shadowBlur = 0;
+        ctx.fillStyle = catColor; ctx.fill(); ctx.restore();
+      }
+      ctx.stroke(); ctx.shadowBlur = 0;
+
+      if (foldedParents.has(n.id)) {
+        const count = foldedParents.get(n.id).size;
+        ctx.fillStyle = catColor; ctx.beginPath(); ctx.arc(pn.sx + r * 0.75, pn.sy - r * 0.75, Math.max(7, 9 * Math.min(1.2, pn.scale)), 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 9px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isLight ? '#ffffff' : '#111111'; ctx.fillText(`+${count}`, pn.sx + r * 0.75, pn.sy - r * 0.75 + 0.5);
+      } else if (n.memo && n.memo.trim().length > 0 && (pn.scale > 0.22 || isSearchHit || isSelected)) {
+        const bs = Math.max(4, 6 * pn.scale); ctx.fillStyle = catColor; ctx.fillRect(pn.sx + r * 0.55, pn.sy - r * 0.85, bs, bs);
+      }
+
+      if (pn.scale > 0.16 || isSearchHit || isSelected || (isLastSigNode && n.signalStep <= 2)) {
+        const fontSize = Math.max(10, Math.round(((isSelected || isSearchHit) ? 13 : 12) * Math.max(0.75, pn.scale)));
+        ctx.font = `${(isSelected || isSearchHit) ? 700 : 600} ${fontSize}px "Segoe UI", "Malgun Gothic", sans-serif`;
+        const tw = ctx.measureText(n.id).width, padX = 6 * Math.max(0.7, pn.scale), padY = 2.5 * Math.max(0.7, pn.scale);
+        const lx = pn.sx, ly = pn.sy + r + 5 * Math.max(0.7, pn.scale), bw = tw + padX * 2, bh = fontSize + padY * 2;
+        ctx.fillStyle = nodeLabelBg; ctx.beginPath(); ctx.roundRect(lx - bw / 2, ly - padY * 0.5, bw, bh, 4); ctx.fill();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = textColor;
+        ctx.fillText(n.id, lx, ly + padY * 0.5);
+      }
+      ctx.restore();
+    }
+  }
+
+  function loop() { stepPhysics(); stepPulses(); render(); requestAnimationFrame(loop); }
+  loop();
+
+  function getScreenPos(e) { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top }; }
+
+  window.addEventListener('keydown', (e) => {
+    if ( e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    
+    if (e.key === 'Escape') {
+      hideContextMenu();
+      clearSignalHighlight();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!optionsMenu.contains(e.target) && e.target !== optionsBtn) optionsMenu.classList.add('hidden');
+    if (!contextMenu.contains(e.target)) hideContextMenu();
+  });
+
+  
+  fitAllBtn.addEventListener('click', () => fitToNodes(nodes));
+  spreadBtn.addEventListener('click', toggleSpread);
+  unfoldAllBtn.addEventListener('click', () => { unfoldAll(); optionsMenu.classList.add('hidden'); });
+  categoryFilterBtn.addEventListener('click', () => categoryFilterMenu.classList.toggle('hidden'));
+  closeMenuOutside(categoryFilterBtn, categoryFilterMenu);
+
+  optionsBtn.addEventListener('click', (e) => { e.stopPropagation(); hideContextMenu(); optionsMenu.classList.toggle('hidden'); });
+  
+
+  // 메뉴 바깥을 누르거나 Esc를 누르면 닫음
+  function closeMenuOutside(btn, menu) {
+    window.addEventListener('pointerdown', (e) => { if (!btn.parentElement.contains(e.target)) menu.classList.add('hidden'); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.classList.add('hidden'); });
+  }
+
+  // 간격·확대 칸: 누르면 아래로 선택 메뉴가 열림
+  function setupPickMenu(btn, menu, values, format, getCurrent, onPick) {
+    btn.addEventListener('click', () => {
+      menu.innerHTML = '';
+      for (const v of values) {
+        const item = document.createElement('button');
+        item.type = 'button'; item.textContent = format(v);
+        item.className = 'menu-item' + (format(v) === format(getCurrent()) ? ' current' : '');
+        item.addEventListener('click', () => { onPick(v); menu.classList.add('hidden'); });
+        menu.appendChild(item);
+      }
+      menu.classList.toggle('hidden');
+    });
+    closeMenuOutside(btn, menu);
+  }
+  
+  setupPickMenu(zoomPickBtn, zoomMenu, [0.25, 0.5, 0.75, 1, 1.5, 2, 3], v => `${Math.round(v * 100)}%`, () => zoom,
+    v => applyZoomFactor(v / zoom));
+
+  function toggle3D() {
+    if (spreadBackup && spreadBackup.auto) endSpread();
+    is3D = !is3D; if (is3D) nodes.forEach(ensureZ); panX = 0; panY = 0;
+    updateModeUI(); fitToNodes(nodes); saveState();
+  }
+  toggle3DBtn.addEventListener('click', toggle3D);
+  modeIndicator.addEventListener('click', toggle3D);
+  isolateIndicator.addEventListener('click', unfoldAll);
+  toggleAutoRotateBtn.addEventListener('click', () => { autoRotate = !(is3D && autoRotate); if (autoRotate && !is3D) { is3D = true; nodes.forEach(ensureZ); panX = 0; panY = 0; } updateModeUI(); saveState(); });
+  rotateIndicator.addEventListener('click', () => toggleAutoRotateBtn.click());
+  toggleBioThemeBtn.addEventListener('click', () => { themeMode = themeMode === 'bio' ? 'dark' : 'bio'; if (themeMode === 'bio') lastSignalColor = '#ff6d00'; updateModeUI(); saveState(); });
+  themeIndicator.addEventListener('click', () => { // WHITE → DARK → 발광 뉴런 → WHITE
+    themeMode = { light: 'dark', dark: 'bio', bio: 'light' }[themeMode];
+    if (themeMode === 'bio') lastSignalColor = '#ff6d00';
+    updateModeUI(); saveState();
+  });
+  toggleThemeBtn.addEventListener('click', () => { themeMode = themeMode === 'light' ? 'dark' : 'light'; updateModeUI(); saveState(); });
+  signalIndicator.addEventListener('click', () => toggleSignalColorBtn.click());
+  toggleSignalColorBtn.addEventListener('click', () => { highlightLastSignal = !highlightLastSignal; updateModeUI(); saveState(); });
+  toggleSignalLoopBtn.addEventListener('click', () => {
+    loopSignal = !loopSignal;
+    updateModeUI();
+    restartSignalLoopTimer();
+    saveState();
+  });
+  swatchButtons.forEach(btn => btn.addEventListener('click', () => { lastSignalColor = btn.dataset.color; highlightLastSignal = true; updateModeUI(); saveState(); }));
+  
+  resetViewMenuBtn.addEventListener('click', () => { resetView(); optionsMenu.classList.add('hidden'); });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    
+    const sPos = getScreenPos(e); applyZoomFactor(e.deltaY < 0 ? 1.12 : 0.89, sPos.x, sPos.y);
+  }, { passive: false });
+
+  // 터치: 두 손가락으로 확대·이동, 두 번 탭하면 집중 보기
+  const touches = new Map(); // 화면에 닿은 손가락 위치
+  let pinch = null, lastTouchTime = -Infinity, tapTimer = null;
+  function getPinch() {
+    const [a, b] = [...touches.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+  }
+  function toggleFocus(node) { if (node.id === isolatedNodeId) unfoldAll(); else isolateNode(node, 1); } // 집중 보기의 중심을 다시 누르면 해제
+  function endTouch(e) {
+    if (!touches.delete(e.pointerId)) return;
+    lastTouchTime = performance.now();
+    if (touches.size === 0) pinch = null;
+  }
+
+  canvas.addEventListener('dblclick', (e) => {
+    if (performance.now() - lastTouchTime < 800) return; // 두 번 탭은 pointerup에서 처리
+    const sPos = getScreenPos(e);
+    const hitNode = performance.now() - lastClick.time < 700 && nodeMap.has(lastClick.node.id) ? lastClick.node : findNodeAtScreen(sPos.x, sPos.y);
+    lastClick.time = 0;
+    if (!hitNode) return;
+    toggleFocus(hitNode);
+  });
+
+  canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // 브라우저 자동 스크롤 방지
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    hideContextMenu();
+    const sPos = getScreenPos(e);
+    screenPointerPos = sPos; worldPointerPos = screenToWorld2D(sPos.x, sPos.y);
+    downPos = sPos; dragMoved = false;
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, sPos);
+      if (touches.size > 1) { // 두 번째 손가락: 하던 끌기를 멈추고 확대·이동
+        draggingNode = null; isPanning = false; isRotating3D = false; recenter3D = false;
+        if (touches.size === 2) pinch = getPinch();
+        return;
+      }
+    }
+    if (e.button === 1) { // 가운데 버튼: 2D·3D 모두 화면 이동 (노드 위에서 눌러도 이동)
+      recenter3D = false; isPanning = true; panStart = { x: sPos.x - panX, y: sPos.y - panY }; return;
+    }
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y, e.pointerType === 'touch');
+    if (hitNode) {
+       draggingNode = hitNode;
+      return;
+    }
+    
+    if (is3D) { isRotating3D = true; rotStart = { x: sPos.x, y: sPos.y, rx: rotX, ry: rotY }; }
+    else { isPanning = true; panStart = { x: sPos.x - panX, y: sPos.y - panY }; }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    const sPos = getScreenPos(e);
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, sPos);
+    if (pinch) {
+      if (touches.size !== 2) return;
+      const now = getPinch();
+      applyZoomFactor(now.dist / pinch.dist, pinch.x, pinch.y);
+      panX += now.x - pinch.x; panY += now.y - pinch.y; pinch = now; return;
+    }
+    screenPointerPos = sPos; worldPointerPos = screenToWorld2D(sPos.x, sPos.y);
+    
+    if (viewMode && draggingNode && Math.hypot(sPos.x - downPos.x, sPos.y - downPos.y) >= (e.pointerType === 'touch' ? 12 : 5)) { // 뷰어: 뉴런 위에서 끌어도 화면을 움직임
+      draggingNode = null;
+      if (is3D) { isRotating3D = true; rotStart = { x: sPos.x, y: sPos.y, rx: rotX, ry: rotY }; }
+      else { isPanning = true; panStart = { x: downPos.x - panX, y: downPos.y - panY }; }
+    }
+    if (draggingNode) {
+      if (!dragMoved && Math.hypot(sPos.x - downPos.x, sPos.y - downPos.y) < (e.pointerType === 'touch' ? 12 : 5)) return;
+      
+      draggingNode.vx = 0; draggingNode.vy = 0; draggingNode.vz = 0; dragMoved = true; return;
+    }
+    if (isRotating3D) { rotY = rotStart.ry + (sPos.x - rotStart.x) * 0.008; rotX = Math.max(-1.45, Math.min(1.45, rotStart.rx + (sPos.y - rotStart.y) * 0.008)); return; }
+    if (isPanning) { panX = sPos.x - panStart.x; panY = sPos.y - panStart.y; return; }
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y);
+    hoverLink = hitNode ? null : findLinkAtScreen(sPos.x, sPos.y);
+    
+  });
+
+  window.addEventListener('pointercancel', (e) => { endTouch(e); draggingNode = null; isPanning = false; isRotating3D = false; });
+  window.addEventListener('pointerup', (e) => {
+    endTouch(e);
+    
+    if (draggingNode && !dragMoved && e.pointerType === 'touch') {
+      const node = draggingNode;
+      clearTimeout(tapTimer);
+      if (lastClick.node === node && e.timeStamp - lastClick.time < 400) { lastClick.time = 0; toggleFocus(node); }
+      else { // 메모 창이 열리면 화면이 움직이므로, 두 번째 탭이 없을 때만 엶
+        lastClick = { node, time: e.timeStamp }; triggerSignal(node);
+        tapTimer = setTimeout(() => { if (nodeMap.get(node.id) === node) openNodePanel(node); }, 400);
+      }
+    } else if (draggingNode) {
+      if (!dragMoved) { if (performance.now() - lastClick.time > 500) lastClick = { node: draggingNode, time: performance.now() }; triggerSignal(draggingNode); openNodePanel(draggingNode); }
+      else if (dragMoved) saveState();
+    }
+    draggingNode = null; isPanning = false; isRotating3D = false;
+  });
+
+  
+  searchInput.addEventListener('input', (e) => { searchQuery = e.target.value.trim(); });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchQuery) {
+      const matchedNodes = nodes.filter(n => isMatch(n));
+      if (matchedNodes.length > 0) { if (!is3D) fitToNodes(matchedNodes); triggerSignal(matchedNodes[0]); openNodePanel(matchedNodes[0]); }
+    } else if (e.key === 'Escape') {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSignalHighlight();
+      fitToNodes(nodes);
+    }
+  });
+
+  closePanelBtn.addEventListener('click', closePanel);
+  
+
+  copyPathBtn.addEventListener('click', () => {
+    const text = memoInput.value || '';
+    const match = text.match(/[A-Za-z]:\\[^\n\r"']+/);
+    const toCopy = match ? match[0].trim() : text.trim();
+    if (!toCopy) { alert('복사할 경로나 메모 내용이 없습니다.'); return; }
+    navigator.clipboard.writeText(toCopy).then(() => {
+      copyPathBtn.textContent = '복사됨!'; setTimeout(() => { copyPathBtn.textContent = '경로 복사'; }, 1200);
+    }).catch(() => alert('클립보드 복사에 실패했습니다.'));
+  });
+
+  
+
+  toggleFoldBtn.addEventListener('click', () => { const node = nodeMap.get(selectedNodeId); if (node) toggleFoldNode(node); });
+  fireSignalBtn.addEventListener('click', () => { const node = nodeMap.get(selectedNodeId); if (node) triggerSignal(node); });
+  
+
+  const viewData = document.getElementById('viewData'); // 보기용 HTML에만 들어 있는 관계망 내용
+  if (viewData) {
+    const data = JSON.parse(viewData.textContent);
+    ({ theme: themeMode, nodeSpacing, highlightLastSignal, loopSignal, lastSignalColor, is3D, autoRotate, spreadBackup } = data);
+    isFrozen = true; // 내보낼 때의 배치를 그대로 유지
+    ({ nodes, links } = normalizeData(data)); applyLabels(data.labels); rebuildNodeMap();
+  }
+  
+  respreadAll();
+  updateStats(); updateZoomLabel(); updateModeUI();
+  if (nodes.length > 0) fitToNodes(nodes);
+  if (viewData) { const depth = JSON.parse(viewData.textContent).overviewDepth; if (depth) setOverview(depth); }
+})();
+</script></body></html>

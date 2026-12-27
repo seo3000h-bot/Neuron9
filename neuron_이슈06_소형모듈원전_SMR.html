@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이슈06_소형모듈원전_SMR</title>
+<style>
+  :root {
+    --bg: #111111;
+    --header-bg: #1a1a1a;
+    --panel-bg: #171717;
+    --input-bg: #0e0e0e;
+    --btn-bg: #2a2a2a;
+    --btn-hover: #3a3a3a;
+    --border: #333333;
+    --border-strong: #4a4a4a;
+    --text: #f0f0f0;
+    --text-muted: #999999;
+    --accent: #ffffff;
+    --accent-text: #111111;
+    --hint-bg: rgba(17, 17, 17, 0.88);
+    --menu-bg: #1d1d1d;
+    --footer-bg: #141414;
+  }
+
+  body.light-theme {
+    --bg: #ffffff;
+    --header-bg: #f4f4f4;
+    --panel-bg: #f9f9f9;
+    --input-bg: #ffffff;
+    --btn-bg: #ffffff;
+    --btn-hover: #e8e8e8;
+    --border: #d0d0d0;
+    --border-strong: #999999;
+    --text: #111111;
+    --text-muted: #555555;
+    --accent: #111111;
+    --accent-text: #ffffff;
+    --hint-bg: rgba(255, 255, 255, 0.94);
+    --menu-bg: #ffffff;
+    --footer-bg: #f4f4f4;
+  }
+
+  body.bio-theme {
+    --bg: #040a16;
+    --header-bg: #071226;
+    --panel-bg: #071122;
+    --input-bg: #030812;
+    --btn-bg: #0e203d;
+    --btn-hover: #17335e;
+    --border: #1b365d;
+    --border-strong: #2d5a88;
+    --text: #e0f7ff;
+    --text-muted: #7aa3cc;
+    --accent: #00e5ff;
+    --accent-text: #040a16;
+    --hint-bg: rgba(4, 10, 22, 0.88);
+    --menu-bg: #0a1830;
+    --footer-bg: #050c1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh; /* 휴대폰 주소창을 뺀 실제 높이 */
+    transition: background 0.2s, color 0.2s;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-right: 2px;
+    color: var(--text);
+  }
+  input[type="text"], select {
+    padding: 5px 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  #conceptInput { flex: 1; min-width: 130px; max-width: 195px; }
+  #searchInput { width: 135px; }
+  button {
+    padding: 5px 8px;
+    background: var(--btn-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--btn-hover); border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover { opacity: 0.88; }
+  button.active-mode { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  .spacer { flex: 1; }
+  #stats, #autoSaveBadge { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+
+  .pick-btn { font-variant-numeric: tabular-nums; min-width: 88px; }
+  #zoomPickBtn { min-width: 62px; }
+  .dropdown { position: relative; display: inline-block; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 245px;
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); z-index: 100;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .dropdown-menu.hidden { display: none; }
+  .pick-menu { left: 0; right: auto; min-width: 100%; }
+  .pick-menu .menu-item { justify-content: center; font-variant-numeric: tabular-nums; }
+  #categoryFilterMenu { min-width: 170px; max-height: 70vh; overflow-y: auto; }
+  #categoryFilterMenu .inline-row button { flex: 1; }
+  #categoryFilterMenu .menu-item { justify-content: flex-start; gap: 8px; flex-shrink: 0; }
+  #categoryFilterMenu .menu-item.off { color: var(--text-muted); }
+  .filter-check { width: 15px; height: 15px; border: 2px solid; border-radius: 3px; font-size: 11px; line-height: 11px; text-align: center; font-weight: 700; }
+  .pick-menu .menu-item.current { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+  .menu-item {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 7px 10px; background: transparent; border: 1px solid transparent;
+    border-radius: 4px; color: var(--text); font-size: 12px; text-align: left; cursor: pointer;
+  }
+  .menu-item:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+  .menu-item.danger { color: #ff6b6b; }
+  .menu-item.danger:hover { border-color: #ff6b6b; }
+  .menu-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: var(--border); color: var(--text-muted); }
+  .menu-badge.on { background: var(--accent); color: var(--accent-text); }
+  .menu-divider { height: 1px; background: var(--border); margin: 3px 4px; }
+  .menu-slider-box { padding: 4px 10px 6px; display: flex; flex-direction: column; gap: 5px; }
+  .menu-slider-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+  .menu-slider-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .color-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 6px; }
+  .color-row-label { font-size: 11px; color: var(--text-muted); }
+  .color-swatches { display: flex; gap: 6px; }
+  .swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
+  .swatch.active { border-color: var(--text); transform: scale(1.12); }
+
+  /* 우클릭 컨텍스트 메뉴 */
+  #contextMenu {
+    position: fixed;
+    min-width: 210px;
+    max-width: 280px;
+    background: var(--menu-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #contextMenu.hidden { display: none; }
+  .ctx-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 9px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+  .ctx-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 8px 6px;
+  }
+  .ctx-cat-btn {
+    padding: 2px 6px;
+    font-size: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ctx-cat-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  #mainArea { display: flex; flex: 1; position: relative; overflow: hidden; }
+  #canvasWrap { position: relative; flex: 1; height: 100%; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  canvas:active { cursor: grabbing; }
+  canvas.linking { cursor: crosshair; }
+  canvas.hover-link { cursor: pointer; }
+  .badge-stack {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .mode-indicator {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
+    color: var(--accent-text); background: var(--accent);
+    padding: 3px 8px; border-radius: 3px;
+  }
+  .mode-indicator.hidden { display: none; }
+  #modeIndicator, #isolateIndicator { pointer-events: auto; color: var(--accent-text); background: var(--accent); border: 1px solid var(--accent); }
+  #modeIndicator.flat { color: var(--text); background: var(--btn-bg); border-color: var(--border-strong); }
+  #modeIndicator:hover, #isolateIndicator:hover { opacity: 0.8; }
+  #quickBox { position: absolute; left: 0; top: 100%; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+  #quickBox button { white-space: nowrap; color: var(--text); background: var(--btn-bg); border: 1px solid var(--border-strong); }
+  #quickBox button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+  #quickBox button:hover { opacity: 0.8; }
+  #isolateDepthBox { display: flex; gap: 3px; pointer-events: auto; }
+  #isolateDepthBox button { color: var(--text); background: var(--btn-bg); border: 1px solid var(--border-strong); }
+  #isolateDepthBox button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+  /* 4단계는 빨간 글자 (선택되면 배경색이 바뀌므로 그 위에서 잘 보이는 빨강) */
+  button.depth-last, body.light-theme button.depth-last.active { color: #ff5252 !important; }
+  body.light-theme button.depth-last, button.depth-last.active { color: #c62828 !important; }
+  .ctx-depth { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+  .hint {
+    position: absolute; left: 14px; bottom: 12px; font-size: 11px;
+    color: var(--text-muted); background: var(--hint-bg); padding: 5px 10px;
+    border: 1px solid var(--border); border-radius: 4px; pointer-events: none;
+  }
+
+  #sidePanel {
+    width: 325px; background: var(--panel-bg); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 13px; gap: 11px; overflow-y: auto;
+  }
+  #sidePanel.hidden { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .panel-header h2 { font-size: 14px; color: var(--text); word-break: break-all; }
+  .close-btn { padding: 2px 7px; font-size: 12px; }
+  .panel-meta { font-size: 11px; color: var(--text-muted); }
+  .panel-label { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 5px; display: block; }
+  .label-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .label-row .panel-label { margin-bottom: 0; }
+  .gear-btn { padding: 1px 5px; font-size: 12px; line-height: 1.2; background: transparent; border-color: transparent; }
+  .label-editor { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 4px; }
+  .label-editor.hidden { display: none; }
+  .label-editor input[type="color"] { width: 30px; height: 26px; padding: 1px; background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px; cursor: pointer; }
+  .label-editor input[type="text"] { min-width: 0; }
+  .label-editor .panel-meta-note { flex: 1; font-size: 11px; color: var(--text-muted); }
+  .inline-row { display: flex; gap: 6px; align-items: center; }
+  .inline-row input[type="text"] { flex: 1; }
+  textarea {
+    width: 100%; min-height: 140px; resize: vertical; padding: 8px;
+    background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px;
+    color: var(--text); font-family: inherit; font-size: 12px; line-height: 1.5; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .quick-chip {
+    padding: 3px 7px; font-size: 11px; background: var(--btn-bg);
+    border: 1px solid var(--border-strong); border-radius: 3px; color: var(--text); cursor: pointer;
+  }
+  .quick-chip:hover, .quick-chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; width: 100%; }
+  .weight-badge { font-size: 12px; font-weight: 700; min-width: 34px; text-align: right; color: var(--text); }
+  .neighbor-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .neighbor-item { display: inline-flex; align-items: center; background: var(--btn-bg); border: 1px solid var(--border-strong); border-radius: 3px; overflow: hidden; }
+  .neighbor-chip { padding: 3px 7px; font-size: 11px; background: transparent; border: none; border-radius: 0; color: var(--text); cursor: pointer; }
+  .neighbor-chip:hover { background: var(--accent); color: var(--accent-text); }
+  .unlink-btn { padding: 3px 5px; font-size: 10px; background: transparent; border: none; border-left: 1px solid var(--border); border-radius: 0; color: var(--text-muted); cursor: pointer; }
+  .unlink-btn:hover { background: var(--accent); color: var(--accent-text); }
+  .panel-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+  .panel-actions button { flex: 1; }
+  .save-status { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 3px; }
+  .section-box { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .section-box.hidden { display: none; }
+
+  footer {
+    text-align: center; padding: 4px; font-size: 11px; color: var(--text-muted);
+    background: var(--footer-bg); border-top: 1px solid var(--border);
+  }
+  footer a { color: inherit; }
+  #footerDialog, #exportDialog {
+    margin: auto; padding: 14px; color: var(--text);
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  #footerDialog::backdrop, #exportDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  #footerKey { width: 170px; padding: 6px 8px; background: var(--input-bg); border: 1px solid var(--border-strong); border-radius: 4px; color: var(--text); outline: none; }
+  #footerForm { width: min(360px, 80vw); display: flex; flex-direction: column; gap: 10px; }
+  #footerForm input { width: 100%; }
+  #footerForm .inline-row { justify-content: flex-end; }
+  #exportForm { display: flex; flex-direction: column; gap: 10px; }
+  .export-row { display: flex; align-items: center; gap: 5px; }
+  .export-row > span { width: 40px; font-size: 12px; color: var(--text-muted); }
+  .export-row label { position: relative; padding: 5px 10px; font-size: 12px; }
+  .export-row label:has(:checked) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .export-row label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .export-row input { position: absolute; opacity: 0; pointer-events: none; }
+  #footerKey.hidden, #footerForm.hidden { display: none; }
+  #fileInput { display: none; }
+
+  /* 뷰어: 편집 도구를 숨기고 메모를 크게 읽는 화면 (보기용 HTML도 같은 화면) */
+  body.viewer [data-edit]:not([data-viewer]), body.viewer .unlink-btn { display: none !important; }
+  body.viewer .title { order: -3; }
+  body.viewer #viewModeBtn { order: -2; }
+  body.viewer #fileNameLabel { order: -1; font-size: 15px; font-weight: 700; max-width: 340px; margin: 0 8px 0 4px; }
+  body.viewer #searchInput { width: 200px; }
+  body.viewer #sidePanel { width: min(430px, 45vw); padding: 20px; gap: 16px; scrollbar-color: var(--border-strong) transparent; }
+  body.viewer .panel-header h2 { font-size: 21px; line-height: 1.35; }
+  body.viewer .panel-meta { font-size: 13px; }
+  body.viewer .section-box { gap: 18px; }
+  body.viewer .panel-label { font-size: 13px; }
+  body.viewer #memoInput {
+    field-sizing: content; min-height: 90px; resize: none; padding: 14px 16px;
+    font-size: 16px; line-height: 1.75;
+  }
+  body.viewer #memoInput:focus { border-color: var(--border-strong); }
+  body.viewer .neighbor-list { flex-direction: column; flex-wrap: nowrap; }
+  body.viewer .neighbor-item { border-left-width: 4px; flex-shrink: 0; }
+  body.viewer .neighbor-chip { flex: 1; display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; font-size: 14px; text-align: left; white-space: normal; }
+  body.viewer .neighbor-chip span { font-size: 12px; opacity: 0.65; white-space: nowrap; }
+
+  /* 뷰어를 휴대폰에서 볼 때 */
+  @media (pointer: coarse) {
+    body.viewer .hint { font-size: 0; }
+    body.viewer .hint::after { content: '탭: 메모 | 두 번 탭: 집중 보기 | 두 손가락: 확대·이동'; font-size: 11px; }
+    body.viewer #stats { display: none; }
+    body.viewer #searchInput { font-size: 16px; } /* 이보다 작으면 아이폰이 입력할 때 화면을 확대함 */
+  }
+  @media (max-width: 700px) {
+    body.viewer header { position: relative; padding: 6px 8px; }
+    body.viewer .title { max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.viewer #fileNameLabel { max-width: 45vw; }
+    body.viewer #searchInput { flex: 1 1 100%; width: auto; order: 1; }
+    body.viewer .dropdown { position: static; }
+    body.viewer .dropdown-menu { left: 8px; right: 8px; min-width: 0; max-height: 60vh; overflow-y: auto; }
+    body.viewer .badge-stack { right: 14px; }
+    body.viewer #isolateIndicator { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.viewer #isolateDepthBox { flex-shrink: 0; }
+    body.viewer #mainArea { flex-direction: column; min-height: 0; }
+    body.viewer #canvasWrap { height: auto; min-height: 0; }
+    body.viewer #sidePanel { width: 100%; height: 45%; padding: 14px 16px; border-left: none; border-top: 1px solid var(--border-strong); }
+  }
+
+  /* 파일 목록 창 */
+  #fileNameLabel { font-size: 12px; font-weight: 600; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #fileDialog {
+    margin: auto; width: min(560px, 92vw); max-height: 80vh; padding: 16px; color: var(--text);
+    background: var(--menu-bg); border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  #fileDialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .file-row input { flex: 1; min-width: 0; }
+  .file-row .file-title { flex: 1; font-weight: 700; font-size: 14px; }
+  .file-note { font-size: 11px; color: var(--text-muted); }
+  #fileList { display: flex; flex-direction: column; gap: 4px; max-height: 48vh; overflow-y: auto; margin-bottom: 10px; }
+  .file-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 9px 11px; text-align: left; }
+  .file-item b { overflow: hidden; text-overflow: ellipsis; }
+  .file-item.current { border-color: var(--accent); border-width: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="title">이슈06_소형모듈원전_SMR</span>
+  
+  
+  
+  <input type="text" id="searchInput" placeholder="검색 (Enter: 중앙확대)">
+  <div class="dropdown">
+    <button type="button" class="pick-btn" id="categoryFilterBtn" title="보고 싶은 분류만 선택">전체 분류 ▾</button>
+    <div id="categoryFilterMenu" class="dropdown-menu pick-menu hidden"></div>
+  </div>
+
+  
+  
+  
+  <button id="fitAllBtn" title="모든 뉴런 한 화면에 맞춤">전체보기</button>
+  <button id="spreadBtn" title="모든 뉴런을 겹치지 않게 펼침 (다시 누르면 원래 배치)">전체 펼치기</button>
+
+  
+
+  <div class="dropdown">
+    <button type="button" class="pick-btn" id="zoomPickBtn" title="화면 확대/축소">100% ▾</button>
+    <div id="zoomMenu" class="dropdown-menu pick-menu hidden"></div>
+  </div>
+
+  <div class="spacer"></div>
+  
+  
+  <span id="stats">0 / 0</span>
+
+  <div class="dropdown">
+    <button id="optionsBtn">옵션 ▾</button>
+    <div id="optionsMenu" class="dropdown-menu hidden">
+      
+      
+      <button type="button" class="menu-item" id="toggle3DBtn"><span>3D 로 보기</span><span class="menu-badge" id="badge3D">OFF</span></button>
+      <button type="button" class="menu-item" id="toggleAutoRotateBtn"><span>3D 자동 회전</span><span class="menu-badge" id="badgeAutoRotate">OFF</span></button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item" id="toggleBioThemeBtn"><span>생체 발광 뉴런 테마</span><span class="menu-badge" id="badgeBio">OFF</span></button>
+      <button type="button" class="menu-item" id="toggleThemeBtn"><span>화이트(고대비) 테마</span><span class="menu-badge" id="badgeTheme">DARK</span></button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item" id="toggleSignalColorBtn"><span>마지막 신호 색상 구분</span><span class="menu-badge" id="badgeSignalColor">ON</span></button>
+      <button type="button" class="menu-item" id="toggleSignalLoopBtn"><span>신호 반복 재생</span><span class="menu-badge" id="badgeSignalLoop">OFF</span></button>
+      <div class="color-row">
+        <span class="color-row-label">신호 색상</span>
+        <div class="color-swatches">
+          <button type="button" class="swatch active" data-color="#ff6d00" style="background:#ff6d00"></button>
+          <button type="button" class="swatch" data-color="#00e5ff" style="background:#00e5ff"></button>
+          <button type="button" class="swatch" data-color="#ffb300" style="background:#ffb300"></button>
+          <button type="button" class="swatch" data-color="#00e676" style="background:#00e676"></button>
+          <button type="button" class="swatch" data-color="#ff5252" style="background:#ff5252"></button>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+      
+      <button type="button" class="menu-item" id="unfoldAllBtn"><span>접힌/숨긴 노드 모두 보기</span></button>
+      
+      <button type="button" class="menu-item" id="resetViewMenuBtn"><span>시점 / 확대 초기화</span></button>
+      
+      
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+</header>
+
+<div id="mainArea">
+  <div id="canvasWrap">
+    <canvas id="netCanvas"></canvas>
+    <div class="badge-stack">
+      <button type="button" id="modeIndicator" class="mode-indicator flat" title="누르면 2D / 3D 전환">2D VIEW</button>
+      <button type="button" id="isolateIndicator" class="mode-indicator hidden" title="누르면 집중 보기 해제"></button>
+      <span id="isolateDepthBox"></span>
+      <div id="quickBox">
+        <button type="button" id="themeIndicator" class="mode-indicator" title="누를 때마다 테마 변경: WHITE → DARK → 발광 뉴런">DARK</button>
+        <button type="button" id="rotateIndicator" class="mode-indicator" title="3D 자동 회전 켜기/끄기 (2D에서 누르면 3D로 바뀜)">회전</button>
+        <button type="button" id="signalIndicator" class="mode-indicator" title="마지막 신호 색상 구분 켜기/끄기">신호</button>
+      </div>
+    </div>
+    <div class="hint" id="hintBar">노드 클릭: 메모 보기 | 우클릭: 빠른 메뉴 | 노드 더블클릭: 집중 보기 | 휠: 확대/축소 | 가운데 버튼 드래그: 화면 이동 | Esc: 신호 색상 지우기</div>
+  </div>
+
+  <aside id="sidePanel" class="hidden">
+    <div class="panel-header">
+      <h2 id="panelTitle">제목</h2>
+      <button class="close-btn" id="closePanelBtn">✕</button>
+    </div>
+
+    <div id="nodeSection" class="section-box hidden">
+      <div class="panel-meta" id="panelMeta">활성도: 0.00 | 연결: 0개</div>
+
+      
+
+      
+
+      <div>
+        <div class="inline-row" style="justify-content:space-between; margin-bottom:5px;">
+          <label class="panel-label" for="memoInput" style="margin:0;">상세 메모</label>
+          <button type="button" id="copyPathBtn" style="padding:2px 7px; font-size:11px;">경로 복사</button>
+        </div>
+        <textarea id="memoInput" placeholder="메모 없음"></textarea>
+        
+      </div>
+
+      <div>
+        <span class="panel-label">연결된 노드</span>
+        <div class="neighbor-list" id="neighborList"></div>
+      </div>
+
+      <div class="panel-actions">
+        <button id="toggleFoldBtn">하위 접기</button>
+        <button id="fireSignalBtn">신호 전파</button>
+        
+      </div>
+    </div>
+
+    
+  </aside>
+</div>
+
+<!-- 파일 목록 창 -->
+
+
+<!-- 하단 문구 수정 창: 암호를 넣기 전에는 빈 칸만 보임 -->
+
+
+<!-- 보기용 HTML 옵션 창: 파일을 열었을 때 처음 보일 화면 -->
+
+
+<!-- 우클릭 컨텍스트 메뉴 -->
+<div id="contextMenu" class="hidden"></div>
+
+<footer><a href="https://think-logic.tistory.com/" target="_blank" rel="noopener">think-logic</a></footer>
+
+<script type="application/json" id="viewData">{"theme":"light","nodeSpacing":3,"highlightLastSignal":true,"loopSignal":false,"labels":{"categories":{"현상":{"name":"문제·쟁점"},"검증":{"name":"안전·규제"},"조직":{"name":"기업·정책"}},"added":[{"key":"설비","color":"#26c6da"},{"key":"노형","color":"#ec407a"},{"key":"연료","color":"#9e9d24"},{"key":"활용","color":"#9ccc65"}],"presets":["포함","추정 원인","해결책","활용","영향","검증","비교"]},"lastSignalColor":"#ff6d00","is3D":true,"autoRotate":true,"overviewDepth":0,"spreadBackup":null,"nodes":[{"id":"소형모듈원전(SMR)","x":1022.9502568938653,"y":396.01071133280584,"z":-46.565309607018584,"energy":3,"memo":"뜻: 크기를 줄이고 공장에서 묶음으로 만들어 설치하는 원자로\n보는 순서: 원자력 기본 → SMR 특징 → 안전 → 경제성과 쟁점\n기준: 2026년 12월, 인허가와 건설 일정은 최신 발표 확인","category":"기본"},{"id":"원자력 기본 개념","x":1605.6811050995768,"y":97.44932443413701,"z":485.22562965023866,"energy":2,"memo":"처음 보는 사람을 위한 용어","category":"기본"},{"id":"원자력 발전","x":1819.6997837357114,"y":-98.40882776299289,"z":1027.1307841027758,"energy":1,"memo":"뜻: 원자핵이 쪼개질 때 나오는 열로 물을 끓여 전기를 만듦","category":"기본"},{"id":"핵분열","x":2101.6436195411125,"y":395.82015916393647,"z":740.856354673756,"energy":1,"memo":"뜻: 무거운 원자핵이 둘로 쪼개지며 열과 중성자를 냄","category":"기본"},{"id":"핵융합","x":1702.060263884442,"y":205.0537119354513,"z":1107.8245180353745,"energy":1,"memo":"뜻: 가벼운 원자핵이 합쳐지며 에너지를 냄\n상태: 상용 발전 전","category":"기본"},{"id":"연쇄 반응","x":1425.8103939989057,"y":-212.47788596378524,"z":1018.1230271381523,"energy":1,"memo":"뜻: 나온 중성자가 다음 핵분열을 일으키는 과정","category":"기본"},{"id":"임계","x":1947.3631881061444,"y":-338.88716394604523,"z":750.1726282004056,"energy":1,"memo":"뜻: 연쇄 반응이 일정하게 유지되는 상태\n주의: 사고를 뜻하는 말이 아님","category":"기본"},{"id":"중성자","x":2253.982997250578,"y":11.416233880754218,"z":492.10801342032397,"energy":1,"memo":"뜻: 핵분열을 일으키고 새로 나오는 입자","category":"기본"},{"id":"감속재","x":2213.086630354268,"y":272.25120396627466,"z":382.5569162248079,"energy":1,"memo":"역할: 중성자를 느리게 해 핵분열을 돕음\n예: 물, 흑연","category":"기본"},{"id":"냉각재","x":2128.291526677184,"y":22.280122743400415,"z":803.8061774523504,"energy":1,"memo":"역할: 원자로의 열을 밖으로 옮김\n예: 물, 가스, 소듐, 용융염","category":"기본"},{"id":"제어봉","x":1518.084744577769,"y":81.86142215617468,"z":-195.28107125099615,"energy":1,"memo":"역할: 중성자를 흡수해 반응을 줄임","category":"기본"},{"id":"방사선","x":1824.914056233322,"y":465.4885086551995,"z":953.6679386599765,"energy":1,"memo":"뜻: 불안정한 원자가 내는 에너지","category":"기본"},{"id":"방사능","x":1311.2105116765542,"y":129.6199890678451,"z":1087.7518114119216,"energy":1,"memo":"뜻: 방사선을 내는 능력","category":"기본"},{"id":"반감기","x":1388.8423810505376,"y":-446.2172386282939,"z":792.5691304977771,"energy":1,"memo":"뜻: 방사능이 절반으로 줄어드는 시간","category":"기본"},{"id":"시버트","x":1022.855024765549,"y":87.18674452020512,"z":155.41805651949056,"energy":1,"memo":"뜻: 사람이 받는 방사선 영향의 단위\n확인: 밀리와 마이크로 구분","category":"기본"},{"id":"잔열","x":1274.3168975842325,"y":252.28351771612856,"z":59.21863242490762,"energy":1,"memo":"뜻: 원자로를 멈춰도 계속 나오는 열\n의미: 안전 설계의 핵심","category":"기본"},{"id":"가압경수로","x":1984.3627580481473,"y":-260.5074682634534,"z":212.04408485528091,"energy":1,"memo":"뜻: 높은 압력의 물로 열을 옮기는 원자로\n특징: 세계에서 가장 많은 방식","category":"기본"},{"id":"비등경수로","x":2164.0549344261244,"y":-106.54380557473957,"z":220.48708931502333,"energy":1,"memo":"뜻: 원자로 안에서 바로 물을 끓이는 방식","category":"기본"},{"id":"대형 원전","x":1742.2983262850198,"y":-171.29728470662326,"z":-127.57040146830516,"energy":1,"memo":"규모: 보통 한 기 1000MW 이상\n장점: 규모의 경제","category":"기본"},{"id":"이용률","x":1524.390051351858,"y":533.0421546021671,"z":1011.5679865593801,"energy":1,"memo":"뜻: 최대로 돌렸을 때와 비교한 실제 발전 비율","category":"기본"},{"id":"열효율","x":1658.6383423223124,"y":-394.9860335292926,"z":134.98959661377376,"energy":1,"memo":"뜻: 만든 열 중 전기로 바뀌는 비율\n특징: 온도가 높을수록 유리","category":"기본"},{"id":"SMR의 특징","x":1245.9488469111907,"y":276.0311397729432,"z":322.206074140166,"energy":2,"memo":"대형 원전과 무엇이 다른가","category":"기본"},{"id":"SMR의 정의","x":1463.4935412759828,"y":351.84127747374396,"z":-240.1598330485701,"energy":1,"memo":"뜻: 보통 한 기 300MW 이하의 모듈형 원자로","category":"기본"},{"id":"모듈화","x":726.6261477502215,"y":-11.110876741165155,"z":508.3492443917091,"energy":1,"memo":"뜻: 공장에서 만든 묶음을 현장에서 조립","category":"기본"},{"id":"공장 제작","x":1288.4181066603157,"y":252.49070230177688,"z":-358.54610698055643,"energy":1,"memo":"장점: 품질 관리와 반복 생산\n조건: 주문이 많아야 효과","category":"기본"},{"id":"일체형 설계","x":1145.6809775723448,"y":508.5783016839209,"z":-276.4121347883683,"energy":1,"memo":"뜻: 증기발생기 등을 원자로 용기 안에 넣음\n장점: 큰 배관 감소","category":"기본"},{"id":"단계별 증설","x":1316.6948814478806,"y":-190.9643828784916,"z":659.2589218245502,"energy":1,"memo":"뜻: 필요에 따라 모듈을 하나씩 더함\n장점: 초기 투자 분산","category":"기본"},{"id":"작은 부지","x":1467.6544964320785,"y":679.5109597516891,"z":739.6912851105309,"energy":1,"memo":"장점: 폐 화력발전소 자리 활용 가능","category":"기본"},{"id":"출력 조절","x":1584.4726333506183,"y":717.5240344782178,"z":124.20714077384955,"energy":1,"memo":"뜻: 전기 수요에 맞춰 출력을 바꿈\n확인: 연료와 경제성 영향","category":"기본"},{"id":"피동 안전","x":843.5997064756498,"y":651.6619710816739,"z":104.1021194067903,"energy":1,"memo":"뜻: 전기 없이 중력, 자연 순환으로 식히는 방식","category":"기본"},{"id":"지하 설치","x":888.9310646673077,"y":518.0168645787518,"z":913.3041629379696,"energy":1,"memo":"장점: 외부 충격과 유출 방어\n확인: 침수와 정비","category":"기본"},{"id":"긴 연료 교체 주기","x":1418.6562820113509,"y":-357.69918211513215,"z":139.31286341998234,"energy":1,"memo":"목표: 노형에 따라 수년 이상\n확인: 실제 검증","category":"기본"},{"id":"비상계획구역 축소","x":789.6577571279496,"y":157.14942708034323,"z":-23.33307477398051,"energy":1,"memo":"쟁점: 작은 위험을 근거로 대피 준비 구역을 줄일 수 있는지","category":"기본"},{"id":"다목적 이용","x":1575.327809458771,"y":60.038103731533326,"z":683.1230188796792,"energy":1,"memo":"예: 전기, 공장 열, 수소, 담수화","category":"기본"},{"id":"표준 설계","x":1148.2988774399205,"y":813.6726964308772,"z":579.4962763776439,"energy":1,"memo":"장점: 같은 설계를 반복\n과제: 나라별 규제 차이","category":"기본"},{"id":"짧은 공기 기대","x":1068.5158905157948,"y":-65.6673373502097,"z":-130.68269471631655,"energy":1,"memo":"뜻: 건설 기간이 짧을 것이라는 기대\n주의: 첫 호기는 늦어질 수 있음","category":"기본"},{"id":"초소형 원자로","x":1724.8360453217956,"y":253.27618529041672,"z":-197.20025785977077,"energy":1,"memo":"뜻: 보통 10MW 안팎의 매우 작은 원자로\n용도: 오지, 군 기지","category":"기본"},{"id":"부유식 원전","x":1824.3516450336197,"y":270.83313324375877,"z":179.08656867172218,"energy":1,"memo":"뜻: 배 위에 원자로를 둔 발전소\n예: 러시아 아카데믹 로모노소프","category":"기본"},{"id":"다중 모듈 운전","x":768.8826695850107,"y":255.710329055737,"z":879.5450513772518,"energy":1,"memo":"뜻: 한 제어실에서 여러 기를 관리\n확인: 운전원 수와 사고 대응","category":"기본"},{"id":"적은 방사성 물질","x":1260.7306722863757,"y":619.3065340428434,"z":-143.98788881804288,"energy":1,"memo":"뜻: 한 기에 든 양이 대형보다 적음\n주의: 모듈 수를 합치면 달라짐","category":"기본"},{"id":"수출 상품성","x":1314.3988573235288,"y":306.53429366237003,"z":880.7279585309742,"energy":1,"memo":"장점: 작은 전력망 나라에도 맞음","category":"기본"},{"id":"원자로 종류","x":1727.0926402860632,"y":-185.8017271196262,"z":2.909811868702007,"energy":2,"memo":"냉각재와 중성자 방식에 따른 구분","category":"노형"},{"id":"가압경수로형 SMR","x":2122.6209772564985,"y":200.6924560463779,"z":-171.99544560266725,"energy":1,"memo":"장점: 기존 경험이 많음\n예: 뉴스케일, i-SMR","category":"노형"},{"id":"비등경수로형 SMR","x":2209.444461263324,"y":-193.7705519417318,"z":-393.6383867361876,"energy":1,"memo":"장점: 구조가 단순한 편\n예: BWRX-300","category":"노형"},{"id":"소듐냉각고속로","x":1293.2422288308182,"y":-513.7729986112879,"z":-37.41678535392777,"energy":1,"memo":"장점: 열 전달이 좋고 압력이 낮음\n주의: 소듐이 물과 공기에 반응","category":"노형"},{"id":"고온가스로","x":1433.1960070966263,"y":-202.30199401384954,"z":-427.57606834770655,"energy":1,"memo":"장점: 높은 온도의 열 공급\n냉각재: 헬륨","category":"노형"},{"id":"용융염 원자로","x":1392.1547776595403,"y":-451.8953633539214,"z":-328.33827096115476,"energy":1,"memo":"뜻: 녹은 소금을 냉각재나 연료로 씀\n과제: 부식","category":"노형"},{"id":"납냉각고속로","x":1585.410131066246,"y":-646.5595781403953,"z":488.07328250521886,"energy":1,"memo":"장점: 압력이 낮고 방사선 차폐\n과제: 무게와 부식","category":"노형"},{"id":"히트파이프 원자로","x":2279.3621387001986,"y":-52.60402457835949,"z":-142.5732231759285,"energy":1,"memo":"뜻: 펌프 없이 관 속 증발로 열을 옮김\n용도: 초소형","category":"노형"},{"id":"고속로","x":1759.48095020942,"y":-417.78825078223394,"z":555.3287748554358,"energy":1,"memo":"뜻: 빠른 중성자를 쓰는 원자로\n기대: 우라늄 활용과 폐기물 감소","category":"노형"},{"id":"열중성자로","x":1752.7213998029802,"y":-792.623017351437,"z":71.02995687558689,"energy":1,"memo":"뜻: 느린 중성자를 쓰는 원자로\n특징: 현재 대부분","category":"노형"},{"id":"4세대 원자로","x":1887.1968350504376,"y":-708.5153490895516,"z":326.9319960738036,"energy":1,"memo":"뜻: 안전, 경제, 폐기물을 개선하려는 차세대 원자로 묶음","category":"노형"},{"id":"비경수형 SMR","x":1244.9430147001021,"y":-69.4183070553459,"z":-269.92416946193066,"energy":1,"memo":"뜻: 물 대신 다른 냉각재를 쓰는 SMR\n과제: 운전 경험과 규제 기준","category":"노형"},{"id":"페블베드","x":1710.8851980784227,"y":-342.25626367584493,"z":-598.7256569185134,"energy":1,"memo":"뜻: 공 모양 연료를 쌓아 쓰는 원자로\n예: 중국 HTR-PM","category":"노형"},{"id":"토륨 원자로","x":1945.0051902942448,"y":-703.0578553261693,"z":-195.50032496710267,"energy":1,"memo":"뜻: 토륨을 연료로 쓰려는 방식\n상태: 연구와 실증","category":"노형"},{"id":"초임계 이산화탄소 발전","x":2233.444192429513,"y":-487.348971979017,"z":230.76331922012602,"energy":1,"memo":"뜻: 이산화탄소로 터빈을 돌리는 기술\n장점: 작고 효율적","category":"노형"},{"id":"가속기 구동 원자로","x":2182.9012886814066,"y":-491.7874753951652,"z":-223.74275778519663,"energy":1,"memo":"뜻: 가속기로 중성자를 넣어 반응 유지\n상태: 연구 단계","category":"노형"},{"id":"선박용 원자로","x":2041.2010272444777,"y":314.01839454396435,"z":197.57344322775455,"energy":1,"memo":"경험: 잠수함과 쇄빙선에서 오래 사용","category":"노형"},{"id":"연구용 원자로","x":1819.144981832663,"y":89.42514422803444,"z":528.3130248173261,"energy":1,"memo":"용도: 시험과 의료용 동위원소 생산","category":"노형"},{"id":"중수로","x":1855.066477520622,"y":-555.5567478584435,"z":-499.7158324352509,"energy":1,"memo":"뜻: 중수를 쓰는 원자로\n예: 월성 원전","category":"노형"},{"id":"우주용 원자로","x":1907.2181066373887,"y":-109.16535861054892,"z":-631.3971593262652,"energy":1,"memo":"용도: 달 기지 전력 구상","category":"노형"},{"id":"주요 설비","x":111.6496857437733,"y":360.96662851151297,"z":-138.60579773054968,"energy":2,"memo":"원자로에서 전기가 나오기까지","category":"설비"},{"id":"원자로 압력용기","x":129.58765571506848,"y":420.4859658654563,"z":-831.9650785832205,"energy":1,"memo":"역할: 핵연료와 냉각재를 담는 두꺼운 용기\n확인: 용접과 재질","category":"설비"},{"id":"노심","x":-329.7843209297499,"y":670.4104935956283,"z":-453.86823250454484,"energy":1,"memo":"뜻: 핵연료가 들어 있는 중심부","category":"설비"},{"id":"증기발생기","x":-257.9079486947332,"y":-125.62723564746476,"z":-230.85192556188403,"energy":1,"memo":"역할: 원자로 열로 물을 증기로 바꿈\n확인: 관 마모와 균열","category":"설비"},{"id":"나선형 증기발생기","x":566.8927336622638,"y":625.3456990879749,"z":-576.6987016302991,"energy":1,"memo":"장점: 작은 공간에 넓은 열전달 면적","category":"설비"},{"id":"가압기","x":-414.17037797351213,"y":565.2198892662205,"z":222.51525610148298,"energy":1,"memo":"역할: 냉각수 압력을 일정하게 유지","category":"설비"},{"id":"냉각재 펌프","x":-80.78606661236257,"y":820.9497284127461,"z":-551.3240509230079,"energy":1,"memo":"역할: 냉각수를 돌림\n자연 순환 설계는 줄이거나 없앰","category":"설비"},{"id":"격납용기","x":239.7740510852833,"y":664.79132161445,"z":-654.4962841190812,"energy":1,"memo":"역할: 사고 때 방사성 물질을 가두는 마지막 벽","category":"설비"},{"id":"터빈","x":-421.3658529464999,"y":707.0822794230015,"z":-129.29114928778085,"energy":1,"memo":"역할: 증기로 회전\n다음: 발전기에서 전기 생산","category":"설비"},{"id":"발전기","x":-446.51040390408144,"y":209.98956167482015,"z":-357.4595265365428,"energy":1,"memo":"역할: 회전을 전기로 바꿈","category":"설비"},{"id":"복수기","x":-494.7987166036688,"y":256.8810337587435,"z":-23.33531709396311,"energy":1,"memo":"역할: 증기를 식혀 물로 되돌림\n필요: 냉각수","category":"설비"},{"id":"제어실","x":172.63515821305919,"y":251.47623662058268,"z":528.7567920477131,"energy":1,"memo":"역할: 상태 감시와 조작","category":"설비"},{"id":"디지털 계측제어","x":-136.2282178791427,"y":438.0749884414439,"z":497.7718229783777,"energy":1,"memo":"역할: 센서와 자동 보호\n주의: 사이버 보안","category":"설비"},{"id":"비상 냉각 설비","x":395.2498066143358,"y":408.0760995016782,"z":379.7770970978998,"energy":1,"memo":"역할: 사고 때 노심을 식힘","category":"설비"},{"id":"열교환기","x":-170.32019046577034,"y":5.290167053892286,"z":-573.6869854677115,"energy":1,"memo":"역할: 두 유체 사이에서 열을 옮김","category":"설비"},{"id":"밸브","x":-5.839913219229785,"y":211.43928328109388,"z":-765.949172073472,"energy":1,"memo":"역할: 흐름과 압력 조절\n확인: 사고 때 작동","category":"설비"},{"id":"배관 지지대","x":-270.40312171746973,"y":415.60460634325074,"z":-566.5536108841718,"energy":1,"memo":"역할: 무게와 지진 하중을 받음","category":"설비"},{"id":"차폐체","x":-91.4488311041741,"y":153.1542076507965,"z":403.3940145608076,"energy":1,"memo":"역할: 방사선을 막음\n재질: 콘크리트, 물, 강철","category":"설비"},{"id":"모듈 연결부","x":-335.0054429754714,"y":46.264297441077666,"z":278.44926876938604,"energy":1,"memo":"확인: 용접, 정렬, 검사 접근","category":"설비"},{"id":"사용후핵연료 저장조","x":441.85099982863403,"y":-72.30014612659728,"z":203.49464581236745,"energy":1,"memo":"역할: 꺼낸 연료를 물에서 식힘","category":"설비"},{"id":"핵연료","x":1107.561498811977,"y":-382.6671609314134,"z":-218.01942167582496,"energy":2,"memo":"연료를 만들고 쓰고 보관하는 과정","category":"연료"},{"id":"우라늄","x":1277.4215059862445,"y":-754.3566262571543,"z":301.63537375835,"energy":1,"memo":"뜻: 핵분열에 쓰는 원소\n종류: 우라늄235, 238","category":"연료"},{"id":"농축","x":983.986535900173,"y":-192.94778788330538,"z":-805.1016894774856,"energy":1,"memo":"뜻: 핵분열이 잘 되는 우라늄235 비율을 높임","category":"연료"},{"id":"저농축 우라늄","x":849.2249378052136,"y":-860.2956469293638,"z":75.4354723938817,"energy":1,"memo":"뜻: 우라늄235가 20% 미만인 우라늄\n일반 원전: 보통 5% 이하","category":"연료"},{"id":"HALEU","x":868.0516894208473,"y":-825.563330782928,"z":-569.4784711275294,"energy":1,"memo":"뜻: 5~20%로 농축한 우라늄\n과제: 공급처가 적음","category":"연료"},{"id":"핵연료 펠릿","x":1278.6086020462828,"y":-930.0535430981222,"z":54.76719464609037,"energy":1,"memo":"뜻: 우라늄을 작은 원기둥으로 구운 것","category":"연료"},{"id":"연료봉","x":1390.0552689987744,"y":-318.50680382575996,"z":-819.3715556730175,"energy":1,"memo":"뜻: 펠릿을 금속관에 넣은 것","category":"연료"},{"id":"지르코늄 피복관","x":1293.180411961623,"y":-128.37165564800236,"z":403.76953206682987,"energy":1,"memo":"역할: 연료를 감쌈\n주의: 고온에서 물과 반응해 수소 발생","category":"연료"},{"id":"사고저항성 연료","x":785.5462243031077,"y":-123.08171848825721,"z":166.31276984215046,"energy":1,"memo":"뜻: 사고 때 더 오래 버티게 만든 연료","category":"연료"},{"id":"TRISO 연료","x":1533.5327328461506,"y":-779.5099472720071,"z":-217.0238013199003,"energy":1,"memo":"뜻: 작은 연료 알갱이를 여러 겹으로 감싼 연료\n장점: 고온에 강함","category":"연료"},{"id":"금속 연료","x":909.7286160431217,"y":-942.1038157817175,"z":-141.01634322232857,"energy":1,"memo":"용도: 소듐냉각고속로\n장점: 열이 잘 빠짐","category":"연료"},{"id":"용융염 연료","x":1131.8215976195381,"y":-977.4465522043914,"z":-410.09844463197925,"energy":1,"memo":"뜻: 소금에 녹인 연료","category":"연료"},{"id":"연료 교체","x":1442.4153478039505,"y":-773.0100902260286,"z":-423.5173044464946,"energy":1,"memo":"할 일: 다 쓴 연료를 빼고 새 연료 넣기","category":"연료"},{"id":"연소도","x":1321.6114968118693,"y":-629.4145284305628,"z":-765.5974337684348,"energy":1,"memo":"뜻: 연료에서 얼마나 많은 에너지를 뽑았는지","category":"연료"},{"id":"사용후핵연료","x":911.676385254251,"y":-493.7923648115869,"z":409.7057167895881,"energy":1,"memo":"뜻: 다 쓰고 꺼낸 연료\n특징: 열과 강한 방사능","category":"연료"},{"id":"건식 저장","x":1022.085418917725,"y":-697.1813970076862,"z":422.2381500071535,"energy":1,"memo":"뜻: 충분히 식힌 연료를 금속·콘크리트 용기에 보관","category":"연료"},{"id":"심층 처분","x":1387.1437717093638,"y":39.89210758793668,"z":68.51765368984519,"energy":1,"memo":"뜻: 깊은 땅속 암반에 영구히 묻음\n예: 핀란드 온칼로","category":"연료"},{"id":"재처리","x":1118.3115116801264,"y":16.556814057846587,"z":-855.6315458047258,"energy":1,"memo":"뜻: 사용후핵연료에서 쓸 수 있는 물질을 분리\n쟁점: 핵확산","category":"연료"},{"id":"파이로프로세싱","x":1020.4658703740942,"y":-555.323306434144,"z":-805.8045276111346,"energy":1,"memo":"뜻: 고온 소금에서 분리하는 기술\n상태: 연구와 국제 협의 대상","category":"연료"},{"id":"연료 공급망","x":1253.7161840543663,"y":-4.041750843339143,"z":-645.2281071889513,"energy":1,"memo":"단계: 채굴 → 변환 → 농축 → 성형","category":"연료"},{"id":"문제와 쟁점","x":780.4648014957376,"y":117.75729299785272,"z":245.9391783932751,"energy":2,"memo":"기술과 사회에서 논의되는 문제","category":"현상"},{"id":"높은 건설비","x":907.5049460208933,"y":641.7043018973587,"z":635.8118519159872,"energy":1,"memo":"쟁점: 첫 호기는 전기 한 단위당 비용이 비쌀 수 있음","category":"현상"},{"id":"현장 공사 지연","x":457.26308039282253,"y":454.9735688806259,"z":139.71162506373864,"energy":1,"memo":"영향: 이자와 인건비 증가","category":"현상"},{"id":"첫 호기 위험","x":837.2222889927261,"y":388.60072449114676,"z":-365.8956422246121,"energy":1,"memo":"뜻: 처음 짓는 설계에서 생기는 비용과 일정 불확실성","category":"현상"},{"id":"초기 투자 부담","x":1166.6009236855143,"y":-178.44546011622052,"z":55.8897242701729,"energy":1,"memo":"뜻: 수입 전에 큰돈이 먼저 들어감","category":"현상"},{"id":"노심 과열","x":715.9529928953236,"y":401.2005171342214,"z":-143.85981687820336,"energy":1,"memo":"위험: 연료 손상\n핵심: 멈춘 뒤에도 식혀야 함","category":"현상"},{"id":"방사성 물질 유출","x":615.6057764722625,"y":639.2803535349065,"z":-121.87428747406273,"energy":1,"memo":"영향: 사람과 환경 피해","category":"현상"},{"id":"방사선 피폭","x":347.0996492799807,"y":103.76071725342365,"z":-57.47765123152037,"energy":1,"memo":"대상: 작업자와 주민\n원칙: 가능한 낮게","category":"현상"},{"id":"수소 폭발","x":1062.289081813769,"y":384.49338989695224,"z":749.278915062897,"energy":1,"memo":"예: 2011년 후쿠시마\n배경: 연료 피복관과 물의 반응","category":"현상"},{"id":"소듐 화재","x":937.5768158108098,"y":-68.58840118286258,"z":-339.78267408181824,"energy":1,"memo":"대상: 소듐냉각로\n이유: 공기와 물에 반응","category":"현상"},{"id":"관 균열","x":374.13847688706403,"y":-130.76203435690266,"z":-324.8872448528091,"energy":1,"memo":"영향: 열전달 감소와 누설","category":"현상"},{"id":"재료 부식","x":1220.4527215568637,"y":-291.09793872581923,"z":285.1557595545965,"energy":1,"memo":"영향: 두께 감소와 불순물 증가","category":"현상"},{"id":"저장 공간 포화","x":891.6743037442398,"y":-278.2874247761905,"z":859.7935612306469,"energy":1,"memo":"뜻: 원전 안 저장 공간이 차는 문제","category":"현상"},{"id":"폐기물 처분 지연","x":951.29327557173,"y":-436.5601761066193,"z":143.40900226390912,"energy":1,"memo":"이유: 부지 선정과 주민 합의가 어려움","category":"현상"},{"id":"주민 불안","x":558.299387855936,"y":690.2459173534579,"z":224.8496889735907,"energy":1,"memo":"배경: 사고 기억, 정보 부족, 보상 문제","category":"현상"},{"id":"연료 공급 부족","x":796.951903056907,"y":-309.72612062931876,"z":-276.0965720741783,"energy":1,"memo":"대상: 특히 고순도 저농축 우라늄(HALEU)","category":"현상"},{"id":"핵확산 우려","x":989.4623693743489,"y":232.4259241946967,"z":-354.4297613913044,"energy":1,"memo":"뜻: 핵물질과 기술이 무기로 쓰일 위험","category":"현상"},{"id":"해킹 위협","x":475.8804202307547,"y":531.024777022201,"z":666.6136411215318,"energy":1,"memo":"대상: 제어망과 정비용 장비","category":"현상"},{"id":"인허가 지연","x":1016.1424514953145,"y":687.7463329107778,"z":277.2195228479522,"energy":1,"memo":"영향: 자금과 일정 모두 흔들림","category":"현상"},{"id":"사업 취소","x":1004.9633242696844,"y":-241.1033430700731,"z":619.9165526597559,"energy":1,"memo":"예: 2023년 미국 유타 뉴스케일 사업 중단\n배경: 비용 상승과 구매자 부족","category":"현상"},{"id":"문제 원인","x":550.5049703808364,"y":232.26902152411847,"z":51.95443179585363,"energy":2,"memo":"문제가 생기는 배경","category":"원인"},{"id":"규모의 경제 부족","x":1079.6291433848476,"y":543.6620000422564,"z":95.32821553488482,"energy":1,"memo":"뜻: 작을수록 전기 한 단위당 설비비가 불리함","category":"원인"},{"id":"주문 물량 부족","x":434.56306537605064,"y":235.49022105958306,"z":720.4007813330212,"energy":1,"memo":"결과: 공장 반복 생산의 장점이 안 나옴","category":"원인"},{"id":"설계 미완성 착공","x":96.19011121783521,"y":437.97910976000196,"z":-350.39071459165285,"energy":1,"memo":"결과: 짓는 중에 바꾸며 재작업","category":"원인"},{"id":"금리 상승","x":755.3551718189938,"y":-54.71784539508571,"z":-435.15389711651216,"energy":1,"memo":"결과: 공사 기간의 이자 부담 증가","category":"원인"},{"id":"대형 단조품","x":134.49376438049498,"y":69.98602003560846,"z":-323.40022375517304,"energy":1,"memo":"상황: 큰 금속 부품을 만들 회사가 적음","category":"원인"},{"id":"숙련 인력 부족","x":890.2705629803847,"y":266.3507753525501,"z":522.5514938893915,"energy":1,"memo":"분야: 용접, 품질, 운전","category":"원인"},{"id":"규제 기준 부족","x":998.2327077870705,"y":55.274737119250844,"z":400.487142685651,"energy":1,"memo":"뜻: 기존 기준이 대형 경수로 중심","category":"원인"},{"id":"국가별 규제 차이","x":680.9380605052261,"y":375.44366892976814,"z":633.9645746462361,"energy":1,"memo":"결과: 나라마다 다시 심사","category":"원인"},{"id":"전원 상실","x":269.9032021712928,"y":793.7749596225924,"z":-35.09991118393794,"energy":1,"memo":"뜻: 외부 전기와 비상 전기가 모두 끊긴 상태","category":"원인"},{"id":"대형 배관 파단","x":816.2134356832964,"y":178.26832213153605,"z":-634.0682241765601,"energy":1,"memo":"뜻: 큰 냉각수 관이 끊어지는 사고","category":"원인"},{"id":"밸브 고장","x":240.04017882374742,"y":604.2494309564842,"z":-380.41618136049385,"energy":1,"memo":"결과: 냉각과 감압이 계획대로 안 됨","category":"원인"},{"id":"인적 실수","x":592.4173763171741,"y":710.3897003332596,"z":491.74544267989813,"energy":1,"memo":"예: 잘못된 조작, 절차 건너뜀","category":"원인"},{"id":"외부 충돌","x":362.30090381125746,"y":669.1674619200652,"z":452.84269110807685,"energy":1,"memo":"예: 비행기, 지진, 홍수","category":"원인"},{"id":"조립 오차","x":224.58003614288697,"y":-16.85855573942109,"z":484.8923909034287,"energy":1,"memo":"결과: 모듈이 맞지 않아 현장 수정","category":"원인"},{"id":"냉각재 불순물","x":651.0633214257717,"y":-382.0442883374713,"z":166.8134637241089,"energy":1,"memo":"결과: 금속을 갉아먹음","category":"원인"},{"id":"농축 시설 집중","x":395.5201253588141,"y":-358.21919609574593,"z":189.9624491968133,"energy":1,"memo":"뜻: 소수 나라가 공급\n예: 러시아 비중 논란","category":"원인"},{"id":"처분장 부재","x":480.74719314859516,"y":-191.19449247454435,"z":480.0553809586836,"energy":1,"memo":"결과: 원전 안에 계속 보관","category":"원인"},{"id":"일방적 소통","x":793.2483698835205,"y":668.0254717777625,"z":-311.0777675470473,"energy":1,"memo":"결과: 신뢰 하락","category":"원인"},{"id":"비용 추정 낙관","x":694.7762904874902,"y":-394.63899870463456,"z":21.245815567052126,"energy":1,"memo":"결과: 뒤늦은 가격 인상과 구매자 이탈","category":"원인"},{"id":"개선 대책","x":398.0313743479339,"y":214.3336960892649,"z":309.56686498654386,"energy":2,"memo":"문제를 줄이는 방법","category":"대책"},{"id":"반복 건설","x":102.24300806374137,"y":698.8669424102192,"z":692.2783890367995,"energy":1,"memo":"방법: 같은 설계를 여러 기 지어 비용 절감","category":"대책"},{"id":"공동 구매","x":972.4142441236237,"y":39.67370760458716,"z":737.039617724942,"energy":1,"memo":"방법: 여러 전력회사와 나라가 함께 주문","category":"대책"},{"id":"설계 완료 후 착공","x":-5.920265699592738,"y":-83.27657773303966,"z":-54.113217939990236,"energy":1,"memo":"방법: 상세 설계를 끝내고 공사 시작","category":"대책"},{"id":"정부 금융 지원","x":585.307096154388,"y":550.9057639584446,"z":-299.84784605075976,"energy":1,"memo":"방법: 보증, 장기 대출, 세액 공제","category":"대책"},{"id":"장비 선발주","x":-118.7841456628864,"y":-138.59357207260726,"z":224.07710219933804,"energy":1,"memo":"방법: 오래 걸리는 압력용기부터 주문","category":"대책"},{"id":"용접 자동화","x":562.8400655967273,"y":-275.00866501180536,"z":714.226662380483,"energy":1,"memo":"효과: 품질 균일과 인력 부담 감소","category":"대책"},{"id":"사전 심사 제도","x":574.7809874123735,"y":39.62942751567556,"z":939.2782624122161,"energy":1,"memo":"방법: 신청 전에 규제기관과 쟁점을 미리 검토","category":"대책"},{"id":"국제 공동 심사","x":186.3618156086164,"y":366.27480058731766,"z":947.2661207759223,"energy":1,"memo":"방법: 여러 규제기관이 자료와 결과 공유","category":"대책"},{"id":"자연 순환 냉각","x":388.1189070066571,"y":289.88581347513355,"z":-359.4228042255073,"energy":1,"memo":"방법: 뜨거운 물은 위로, 찬 물은 아래로 흐르는 성질 이용","category":"대책"},{"id":"다중 방벽","x":81.01226454399533,"y":677.6784603863184,"z":-123.73748368298556,"energy":1,"memo":"뜻: 연료, 피복관, 압력용기, 격납건물이 겹겹이 막음","category":"대책"},{"id":"밸브 이중화","x":-87.40575275620054,"y":200.6751179163257,"z":-41.75758179801708,"energy":1,"memo":"방법: 서로 다른 방식의 밸브를 함께 둠","category":"대책"},{"id":"운전원 훈련","x":-8.33807243467459,"y":714.5161585929615,"z":412.379115762219,"energy":1,"memo":"방법: 모의 제어실에서 사고 연습","category":"대책"},{"id":"내진 설계","x":-107.71205207547173,"y":453.44484490071176,"z":63.498105349003026,"energy":1,"memo":"방법: 부지 지진을 평가하고 여유를 둠","category":"대책"},{"id":"사전 조립 시험","x":230.62848923900245,"y":-300.51872408837056,"z":-51.63239141138136,"energy":1,"memo":"방법: 공장에서 먼저 맞춰 봄","category":"대책"},{"id":"냉각재 정화","x":545.4846927347759,"y":-3.8764643504369043,"z":-257.48789654661596,"energy":1,"memo":"방법: 불순물 제거와 성분 감시","category":"대책"},{"id":"농축 시설 확대","x":242.05836383773888,"y":-241.3250120000402,"z":781.2662378222865,"energy":1,"memo":"방법: 공급 나라를 늘리고 장기 계약","category":"대책"},{"id":"처분장 부지 공모","x":-5.153881491112217,"y":-11.82792111362756,"z":791.3146468780591,"energy":1,"memo":"방법: 안전 자료 공개와 지역 동의 절차","category":"대책"},{"id":"정보 공개","x":793.2949842304264,"y":706.0146332023374,"z":339.30867996439264,"energy":1,"memo":"방법: 방사선 측정값과 사고 기록을 쉽게 공개","category":"대책"},{"id":"독립 비용 검토","x":127.74891919668906,"y":-313.6693005542049,"z":315.3365181618101,"energy":1,"memo":"방법: 외부 기관이 가격과 일정을 다시 계산","category":"대책"},{"id":"안전 확인과 규제","x":748.642741732713,"y":822.241687311161,"z":-532.0087780030151,"energy":2,"memo":"짓고 운전해도 되는지 확인하는 과정","category":"검증"},{"id":"심층 방어","x":204.21736524985857,"y":1079.9846717426858,"z":-678.0495477102494,"energy":1,"memo":"뜻: 예방, 제어, 완화를 여러 단계로 겹쳐 두는 원칙","category":"검증"},{"id":"비상 정지","x":1112.3911446936274,"y":366.51360870846406,"z":-633.4191342295587,"energy":1,"memo":"방법: 제어봉을 넣어 반응을 멈춤","category":"검증"},{"id":"확률론적 안전성 평가","x":336.10287939492093,"y":844.20640936002,"z":-961.208441051266,"energy":1,"memo":"뜻: 사고 가능성과 영향을 숫자로 계산","category":"검증"},{"id":"결정론적 안전 해석","x":897.2249387104927,"y":609.0210174495845,"z":-1096.4300375646096,"energy":1,"memo":"뜻: 정한 사고를 가정해 견디는지 계산","category":"검증"},{"id":"스트레스 테스트","x":442.1827533979482,"y":1038.765417987309,"z":-39.593763608520064,"energy":1,"memo":"뜻: 설계를 넘는 지진과 홍수도 가정해 점검","category":"검증"},{"id":"표준설계인가","x":1062.4724311598627,"y":1098.1788095432237,"z":-54.00840888191888,"energy":1,"memo":"뜻: 특정 부지와 별도로 설계를 먼저 심사","category":"검증"},{"id":"건설 허가","x":785.6014141007961,"y":1188.713965544683,"z":-22.82737314550985,"energy":1,"memo":"확인: 부지, 설계, 환경, 품질","category":"검증"},{"id":"운영 허가","x":604.8365619948793,"y":1270.1874423495349,"z":-926.8567151158874,"energy":1,"memo":"확인: 시험 결과, 인력, 비상 계획","category":"검증"},{"id":"원자력안전위원회","x":991.8083917761932,"y":1078.2819072064574,"z":-1045.5328138632915,"energy":1,"memo":"역할: 한국 원자력 안전 규제","category":"검증"},{"id":"미국 원자력규제위원회(NRC)","x":750.9170878735449,"y":1416.9575164224193,"z":-551.9520213367863,"energy":1,"memo":"역할: 미국 원전 심사와 허가","category":"검증"},{"id":"국제원자력기구(IAEA)","x":1125.889631606581,"y":794.778494767247,"z":-123.7255817299361,"energy":1,"memo":"역할: 안전 기준과 핵물질 감시","category":"검증"},{"id":"안전조치","x":1048.264549306705,"y":471.85204381061146,"z":-930.0480611200182,"energy":1,"memo":"뜻: 핵물질이 다른 곳에 쓰이지 않는지 확인","category":"검증"},{"id":"비파괴 검사","x":566.2503087591955,"y":253.5943115669661,"z":-872.8127873611087,"energy":1,"memo":"방법: 초음파, X선으로 용접 속 확인","category":"검증"},{"id":"재료 조사 시험","x":566.240309165864,"y":781.4694051682176,"z":-1098.4012063459772,"energy":1,"memo":"방법: 방사선을 받은 재료의 변화 확인","category":"검증"},{"id":"실증 실험","x":670.9872949192927,"y":406.832824849616,"z":-971.037740021711,"energy":1,"memo":"방법: 줄인 모형으로 냉각과 흐름 확인","category":"검증"},{"id":"환경 방사선 감시","x":587.539512310842,"y":1304.0972064942005,"z":-191.76716351927038,"energy":1,"memo":"방법: 주변 공기, 물, 토양 측정","category":"검증"},{"id":"사이버 보안 심사","x":731.589874606757,"y":912.0418063195302,"z":125.49875458059749,"energy":1,"memo":"확인: 제어망 분리, 접근 권한","category":"검증"},{"id":"비상 대응 훈련","x":325.733652221569,"y":1125.7755550611016,"z":-204.74237074076166,"energy":1,"memo":"참여: 발전소, 지방정부, 주민","category":"검증"},{"id":"정기 검사","x":543.6322640535149,"y":341.52622238941785,"z":-687.4396684006496,"energy":1,"memo":"확인: 운전 중 정해진 주기마다 설비 점검","category":"검증"},{"id":"경제성과 사업","x":1030.7286847385728,"y":1011.4965228783097,"z":352.6188634129969,"energy":2,"memo":"돈이 되는지 판단하는 항목. 투자 추천이 아님","category":"활용"},{"id":"발전 단가","x":1449.2369989236051,"y":1059.8155057567558,"z":778.3405646571484,"energy":1,"memo":"뜻: 수명 전체 비용을 생산한 전기로 나눈 값","category":"활용"},{"id":"킬로와트당 건설비","x":1259.1733934055808,"y":1036.8336607050926,"z":947.6887967479349,"energy":1,"memo":"계산: 건설비 ÷ 설비 용량\n용도: 원전끼리 비교","category":"활용"},{"id":"학습 효과","x":500.3211890460208,"y":1193.6109221562726,"z":487.50596678260314,"energy":1,"memo":"뜻: 반복해서 만들수록 비용이 줄어듦","category":"활용"},{"id":"장기 전력 계약","x":1007.2249830483846,"y":396.61074998221034,"z":316.8590234241775,"energy":1,"memo":"뜻: 오래 전기를 사겠다는 약속\n효과: 자금 조달에 도움","category":"활용"},{"id":"기술 라이선스","x":942.1285621216463,"y":1569.330278011389,"z":71.10391783785015,"energy":1,"memo":"수익: 설계 사용료와 지원 비용","category":"활용"},{"id":"제작 사업","x":1283.504648316208,"y":863.1714095228086,"z":-242.4147695117511,"energy":1,"memo":"예: 압력용기, 모듈, 증기발생기","category":"활용"},{"id":"정비 사업","x":387.98100618914293,"y":945.1184956094626,"z":329.7791697752105,"energy":1,"memo":"특징: 운전 기간 내내 필요\n과제: 방사선 작업","category":"활용"},{"id":"해체 비용","x":980.8181072743486,"y":1429.2044739468672,"z":802.8240066193953,"energy":1,"memo":"주의: 처음부터 적립해야 함","category":"활용"},{"id":"전력망 비용 절감","x":1327.0995007459485,"y":1348.346566153253,"z":-93.52293974547479,"energy":1,"memo":"뜻: 수요 가까이 지으면 송전선 부담 감소","category":"활용"},{"id":"열 판매","x":1487.6708809091251,"y":946.7775390854752,"z":-2.6857159234093366,"energy":1,"memo":"방법: 전기와 함께 증기 공급","category":"활용"},{"id":"탄소 가격","x":938.6646232599629,"y":1637.6049965218185,"z":355.74517431295743,"energy":1,"memo":"영향: 화석연료가 비싸지면 상대적으로 유리","category":"활용"},{"id":"연료비","x":885.376480915654,"y":1228.185918416341,"z":913.0911133132962,"energy":1,"memo":"특징: 전체 비용에서 비중이 비교적 작음","category":"활용"},{"id":"보험과 배상","x":1021.4512255417492,"y":1390.4196184019047,"z":-150.37262807201336,"energy":1,"memo":"내용: 사고 때 배상 한도와 책임\n확인: 나라별 법","category":"활용"},{"id":"천연가스와 비교","x":1009.9700093533763,"y":812.1241516386309,"z":1037.2499076336221,"energy":1,"memo":"가스: 빨리 짓고 연료비 변동\n원전: 오래 짓고 연료비 안정","category":"활용"},{"id":"재생에너지와 비교","x":1229.6888320781404,"y":1562.4696647732192,"z":624.7348871618574,"energy":1,"memo":"재생: 짓기 빠르고 변동\n원전: 일정하고 오래 걸림","category":"활용"},{"id":"대형 원전과 비교","x":1011.3647002393172,"y":1022.911982004632,"z":-282.1377017638299,"energy":1,"memo":"대형: 단가 유리 가능\nSMR: 투자 규모와 입지 유리","category":"활용"},{"id":"민관 합동 투자","x":783.7697978085691,"y":969.0580787910689,"z":-192.67588443586726,"energy":1,"memo":"방법: 정부와 기업이 위험을 나눔","category":"활용"},{"id":"투자 과열","x":1233.1150820658306,"y":416.2901398895933,"z":593.331639319359,"energy":1,"memo":"주의: 매출 전 회사는 기대만으로 주가가 크게 움직임","category":"활용"},{"id":"지역 지원금","x":704.5552835017186,"y":870.6686202383702,"z":861.8193376679993,"energy":1,"memo":"용도: 도로, 일자리, 복지\n과제: 투명한 사용","category":"활용"},{"id":"활용 분야","x":1603.3037479916366,"y":653.1908267292798,"z":-425.3624644310065,"energy":2,"memo":"전기와 열을 어디에 쓰나","category":"활용"},{"id":"데이터센터 전력","x":1473.3315018223032,"y":1161.577905695693,"z":-713.6974077610075,"energy":1,"memo":"이유: 24시간 일정한 전기\n주의: 가동 시점이 필요한 때보다 늦을 수 있음","category":"활용"},{"id":"석탄발전소 대체","x":1635.9227780559374,"y":933.780875290546,"z":192.36474814546727,"energy":1,"memo":"장점: 송전망과 인력 재활용","category":"활용"},{"id":"공정열 공급","x":1537.0353293855414,"y":290.5943387317097,"z":57.70959038186519,"energy":1,"memo":"대상: 화학, 제철, 정유 공장","category":"활용"},{"id":"수소 생산","x":1764.1565820068088,"y":132.207055694611,"z":-790.7996738833249,"energy":1,"memo":"방법: 전기분해 또는 고온 열 이용","category":"활용"},{"id":"해수 담수화","x":1462.3448214083778,"y":893.0061216239482,"z":-1001.3398311062327,"energy":1,"memo":"방법: 원전의 열이나 전기로 바닷물을 민물로 바꿈","category":"활용"},{"id":"지역난방","x":1294.7921280690227,"y":1094.0640583220597,"z":-596.1328363017926,"energy":1,"memo":"방법: 남는 열을 건물에 공급","category":"활용"},{"id":"오지 전력","x":2115.2343356129013,"y":718.6067954998797,"z":-189.43018544009254,"energy":1,"memo":"예: 섬, 광산, 극지방\n비교: 경유 발전","category":"활용"},{"id":"해양 활용","x":2051.6858728767647,"y":317.13417934072794,"z":-400.02631720046185,"energy":1,"memo":"예: 부유식 발전, 선박 추진\n과제: 항만 허가","category":"활용"},{"id":"신흥국 전력","x":1530.494446684486,"y":497.1934339656433,"z":267.76060481088354,"energy":1,"memo":"조건: 규제기관과 전문 인력 양성","category":"활용"},{"id":"재생에너지 보완","x":1600.1964453079866,"y":1218.9418631036317,"z":-221.16428810865497,"energy":1,"memo":"방법: 바람과 햇빛이 적을 때 전기 보충","category":"활용"},{"id":"군 기지 전력","x":1468.5363818080823,"y":190.25237141752194,"z":-775.6554058776535,"energy":1,"memo":"이유: 외부 전력망이 끊겨도 운영","category":"활용"},{"id":"반도체 공장 전력","x":1788.4043420459288,"y":983.3808733116354,"z":-922.6160935783865,"energy":1,"memo":"이유: 순간 정전도 큰 손실\n확인: 연결 방식과 요금","category":"활용"},{"id":"제철소 활용","x":1982.2368950347325,"y":623.1249235260124,"z":-955.638337238018,"energy":1,"memo":"방법: 수소와 전기로 탄소 감축","category":"활용"},{"id":"해양 플랫폼","x":1951.8384368800723,"y":850.0080542817941,"z":20.752919043437526,"energy":1,"memo":"예: 바다 위 데이터센터나 생산 시설 구상","category":"활용"},{"id":"의료용 동위원소","x":1932.3560173720966,"y":562.7920115011955,"z":133.44152790149107,"energy":1,"memo":"용도: 암 진단과 치료","category":"활용"},{"id":"달 기지 전력","x":1612.5385885179587,"y":320.220634380864,"z":-996.3913410754764,"energy":1,"memo":"이유: 긴 밤 동안 태양광 사용이 어려움","category":"활용"},{"id":"계통 안정","x":1918.8618459910751,"y":1126.6234239457322,"z":-166.90359328890403,"energy":1,"memo":"효과: 큰 회전 기계가 전력망 흔들림을 줄임","category":"활용"},{"id":"수소 환원 공정","x":1408.681909024659,"y":608.0321683154843,"z":-1046.6456980316668,"energy":1,"memo":"뜻: 석탄 대신 수소로 철을 만드는 방식","category":"활용"},{"id":"전기 소비 증가 대응","x":2058.3033523925656,"y":1072.682714500946,"z":-610.131095404318,"energy":1,"memo":"배경: AI, 전기차, 냉난방 전기화","category":"활용"},{"id":"기업과 노형","x":1848.6522687551414,"y":551.9285509486708,"z":-17.42433312085106,"energy":2,"memo":"개발 회사. 진행 상황은 최신 발표 확인","category":"조직"},{"id":"뉴스케일파워","x":2448.4443188884807,"y":540.2500146208232,"z":172.3934414392468,"energy":1,"memo":"노형: 경수로형\n의미: 미국에서 처음 설계 심사를 통과한 SMR","category":"조직"},{"id":"GE 버노바 히타치","x":2431.1186860302705,"y":309.7663641746076,"z":-138.10551561630407,"energy":1,"memo":"노형: BWRX-300\n현장: 캐나다 달링턴 건설 추진","category":"조직"},{"id":"테라파워","x":1701.4808623270749,"y":-29.044676451598534,"z":220.66060091689658,"energy":1,"memo":"노형: 소듐냉각고속로 나트륨\n현장: 미국 와이오밍","category":"조직"},{"id":"엑스에너지","x":1666.7714502194772,"y":331.4871329371255,"z":-557.1118216100399,"energy":1,"memo":"노형: 고온가스로 Xe-100\n협력: 아마존 등","category":"조직"},{"id":"카이로스파워","x":1830.5903909354531,"y":5.417270424161842,"z":-328.2083967863759,"energy":1,"memo":"노형: 용융염 냉각\n협력: 구글 전력 계약","category":"조직"},{"id":"오클로","x":1747.0014377463156,"y":701.1369437097133,"z":573.3662991274093,"energy":1,"memo":"노형: 금속 연료 고속로\n주의: 상업 매출 전 단계인지 확인","category":"조직"},{"id":"홀텍","x":2409.358338512261,"y":745.8416946652253,"z":-207.86949800489177,"energy":1,"memo":"노형: 경수로형 SMR-300","category":"조직"},{"id":"웨스팅하우스","x":2164.7715240892994,"y":373.41117266892195,"z":-592.772669951596,"energy":1,"memo":"노형: AP300, 초소형 이빈치","category":"조직"},{"id":"롤스로이스 SMR","x":1783.2567052871366,"y":614.6635545603214,"z":-643.5823013456217,"energy":1,"memo":"특징: 영국 개발\n규모: 470MW급으로 일반 정의보다 큼","category":"조직"},{"id":"로사톰","x":1982.4226073040923,"y":634.1275826646917,"z":595.0878329479032,"energy":1,"memo":"특징: 러시아 국영, 부유식 원전 운영","category":"조직"},{"id":"중국 링롱원","x":2218.4714438923997,"y":716.4179731995731,"z":-488.0024889289493,"energy":1,"memo":"노형: ACP100\n위치: 하이난\n확인: 상업 운전 상태","category":"조직"},{"id":"한국형 i-SMR","x":1642.4794543753135,"y":1012.9360005896139,"z":-326.5921674133292,"energy":1,"memo":"규모: 170MW급 모듈\n목표: 표준설계인가와 수출","category":"조직"},{"id":"SMART 원자로","x":1398.1808741088907,"y":728.7614326682775,"z":261.4011190410654,"energy":1,"memo":"의미: 한국이 2012년 표준설계인가를 받은 일체형 원자로","category":"조직"},{"id":"두산에너빌리티","x":1822.9120063074079,"y":857.3647228352577,"z":-517.560793776992,"energy":1,"memo":"역할: SMR 주요 기기 제작","category":"조직"},{"id":"한국수력원자력","x":2163.6727605555893,"y":1114.1873711646429,"z":-10.357540718730805,"energy":1,"memo":"역할: 원전 운영과 i-SMR 사업 참여","category":"조직"},{"id":"한국원자력연구원","x":1853.4676863175744,"y":1004.2386686119013,"z":498.94328439221835,"energy":1,"memo":"역할: 노형과 안전 연구","category":"조직"},{"id":"삼성물산","x":1527.139510199809,"y":373.3012066835362,"z":526.9273823972427,"energy":1,"memo":"역할: 해외 SMR 사업 협력","category":"조직"},{"id":"현대건설","x":2327.573234028718,"y":754.526615289123,"z":371.7129000531201,"energy":1,"memo":"역할: 홀텍 등과 협력","category":"조직"},{"id":"HD한국조선해양","x":2114.131586497445,"y":927.5098129236509,"z":381.61163990736213,"energy":1,"memo":"역할: 선박용 원자로와 제작 연구","category":"조직"},{"id":"정책과 사회","x":1306.3264953979328,"y":1117.7483358029344,"z":-174.4837461834941,"energy":2,"memo":"나라의 선택과 국민 합의","category":"조직"},{"id":"탄소중립","x":1053.5168726491484,"y":1714.0201173467472,"z":-248.71785111601378,"energy":1,"memo":"뜻: 배출한 만큼 흡수해 순배출을 0으로 만듦","category":"조직"},{"id":"에너지 안보","x":1346.468651333707,"y":659.3101966568825,"z":-625.2566526023301,"energy":1,"memo":"뜻: 필요한 에너지를 안정적으로 얻는 것","category":"조직"},{"id":"전원 믹스","x":1654.632744584724,"y":1262.4314034921435,"z":359.5584053931503,"energy":1,"memo":"뜻: 원전, 재생에너지, 가스 등의 비율","category":"조직"},{"id":"한국 전력수급기본계획","x":1813.933413513803,"y":1406.4142502185196,"z":105.2018577397463,"energy":1,"memo":"내용: SMR 반영 여부와 시기\n확인: 최신 계획","category":"조직"},{"id":"SMR 특별법 논의","x":989.2884847313585,"y":895.8884753040188,"z":-678.21175437069,"energy":1,"memo":"내용: 개발과 지원 체계\n확인: 통과와 시행 상태","category":"조직"},{"id":"미국 원전 확대 정책","x":1192.2235930786715,"y":1291.3877336509797,"z":368.8415265409632,"energy":1,"memo":"방향: 심사 단축과 연료 생산 확대","category":"조직"},{"id":"유럽 녹색 분류체계","x":882.8450224314391,"y":1064.5159525833947,"z":-620.8651107634944,"energy":1,"memo":"내용: 조건을 갖춘 원전을 친환경 투자에 포함","category":"조직"},{"id":"원전 확대 약속","x":1579.8302013757143,"y":1598.7661564398875,"z":-464.73795191982214,"energy":1,"memo":"내용: 2050년까지 원전 용량을 3배로 늘리자는 여러 나라의 선언","category":"조직"},{"id":"한미 원자력 협정","x":1165.5079200264427,"y":661.8098502541598,"z":-661.2676666649659,"energy":1,"memo":"쟁점: 농축과 재처리, 수출 통제","category":"조직"},{"id":"수출 통제","x":1485.9868206816282,"y":1484.9038822867476,"z":299.3296731822987,"energy":1,"memo":"뜻: 원자력 기술 이전에 정부 허가가 필요","category":"조직"},{"id":"지식재산권 분쟁","x":1025.5149497492525,"y":1501.110620848572,"z":-547.2179540139243,"energy":1,"memo":"쟁점: 설계의 원천 기술","category":"조직"},{"id":"사회적 합의","x":1320.938818904029,"y":1476.2411102342578,"z":-671.3847764772697,"energy":1,"memo":"필요: 위험, 비용, 이익을 함께 공개","category":"조직"},{"id":"환경 단체 의견","x":1336.7348301205761,"y":1714.3769201587181,"z":57.66906527140876,"energy":1,"memo":"주장: 비용과 폐기물 문제, 재생에너지 우선","category":"조직"},{"id":"산업계 의견","x":1823.098175801447,"y":1376.565043022939,"z":-476.4835803281629,"energy":1,"memo":"주장: 안정적이고 탄소가 적은 전기 필요","category":"조직"},{"id":"미래 세대 부담","x":1620.782419098139,"y":597.7274121169121,"z":-226.36610459252478,"energy":1,"memo":"쟁점: 오래가는 폐기물 책임","category":"조직"},{"id":"투표와 주민 동의","x":1605.879433383902,"y":1654.6414086199934,"z":-148.50370048115641,"energy":1,"memo":"방법: 지역이 직접 결정에 참여","category":"조직"},{"id":"안전 문화","x":874.6442361868418,"y":1237.914735690059,"z":285.58068015003244,"energy":1,"memo":"뜻: 일정과 돈보다 안전을 먼저 두는 조직 습관","category":"조직"},{"id":"전문 인력 양성","x":1269.3162611464954,"y":828.5325029587245,"z":390.6104017472096,"energy":1,"memo":"분야: 설계, 용접, 운전, 규제","category":"조직"},{"id":"가짜 정보 대응","x":1296.1348524285363,"y":1111.0001423081853,"z":418.8147792965998,"energy":1,"memo":"방법: 단위와 출처를 함께 설명","category":"조직"},{"id":"제작과 기구설계","x":463.3423055818364,"y":-286.6859609614411,"z":-166.18454249124184,"energy":2,"memo":"금속 부품을 만들고 검사하는 관점","category":"설비"},{"id":"두꺼운 판 용접","x":691.0499571989267,"y":-302.29073914040345,"z":-766.8251553213161,"energy":1,"memo":"과제: 변형과 균열\n방법: 예열과 순서 관리","category":"설비"},{"id":"전자빔 용접","x":448.054004318586,"y":-752.8048461389286,"z":304.20393330472695,"energy":1,"memo":"장점: 두꺼운 부품을 빠르게\n과제: 규격 인증","category":"설비"},{"id":"분말 열간 등방압 성형","x":245.89795830749182,"y":-448.0064779066586,"z":-674.3703788188609,"energy":1,"memo":"뜻: 금속 가루를 고온·고압으로 굳힘\n기대: 단조품 대체","category":"설비"},{"id":"3D 프린팅 부품","x":-129.1895239520371,"y":-441.70627779338815,"z":-297.08954516857114,"energy":1,"memo":"용도: 복잡한 소형 부품\n과제: 재질 검증","category":"설비"},{"id":"고온 크리프","x":922.9285799220205,"y":-546.5222741627034,"z":-395.6682013664895,"energy":1,"memo":"뜻: 높은 온도에서 오래 힘을 받으면 천천히 늘어남","category":"설비"},{"id":"피로 균열","x":9.95761826072828,"y":-628.803081787274,"z":-195.13977349492023,"energy":1,"memo":"이유: 온도와 압력이 되풀이해 바뀜","category":"설비"},{"id":"열팽창 설계","x":533.6797313518365,"y":-862.6793177037711,"z":-59.74747258551783,"energy":1,"memo":"방법: 늘어날 여유와 미끄럼 지지","category":"설비"},{"id":"볼트 체결 관리","x":-16.002733857079736,"y":-484.14150153152144,"z":318.1207844440148,"energy":1,"memo":"확인: 조임 힘, 순서, 재점검","category":"설비"},{"id":"실링 부품","x":498.3119370468323,"y":128.05168801229377,"z":-563.694512577524,"energy":1,"memo":"확인: 온도, 방사선, 수명","category":"설비"},{"id":"운송 크기 제한","x":520.6417903412694,"y":-589.7187063762534,"z":478.9370344743322,"energy":1,"memo":"확인: 도로 폭, 다리 하중, 배 운송","category":"설비"},{"id":"인양 구조","x":119.1453412433407,"y":-761.0560220656564,"z":84.73552368986338,"energy":1,"memo":"확인: 무게중심과 들기 고리","category":"설비"},{"id":"정비 공간","x":253.25670304717843,"y":268.09529303779107,"z":132.16596016734835,"energy":1,"memo":"확인: 공구와 로봇이 들어갈 자리","category":"설비"},{"id":"원격 정비 로봇","x":187.4142035963474,"y":-79.29747281770803,"z":-646.8229042778459,"energy":1,"memo":"효과: 작업자 방사선 노출 감소","category":"설비"},{"id":"부품 이력 관리","x":32.00245839770447,"y":-410.21403970352156,"z":-613.4025355164589,"energy":1,"memo":"내용: 재질, 용접자, 검사 결과를 끝까지 추적","category":"설비"},{"id":"품질 보증","x":316.7191908676321,"y":-844.1833833881723,"z":-314.4143689262783,"energy":1,"memo":"뜻: 정한 절차대로 만들었음을 기록으로 증명","category":"설비"},{"id":"시험성적서 위조 방지","x":551.0150132782572,"y":-526.2878348160548,"z":-742.4053629434704,"energy":1,"memo":"방법: 원본 대조와 제3자 확인","category":"설비"},{"id":"진동 해석","x":518.9099500295998,"y":-717.2996711272185,"z":-476.78627837564767,"energy":1,"memo":"용도: 흐르는 물이 관을 떨게 하는지 확인","category":"설비"},{"id":"축소 모형 시험","x":442.6690816413782,"y":-141.12678122893772,"z":-857.1319247433165,"energy":1,"memo":"방법: 작은 모형으로 흐름과 조립 확인","category":"설비"},{"id":"과거 사고와 교훈","x":427.7989790643839,"y":1056.5411444234346,"z":164.91780961611033,"energy":2,"memo":"원전 역사에서 배울 점","category":"검증"},{"id":"스리마일섬 사고","x":-129.72068336921814,"y":929.7172951178644,"z":-22.538852745833392,"energy":1,"memo":"시기: 1979년 미국\n내용: 밸브 고장과 잘못된 판단으로 노심 일부 손상","category":"검증"},{"id":"체르노빌 사고","x":90.24560006968173,"y":976.6313257910336,"z":728.4561781657085,"energy":1,"memo":"시기: 1986년 구소련\n내용: 위험한 시험과 설계 약점으로 폭발","category":"검증"},{"id":"후쿠시마 사고","x":-158.98719573174031,"y":1011.2099607670037,"z":346.6964889462121,"energy":1,"memo":"시기: 2011년 일본\n내용: 지진해일로 전원이 끊겨 냉각 실패","category":"검증"},{"id":"국제 사고 등급(INES)","x":52.52929580820314,"y":1500.4111903696578,"z":33.910403442666095,"energy":1,"memo":"뜻: 원자력 사건의 심각도를 0~7로 나눔","category":"검증"},{"id":"이동형 발전차","x":-22.626169644789126,"y":1294.9320921067551,"z":269.44557533522874,"energy":1,"memo":"교훈: 고정 설비가 침수돼도 쓸 전원 준비","category":"검증"},{"id":"방수문","x":377.08580753064973,"y":1179.324103698231,"z":803.3978175490083,"energy":1,"memo":"교훈: 비상 전원실 침수 방지","category":"검증"},{"id":"수소 제거 장치","x":821.2821865402586,"y":1019.7551302055982,"z":634.9729859729695,"energy":1,"memo":"역할: 전기 없이 수소를 줄임","category":"검증"},{"id":"여과 배기 설비","x":510.27488902110116,"y":1170.8810872993565,"z":-454.44324875076165,"energy":1,"memo":"역할: 압력을 빼면서 방사성 물질을 거름","category":"검증"},{"id":"주민 대피 계획","x":352.3764949091801,"y":1625.825569973019,"z":166.88035194381152,"energy":1,"memo":"확인: 경로, 교통, 노약자, 보호소","category":"검증"},{"id":"갑상선 방호약","x":66.24879925886582,"y":639.2890267432878,"z":158.5084638028984,"energy":1,"memo":"주의: 정부 안내가 있을 때만 정해진 대로 복용","category":"검증"},{"id":"오염수 처리","x":437.5980817431785,"y":883.7385311546025,"z":825.885251343613,"energy":1,"memo":"방법: 물질 제거, 측정, 관리\n쟁점: 방류와 신뢰","category":"검증"},{"id":"환경 복원","x":621.6410333446142,"y":1541.9222978224457,"z":388.66455758439787,"energy":1,"memo":"방법: 오염된 흙 제거와 장기 관찰","category":"검증"},{"id":"해체 경험","x":426.19238529566906,"y":1484.129634884645,"z":626.8327063187661,"energy":1,"memo":"교훈: 처음부터 해체하기 쉽게 설계","category":"검증"},{"id":"보글 원전 교훈","x":-5.14377332022849,"y":1082.4852095823992,"z":-311.9674550501632,"energy":1,"memo":"내용: 미국 신규 대형 원전의 비용과 일정 초과","category":"검증"},{"id":"바라카 원전 경험","x":44.87809998559078,"y":1306.341859929017,"z":572.179587595878,"energy":1,"memo":"내용: 한국이 아랍에미리트에 지은 원전 4기","category":"검증"},{"id":"사고 정보 공유","x":564.1673575358063,"y":1627.622571769545,"z":-71.71623156192051,"energy":1,"memo":"방법: 세계 운영사가 고장 사례를 나눔","category":"검증"},{"id":"작은 이상 징후","x":405.68229388312403,"y":930.3374129132233,"z":-471.2572268731733,"energy":1,"memo":"교훈: 사소한 고장 기록이 큰 사고의 신호일 수 있음","category":"검증"},{"id":"설계 기준 초과 사고","x":234.44424525430756,"y":1497.195033891711,"z":-325.82523555398546,"energy":1,"memo":"뜻: 처음 가정보다 큰 사고","category":"검증"},{"id":"운전 절차 개선","x":-149.32864739110755,"y":1172.8166757515219,"z":-10.27076803385815,"energy":1,"memo":"방법: 원인을 몰라도 증상별로 대응하는 절차","category":"검증"}],"links":[{"source":"소형모듈원전(SMR)","target":"원자력 기본 개념","weight":2.5,"label":"분야"},{"source":"원자력 기본 개념","target":"원자력 발전","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"핵분열","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"핵융합","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"연쇄 반응","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"임계","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"중성자","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"감속재","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"냉각재","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"제어봉","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"방사선","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"방사능","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"반감기","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"시버트","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"잔열","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"가압경수로","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"비등경수로","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"대형 원전","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"이용률","weight":1.5,"label":"포함"},{"source":"원자력 기본 개념","target":"열효율","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"SMR의 특징","weight":2.5,"label":"분야"},{"source":"SMR의 특징","target":"SMR의 정의","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"모듈화","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"공장 제작","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"일체형 설계","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"단계별 증설","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"작은 부지","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"출력 조절","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"피동 안전","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"지하 설치","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"긴 연료 교체 주기","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"비상계획구역 축소","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"다목적 이용","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"표준 설계","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"짧은 공기 기대","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"초소형 원자로","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"부유식 원전","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"다중 모듈 운전","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"적은 방사성 물질","weight":1.5,"label":"포함"},{"source":"SMR의 특징","target":"수출 상품성","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"원자로 종류","weight":2.5,"label":"분야"},{"source":"원자로 종류","target":"가압경수로형 SMR","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"비등경수로형 SMR","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"소듐냉각고속로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"고온가스로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"용융염 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"납냉각고속로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"히트파이프 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"고속로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"열중성자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"4세대 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"비경수형 SMR","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"페블베드","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"토륨 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"초임계 이산화탄소 발전","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"가속기 구동 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"선박용 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"연구용 원자로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"중수로","weight":1.5,"label":"포함"},{"source":"원자로 종류","target":"우주용 원자로","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"주요 설비","weight":2.5,"label":"분야"},{"source":"주요 설비","target":"원자로 압력용기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"노심","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"증기발생기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"나선형 증기발생기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"가압기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"냉각재 펌프","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"격납용기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"터빈","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"발전기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"복수기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"제어실","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"디지털 계측제어","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"비상 냉각 설비","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"열교환기","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"밸브","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"배관 지지대","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"차폐체","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"모듈 연결부","weight":1.5,"label":"포함"},{"source":"주요 설비","target":"사용후핵연료 저장조","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"핵연료","weight":2.5,"label":"분야"},{"source":"핵연료","target":"우라늄","weight":1.5,"label":"포함"},{"source":"핵연료","target":"농축","weight":1.5,"label":"포함"},{"source":"핵연료","target":"저농축 우라늄","weight":1.5,"label":"포함"},{"source":"핵연료","target":"HALEU","weight":1.5,"label":"포함"},{"source":"핵연료","target":"핵연료 펠릿","weight":1.5,"label":"포함"},{"source":"핵연료","target":"연료봉","weight":1.5,"label":"포함"},{"source":"핵연료","target":"지르코늄 피복관","weight":1.5,"label":"포함"},{"source":"핵연료","target":"사고저항성 연료","weight":1.5,"label":"포함"},{"source":"핵연료","target":"TRISO 연료","weight":1.5,"label":"포함"},{"source":"핵연료","target":"금속 연료","weight":1.5,"label":"포함"},{"source":"핵연료","target":"용융염 연료","weight":1.5,"label":"포함"},{"source":"핵연료","target":"연료 교체","weight":1.5,"label":"포함"},{"source":"핵연료","target":"연소도","weight":1.5,"label":"포함"},{"source":"핵연료","target":"사용후핵연료","weight":1.5,"label":"포함"},{"source":"핵연료","target":"건식 저장","weight":1.5,"label":"포함"},{"source":"핵연료","target":"심층 처분","weight":1.5,"label":"포함"},{"source":"핵연료","target":"재처리","weight":1.5,"label":"포함"},{"source":"핵연료","target":"파이로프로세싱","weight":1.5,"label":"포함"},{"source":"핵연료","target":"연료 공급망","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"문제와 쟁점","weight":2.5,"label":"분야"},{"source":"문제와 쟁점","target":"높은 건설비","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"현장 공사 지연","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"첫 호기 위험","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"초기 투자 부담","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"노심 과열","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"방사성 물질 유출","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"방사선 피폭","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"수소 폭발","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"소듐 화재","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"관 균열","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"재료 부식","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"저장 공간 포화","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"폐기물 처분 지연","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"주민 불안","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"연료 공급 부족","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"핵확산 우려","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"해킹 위협","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"인허가 지연","weight":1.5,"label":"포함"},{"source":"문제와 쟁점","target":"사업 취소","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"문제 원인","weight":2.5,"label":"분야"},{"source":"문제 원인","target":"규모의 경제 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"주문 물량 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"설계 미완성 착공","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"금리 상승","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"대형 단조품","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"숙련 인력 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"규제 기준 부족","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"국가별 규제 차이","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"전원 상실","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"대형 배관 파단","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"밸브 고장","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"인적 실수","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"외부 충돌","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"조립 오차","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"냉각재 불순물","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"농축 시설 집중","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"처분장 부재","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"일방적 소통","weight":1.5,"label":"포함"},{"source":"문제 원인","target":"비용 추정 낙관","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"개선 대책","weight":2.5,"label":"분야"},{"source":"개선 대책","target":"반복 건설","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"공동 구매","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"설계 완료 후 착공","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"정부 금융 지원","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"장비 선발주","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"용접 자동화","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"사전 심사 제도","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"국제 공동 심사","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"자연 순환 냉각","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"다중 방벽","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"밸브 이중화","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"운전원 훈련","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"내진 설계","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"사전 조립 시험","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"냉각재 정화","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"농축 시설 확대","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"처분장 부지 공모","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"정보 공개","weight":1.5,"label":"포함"},{"source":"개선 대책","target":"독립 비용 검토","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"안전 확인과 규제","weight":2.5,"label":"분야"},{"source":"안전 확인과 규제","target":"심층 방어","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"비상 정지","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"확률론적 안전성 평가","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"결정론적 안전 해석","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"스트레스 테스트","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"표준설계인가","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"건설 허가","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"운영 허가","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"원자력안전위원회","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"미국 원자력규제위원회(NRC)","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"국제원자력기구(IAEA)","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"안전조치","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"비파괴 검사","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"재료 조사 시험","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"실증 실험","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"환경 방사선 감시","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"사이버 보안 심사","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"비상 대응 훈련","weight":1.5,"label":"포함"},{"source":"안전 확인과 규제","target":"정기 검사","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"경제성과 사업","weight":2.5,"label":"분야"},{"source":"경제성과 사업","target":"발전 단가","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"킬로와트당 건설비","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"학습 효과","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"장기 전력 계약","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"기술 라이선스","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"제작 사업","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"정비 사업","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"해체 비용","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"전력망 비용 절감","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"열 판매","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"탄소 가격","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"연료비","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"보험과 배상","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"천연가스와 비교","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"재생에너지와 비교","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"대형 원전과 비교","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"민관 합동 투자","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"투자 과열","weight":1.5,"label":"포함"},{"source":"경제성과 사업","target":"지역 지원금","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"활용 분야","weight":2.5,"label":"분야"},{"source":"활용 분야","target":"데이터센터 전력","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"석탄발전소 대체","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"공정열 공급","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"수소 생산","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"해수 담수화","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"지역난방","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"오지 전력","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"해양 활용","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"신흥국 전력","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"재생에너지 보완","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"군 기지 전력","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"반도체 공장 전력","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"제철소 활용","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"해양 플랫폼","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"의료용 동위원소","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"달 기지 전력","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"계통 안정","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"수소 환원 공정","weight":1.5,"label":"포함"},{"source":"활용 분야","target":"전기 소비 증가 대응","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"기업과 노형","weight":2.5,"label":"분야"},{"source":"기업과 노형","target":"뉴스케일파워","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"GE 버노바 히타치","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"테라파워","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"엑스에너지","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"카이로스파워","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"오클로","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"홀텍","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"웨스팅하우스","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"롤스로이스 SMR","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"로사톰","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"중국 링롱원","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"한국형 i-SMR","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"SMART 원자로","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"두산에너빌리티","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"한국수력원자력","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"한국원자력연구원","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"삼성물산","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"현대건설","weight":1.5,"label":"포함"},{"source":"기업과 노형","target":"HD한국조선해양","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"정책과 사회","weight":2.5,"label":"분야"},{"source":"정책과 사회","target":"탄소중립","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"에너지 안보","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"전원 믹스","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"한국 전력수급기본계획","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"SMR 특별법 논의","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"미국 원전 확대 정책","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"유럽 녹색 분류체계","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"원전 확대 약속","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"한미 원자력 협정","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"수출 통제","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"지식재산권 분쟁","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"사회적 합의","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"환경 단체 의견","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"산업계 의견","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"미래 세대 부담","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"투표와 주민 동의","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"안전 문화","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"전문 인력 양성","weight":1.5,"label":"포함"},{"source":"정책과 사회","target":"가짜 정보 대응","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"제작과 기구설계","weight":2.5,"label":"분야"},{"source":"제작과 기구설계","target":"두꺼운 판 용접","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"전자빔 용접","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"분말 열간 등방압 성형","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"3D 프린팅 부품","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"고온 크리프","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"피로 균열","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"열팽창 설계","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"볼트 체결 관리","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"실링 부품","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"운송 크기 제한","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"인양 구조","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"정비 공간","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"원격 정비 로봇","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"부품 이력 관리","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"품질 보증","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"시험성적서 위조 방지","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"진동 해석","weight":1.5,"label":"포함"},{"source":"제작과 기구설계","target":"축소 모형 시험","weight":1.5,"label":"포함"},{"source":"소형모듈원전(SMR)","target":"과거 사고와 교훈","weight":2.5,"label":"분야"},{"source":"과거 사고와 교훈","target":"스리마일섬 사고","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"체르노빌 사고","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"후쿠시마 사고","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"국제 사고 등급(INES)","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"이동형 발전차","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"방수문","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"수소 제거 장치","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"여과 배기 설비","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"주민 대피 계획","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"갑상선 방호약","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"오염수 처리","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"환경 복원","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"해체 경험","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"보글 원전 교훈","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"바라카 원전 경험","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"사고 정보 공유","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"작은 이상 징후","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"설계 기준 초과 사고","weight":1.5,"label":"포함"},{"source":"과거 사고와 교훈","target":"운전 절차 개선","weight":1.5,"label":"포함"},{"source":"핵융합","target":"핵분열","weight":0.8,"label":"비교"},{"source":"임계","target":"연쇄 반응","weight":0.8,"label":"영향"},{"source":"제어봉","target":"비상 정지","weight":0.8,"label":"활용"},{"source":"방사능","target":"방사선","weight":0.8,"label":"비교"},{"source":"반감기","target":"사용후핵연료","weight":0.8,"label":"영향"},{"source":"시버트","target":"방사선 피폭","weight":0.8,"label":"검증"},{"source":"잔열","target":"노심 과열","weight":0.8,"label":"영향"},{"source":"가압경수로","target":"가압경수로형 SMR","weight":0.8,"label":"활용"},{"source":"비등경수로","target":"비등경수로형 SMR","weight":0.8,"label":"활용"},{"source":"대형 원전","target":"SMR의 정의","weight":0.8,"label":"비교"},{"source":"이용률","target":"발전 단가","weight":0.8,"label":"영향"},{"source":"열효율","target":"고온가스로","weight":0.8,"label":"영향"},{"source":"모듈화","target":"현장 공사 지연","weight":0.8,"label":"해결책"},{"source":"공장 제작","target":"규모의 경제 부족","weight":0.8,"label":"해결책"},{"source":"일체형 설계","target":"대형 배관 파단","weight":0.8,"label":"해결책"},{"source":"단계별 증설","target":"초기 투자 부담","weight":0.8,"label":"해결책"},{"source":"작은 부지","target":"석탄발전소 대체","weight":0.8,"label":"활용"},{"source":"출력 조절","target":"재생에너지 보완","weight":0.8,"label":"활용"},{"source":"피동 안전","target":"전원 상실","weight":0.8,"label":"해결책"},{"source":"지하 설치","target":"외부 충돌","weight":0.8,"label":"해결책"},{"source":"비상계획구역 축소","target":"주민 불안","weight":0.8,"label":"영향"},{"source":"다목적 이용","target":"공정열 공급","weight":0.8,"label":"활용"},{"source":"표준 설계","target":"국가별 규제 차이","weight":0.8,"label":"영향"},{"source":"짧은 공기 기대","target":"첫 호기 위험","weight":0.8,"label":"비교"},{"source":"초소형 원자로","target":"오지 전력","weight":0.8,"label":"활용"},{"source":"부유식 원전","target":"해양 활용","weight":0.8,"label":"활용"},{"source":"다중 모듈 운전","target":"인적 실수","weight":0.8,"label":"영향"},{"source":"적은 방사성 물질","target":"방사성 물질 유출","weight":0.8,"label":"영향"},{"source":"수출 상품성","target":"신흥국 전력","weight":0.8,"label":"활용"},{"source":"소듐냉각고속로","target":"소듐 화재","weight":0.8,"label":"영향"},{"source":"고온가스로","target":"공정열 공급","weight":0.8,"label":"활용"},{"source":"용융염 원자로","target":"재료 부식","weight":0.8,"label":"영향"},{"source":"납냉각고속로","target":"재료 부식","weight":0.8,"label":"영향"},{"source":"히트파이프 원자로","target":"초소형 원자로","weight":0.8,"label":"활용"},{"source":"열중성자로","target":"고속로","weight":0.8,"label":"비교"},{"source":"비경수형 SMR","target":"규제 기준 부족","weight":0.8,"label":"영향"},{"source":"페블베드","target":"TRISO 연료","weight":0.8,"label":"활용"},{"source":"초임계 이산화탄소 발전","target":"열효율","weight":0.8,"label":"영향"},{"source":"선박용 원자로","target":"해양 활용","weight":0.8,"label":"활용"},{"source":"우주용 원자로","target":"히트파이프 원자로","weight":0.8,"label":"활용"},{"source":"원자로 압력용기","target":"대형 단조품","weight":0.8,"label":"영향"},{"source":"증기발생기","target":"관 균열","weight":0.8,"label":"영향"},{"source":"나선형 증기발생기","target":"일체형 설계","weight":0.8,"label":"활용"},{"source":"냉각재 펌프","target":"전원 상실","weight":0.8,"label":"영향"},{"source":"격납용기","target":"방사성 물질 유출","weight":0.8,"label":"해결책"},{"source":"제어실","target":"다중 모듈 운전","weight":0.8,"label":"활용"},{"source":"디지털 계측제어","target":"해킹 위협","weight":0.8,"label":"영향"},{"source":"비상 냉각 설비","target":"노심 과열","weight":0.8,"label":"해결책"},{"source":"열교환기","target":"관 균열","weight":0.8,"label":"영향"},{"source":"밸브","target":"밸브 고장","weight":0.8,"label":"영향"},{"source":"배관 지지대","target":"내진 설계","weight":0.8,"label":"활용"},{"source":"차폐체","target":"방사선 피폭","weight":0.8,"label":"해결책"},{"source":"모듈 연결부","target":"조립 오차","weight":0.8,"label":"영향"},{"source":"사용후핵연료 저장조","target":"사용후핵연료","weight":0.8,"label":"활용"},{"source":"농축","target":"핵확산 우려","weight":0.8,"label":"영향"},{"source":"HALEU","target":"연료 공급 부족","weight":0.8,"label":"영향"},{"source":"지르코늄 피복관","target":"수소 폭발","weight":0.8,"label":"영향"},{"source":"사고저항성 연료","target":"노심 과열","weight":0.8,"label":"해결책"},{"source":"TRISO 연료","target":"고온가스로","weight":0.8,"label":"활용"},{"source":"금속 연료","target":"소듐냉각고속로","weight":0.8,"label":"활용"},{"source":"용융염 연료","target":"용융염 원자로","weight":0.8,"label":"활용"},{"source":"연료 교체","target":"긴 연료 교체 주기","weight":0.8,"label":"확인"},{"source":"건식 저장","target":"저장 공간 포화","weight":0.8,"label":"해결책"},{"source":"심층 처분","target":"폐기물 처분 지연","weight":0.8,"label":"해결책"},{"source":"재처리","target":"핵확산 우려","weight":0.8,"label":"영향"},{"source":"파이로프로세싱","target":"재처리","weight":0.8,"label":"비교"},{"source":"연료 공급망","target":"연료 공급 부족","weight":0.8,"label":"확인"},{"source":"현장 공사 지연","target":"높은 건설비","weight":0.8,"label":"추정 원인"},{"source":"인허가 지연","target":"현장 공사 지연","weight":0.8,"label":"추정 원인"},{"source":"규모의 경제 부족","target":"높은 건설비","weight":0.8,"label":"추정 원인"},{"source":"주문 물량 부족","target":"높은 건설비","weight":0.8,"label":"추정 원인"},{"source":"설계 미완성 착공","target":"현장 공사 지연","weight":0.8,"label":"추정 원인"},{"source":"금리 상승","target":"초기 투자 부담","weight":0.8,"label":"추정 원인"},{"source":"대형 단조품","target":"현장 공사 지연","weight":0.8,"label":"추정 원인"},{"source":"숙련 인력 부족","target":"현장 공사 지연","weight":0.8,"label":"추정 원인"},{"source":"규제 기준 부족","target":"인허가 지연","weight":0.8,"label":"추정 원인"},{"source":"국가별 규제 차이","target":"인허가 지연","weight":0.8,"label":"추정 원인"},{"source":"전원 상실","target":"노심 과열","weight":0.8,"label":"추정 원인"},{"source":"대형 배관 파단","target":"노심 과열","weight":0.8,"label":"추정 원인"},{"source":"밸브 고장","target":"노심 과열","weight":0.8,"label":"추정 원인"},{"source":"인적 실수","target":"방사성 물질 유출","weight":0.8,"label":"추정 원인"},{"source":"외부 충돌","target":"방사성 물질 유출","weight":0.8,"label":"추정 원인"},{"source":"조립 오차","target":"현장 공사 지연","weight":0.8,"label":"추정 원인"},{"source":"냉각재 불순물","target":"재료 부식","weight":0.8,"label":"추정 원인"},{"source":"냉각재 불순물","target":"관 균열","weight":0.8,"label":"추정 원인"},{"source":"농축 시설 집중","target":"연료 공급 부족","weight":0.8,"label":"추정 원인"},{"source":"처분장 부재","target":"저장 공간 포화","weight":0.8,"label":"추정 원인"},{"source":"처분장 부재","target":"폐기물 처분 지연","weight":0.8,"label":"추정 원인"},{"source":"일방적 소통","target":"주민 불안","weight":0.8,"label":"추정 원인"},{"source":"비용 추정 낙관","target":"사업 취소","weight":0.8,"label":"추정 원인"},{"source":"반복 건설","target":"주문 물량 부족","weight":0.8,"label":"해결책"},{"source":"공동 구매","target":"주문 물량 부족","weight":0.8,"label":"해결책"},{"source":"설계 완료 후 착공","target":"설계 미완성 착공","weight":0.8,"label":"해결책"},{"source":"정부 금융 지원","target":"금리 상승","weight":0.8,"label":"해결책"},{"source":"장비 선발주","target":"대형 단조품","weight":0.8,"label":"해결책"},{"source":"용접 자동화","target":"숙련 인력 부족","weight":0.8,"label":"해결책"},{"source":"사전 심사 제도","target":"규제 기준 부족","weight":0.8,"label":"해결책"},{"source":"국제 공동 심사","target":"국가별 규제 차이","weight":0.8,"label":"해결책"},{"source":"자연 순환 냉각","target":"전원 상실","weight":0.8,"label":"해결책"},{"source":"다중 방벽","target":"방사성 물질 유출","weight":0.8,"label":"해결책"},{"source":"밸브 이중화","target":"밸브 고장","weight":0.8,"label":"해결책"},{"source":"운전원 훈련","target":"인적 실수","weight":0.8,"label":"해결책"},{"source":"내진 설계","target":"외부 충돌","weight":0.8,"label":"해결책"},{"source":"사전 조립 시험","target":"조립 오차","weight":0.8,"label":"해결책"},{"source":"냉각재 정화","target":"냉각재 불순물","weight":0.8,"label":"해결책"},{"source":"농축 시설 확대","target":"농축 시설 집중","weight":0.8,"label":"해결책"},{"source":"처분장 부지 공모","target":"처분장 부재","weight":0.8,"label":"해결책"},{"source":"정보 공개","target":"일방적 소통","weight":0.8,"label":"해결책"},{"source":"독립 비용 검토","target":"비용 추정 낙관","weight":0.8,"label":"해결책"},{"source":"심층 방어","target":"다중 방벽","weight":0.8,"label":"활용"},{"source":"비상 정지","target":"노심 과열","weight":0.8,"label":"해결책"},{"source":"확률론적 안전성 평가","target":"밸브 고장","weight":0.8,"label":"검증"},{"source":"결정론적 안전 해석","target":"대형 배관 파단","weight":0.8,"label":"검증"},{"source":"스트레스 테스트","target":"외부 충돌","weight":0.8,"label":"검증"},{"source":"표준설계인가","target":"표준 설계","weight":0.8,"label":"검증"},{"source":"건설 허가","target":"인허가 지연","weight":0.8,"label":"영향"},{"source":"미국 원자력규제위원회(NRC)","target":"표준설계인가","weight":0.8,"label":"활용"},{"source":"국제원자력기구(IAEA)","target":"핵확산 우려","weight":0.8,"label":"해결책"},{"source":"안전조치","target":"핵확산 우려","weight":0.8,"label":"검증"},{"source":"비파괴 검사","target":"관 균열","weight":0.8,"label":"검증"},{"source":"재료 조사 시험","target":"원자로 압력용기","weight":0.8,"label":"검증"},{"source":"실증 실험","target":"자연 순환 냉각","weight":0.8,"label":"검증"},{"source":"환경 방사선 감시","target":"방사성 물질 유출","weight":0.8,"label":"검증"},{"source":"사이버 보안 심사","target":"해킹 위협","weight":0.8,"label":"해결책"},{"source":"비상 대응 훈련","target":"주민 불안","weight":0.8,"label":"해결책"},{"source":"정기 검사","target":"관 균열","weight":0.8,"label":"검증"},{"source":"발전 단가","target":"높은 건설비","weight":0.8,"label":"영향"},{"source":"킬로와트당 건설비","target":"높은 건설비","weight":0.8,"label":"검증"},{"source":"학습 효과","target":"반복 건설","weight":0.8,"label":"활용"},{"source":"장기 전력 계약","target":"초기 투자 부담","weight":0.8,"label":"해결책"},{"source":"제작 사업","target":"공장 제작","weight":0.8,"label":"활용"},{"source":"해체 비용","target":"발전 단가","weight":0.8,"label":"영향"},{"source":"전력망 비용 절감","target":"데이터센터 전력","weight":0.8,"label":"영향"},{"source":"열 판매","target":"공정열 공급","weight":0.8,"label":"활용"},{"source":"탄소 가격","target":"탄소중립","weight":0.8,"label":"영향"},{"source":"연료비","target":"발전 단가","weight":0.8,"label":"영향"},{"source":"천연가스와 비교","target":"발전 단가","weight":0.8,"label":"비교"},{"source":"재생에너지와 비교","target":"발전 단가","weight":0.8,"label":"비교"},{"source":"대형 원전과 비교","target":"규모의 경제 부족","weight":0.8,"label":"비교"},{"source":"민관 합동 투자","target":"첫 호기 위험","weight":0.8,"label":"해결책"},{"source":"투자 과열","target":"사업 취소","weight":0.8,"label":"영향"},{"source":"지역 지원금","target":"주민 불안","weight":0.8,"label":"영향"},{"source":"수소 생산","target":"고온가스로","weight":0.8,"label":"활용"},{"source":"지역난방","target":"열 판매","weight":0.8,"label":"활용"},{"source":"군 기지 전력","target":"초소형 원자로","weight":0.8,"label":"활용"},{"source":"제철소 활용","target":"수소 생산","weight":0.8,"label":"활용"},{"source":"해양 플랫폼","target":"부유식 원전","weight":0.8,"label":"활용"},{"source":"의료용 동위원소","target":"연구용 원자로","weight":0.8,"label":"활용"},{"source":"달 기지 전력","target":"우주용 원자로","weight":0.8,"label":"활용"},{"source":"계통 안정","target":"출력 조절","weight":0.8,"label":"비교"},{"source":"수소 환원 공정","target":"제철소 활용","weight":0.8,"label":"영향"},{"source":"전기 소비 증가 대응","target":"데이터센터 전력","weight":0.8,"label":"영향"},{"source":"뉴스케일파워","target":"가압경수로형 SMR","weight":0.8,"label":"활용"},{"source":"GE 버노바 히타치","target":"비등경수로형 SMR","weight":0.8,"label":"활용"},{"source":"테라파워","target":"소듐냉각고속로","weight":0.8,"label":"활용"},{"source":"엑스에너지","target":"고온가스로","weight":0.8,"label":"활용"},{"source":"카이로스파워","target":"용융염 원자로","weight":0.8,"label":"활용"},{"source":"오클로","target":"투자 과열","weight":0.8,"label":"영향"},{"source":"홀텍","target":"가압경수로형 SMR","weight":0.8,"label":"활용"},{"source":"웨스팅하우스","target":"초소형 원자로","weight":0.8,"label":"활용"},{"source":"롤스로이스 SMR","target":"SMR의 정의","weight":0.8,"label":"비교"},{"source":"로사톰","target":"부유식 원전","weight":0.8,"label":"활용"},{"source":"중국 링롱원","target":"가압경수로형 SMR","weight":0.8,"label":"활용"},{"source":"한국형 i-SMR","target":"표준설계인가","weight":0.8,"label":"영향"},{"source":"SMART 원자로","target":"일체형 설계","weight":0.8,"label":"활용"},{"source":"두산에너빌리티","target":"제작 사업","weight":0.8,"label":"활용"},{"source":"한국수력원자력","target":"한국형 i-SMR","weight":0.8,"label":"활용"},{"source":"한국원자력연구원","target":"SMART 원자로","weight":0.8,"label":"활용"},{"source":"삼성물산","target":"공동 구매","weight":0.8,"label":"활용"},{"source":"현대건설","target":"홀텍","weight":0.8,"label":"활용"},{"source":"HD한국조선해양","target":"선박용 원자로","weight":0.8,"label":"활용"},{"source":"에너지 안보","target":"연료 공급망","weight":0.8,"label":"영향"},{"source":"전원 믹스","target":"재생에너지 보완","weight":0.8,"label":"영향"},{"source":"한국 전력수급기본계획","target":"한국형 i-SMR","weight":0.8,"label":"영향"},{"source":"SMR 특별법 논의","target":"정부 금융 지원","weight":0.8,"label":"영향"},{"source":"미국 원전 확대 정책","target":"인허가 지연","weight":0.8,"label":"영향"},{"source":"유럽 녹색 분류체계","target":"정부 금융 지원","weight":0.8,"label":"영향"},{"source":"원전 확대 약속","target":"탄소중립","weight":0.8,"label":"영향"},{"source":"한미 원자력 협정","target":"재처리","weight":0.8,"label":"영향"},{"source":"수출 통제","target":"기술 라이선스","weight":0.8,"label":"영향"},{"source":"지식재산권 분쟁","target":"기술 라이선스","weight":0.8,"label":"영향"},{"source":"환경 단체 의견","target":"재생에너지와 비교","weight":0.8,"label":"영향"},{"source":"산업계 의견","target":"반도체 공장 전력","weight":0.8,"label":"영향"},{"source":"미래 세대 부담","target":"심층 처분","weight":0.8,"label":"영향"},{"source":"투표와 주민 동의","target":"사회적 합의","weight":0.8,"label":"활용"},{"source":"안전 문화","target":"인적 실수","weight":0.8,"label":"해결책"},{"source":"전문 인력 양성","target":"숙련 인력 부족","weight":0.8,"label":"해결책"},{"source":"가짜 정보 대응","target":"정보 공개","weight":0.8,"label":"활용"},{"source":"두꺼운 판 용접","target":"비파괴 검사","weight":0.8,"label":"검증"},{"source":"전자빔 용접","target":"용접 자동화","weight":0.8,"label":"활용"},{"source":"분말 열간 등방압 성형","target":"대형 단조품","weight":0.8,"label":"해결책"},{"source":"고온 크리프","target":"고온가스로","weight":0.8,"label":"영향"},{"source":"피로 균열","target":"관 균열","weight":0.8,"label":"추정 원인"},{"source":"열팽창 설계","target":"피로 균열","weight":0.8,"label":"해결책"},{"source":"볼트 체결 관리","target":"모듈 연결부","weight":0.8,"label":"활용"},{"source":"실링 부품","target":"방사성 물질 유출","weight":0.8,"label":"해결책"},{"source":"운송 크기 제한","target":"모듈화","weight":0.8,"label":"영향"},{"source":"인양 구조","target":"운송 크기 제한","weight":0.8,"label":"확인"},{"source":"정비 공간","target":"정비 사업","weight":0.8,"label":"영향"},{"source":"원격 정비 로봇","target":"방사선 피폭","weight":0.8,"label":"해결책"},{"source":"부품 이력 관리","target":"품질 보증","weight":0.8,"label":"활용"},{"source":"시험성적서 위조 방지","target":"품질 보증","weight":0.8,"label":"활용"},{"source":"진동 해석","target":"관 균열","weight":0.8,"label":"검증"},{"source":"축소 모형 시험","target":"실증 실험","weight":0.8,"label":"활용"},{"source":"스리마일섬 사고","target":"밸브 고장","weight":0.8,"label":"영향"},{"source":"체르노빌 사고","target":"인적 실수","weight":0.8,"label":"영향"},{"source":"후쿠시마 사고","target":"전원 상실","weight":0.8,"label":"영향"},{"source":"국제 사고 등급(INES)","target":"후쿠시마 사고","weight":0.8,"label":"확인"},{"source":"이동형 발전차","target":"전원 상실","weight":0.8,"label":"해결책"},{"source":"방수문","target":"외부 충돌","weight":0.8,"label":"해결책"},{"source":"수소 제거 장치","target":"수소 폭발","weight":0.8,"label":"해결책"},{"source":"여과 배기 설비","target":"방사성 물질 유출","weight":0.8,"label":"해결책"},{"source":"주민 대피 계획","target":"비상 대응 훈련","weight":0.8,"label":"활용"},{"source":"갑상선 방호약","target":"방사선 피폭","weight":0.8,"label":"해결책"},{"source":"오염수 처리","target":"정보 공개","weight":0.8,"label":"영향"},{"source":"환경 복원","target":"환경 방사선 감시","weight":0.8,"label":"활용"},{"source":"해체 경험","target":"해체 비용","weight":0.8,"label":"영향"},{"source":"보글 원전 교훈","target":"설계 미완성 착공","weight":0.8,"label":"영향"},{"source":"바라카 원전 경험","target":"반복 건설","weight":0.8,"label":"활용"},{"source":"사고 정보 공유","target":"안전 문화","weight":0.8,"label":"활용"},{"source":"작은 이상 징후","target":"정기 검사","weight":0.8,"label":"확인"},{"source":"설계 기준 초과 사고","target":"스트레스 테스트","weight":0.8,"label":"검증"},{"source":"운전 절차 개선","target":"운전원 훈련","weight":0.8,"label":"활용"},{"source":"관 균열","target":"소듐 화재","weight":0.8,"label":"추정 원인"},{"source":"정기 검사","target":"소듐 화재","weight":0.8,"label":"해결책"}]}</script><script>
+(() => {
+   // 화면이 바뀌기 전의 프로그램 원본 (보기용 HTML을 만들 때 사용)
+  
+  const MIN_SPACING = 0.6;
+  const MAX_SPACING = 10.0;
+  const MIN_ZOOM = matchMedia('(pointer: coarse)').matches ? 0.02 : 0.08; // 휴대폰의 좁은 화면에도 전체가 들어가도록
+  const MAX_ZOOM = 3.5;
+  
+
+  const CATEGORIES = {
+    '기본': { dark: '#ffffff', light: '#111111', bio: '#00e5ff' },
+    '현상': { dark: '#ff5252', light: '#c62828', bio: '#ff5252' },
+    '원인': { dark: '#ffb300', light: '#c77c00', bio: '#ffb300' },
+    '대책': { dark: '#00e676', light: '#008744', bio: '#00e676' },
+    '검증': { dark: '#448aff', light: '#1565c0', bio: '#448aff' },
+    '조직': { dark: '#b388ff', light: '#5e35b1', bio: '#b388ff' }
+  };
+
+  const canvas = document.getElementById('netCanvas');
+  const ctx = canvas.getContext('2d');
+  const contextMenu = document.getElementById('contextMenu');
+  const conceptInput = document.getElementById('conceptInput');
+  const searchInput = document.getElementById('searchInput');
+  const categoryFilterBtn = document.getElementById('categoryFilterBtn');
+  const categoryFilterMenu = document.getElementById('categoryFilterMenu');
+  const addBtn = document.getElementById('addBtn');
+  const sampleBtn = document.getElementById('sampleBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const freezeBtn = document.getElementById('freezeBtn');
+  const fitAllBtn = document.getElementById('fitAllBtn');
+  const spreadBtn = document.getElementById('spreadBtn');
+  const spacingPickBtn = document.getElementById('spacingPickBtn');
+  const spacingMenu = document.getElementById('spacingMenu');
+  const zoomPickBtn = document.getElementById('zoomPickBtn');
+  const zoomMenu = document.getElementById('zoomMenu');
+  const pngExportBtn = document.getElementById('pngExportBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const fileInput = document.getElementById('fileInput');
+  const fileNameLabel = document.getElementById('fileNameLabel');
+  const fileDialog = document.getElementById('fileDialog');
+  const saveAsForm = document.getElementById('saveAsForm');
+  const saveAsInput = document.getElementById('saveAsInput');
+  const fileList = document.getElementById('fileList');
+  const folderLabel = document.getElementById('folderLabel');
+  const statsEl = document.getElementById('stats');
+  const autoSaveBadge = document.getElementById('autoSaveBadge');
+
+  const optionsBtn = document.getElementById('optionsBtn');
+  const optionsMenu = document.getElementById('optionsMenu');
+  const spacingSlider = document.getElementById('spacingSlider');
+  const spacingSliderVal = document.getElementById('spacingSliderVal');
+  const toggle3DBtn = document.getElementById('toggle3DBtn');
+  const badge3D = document.getElementById('badge3D');
+  const toggleAutoRotateBtn = document.getElementById('toggleAutoRotateBtn');
+  const badgeAutoRotate = document.getElementById('badgeAutoRotate');
+  const toggleBioThemeBtn = document.getElementById('toggleBioThemeBtn');
+  const badgeBio = document.getElementById('badgeBio');
+  const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+  const badgeTheme = document.getElementById('badgeTheme');
+  const toggleSignalColorBtn = document.getElementById('toggleSignalColorBtn');
+  const badgeSignalColor = document.getElementById('badgeSignalColor');
+  const toggleSignalLoopBtn = document.getElementById('toggleSignalLoopBtn');
+  const badgeSignalLoop = document.getElementById('badgeSignalLoop');
+  const swatchButtons = document.querySelectorAll('.swatch');
+  const autoArrangeBtn = document.getElementById('autoArrangeBtn');
+  
+  const unfoldAllBtn = document.getElementById('unfoldAllBtn');
+  const resetViewMenuBtn = document.getElementById('resetViewMenuBtn');
+  const modeIndicator = document.getElementById('modeIndicator');
+  const themeIndicator = document.getElementById('themeIndicator');
+  const rotateIndicator = document.getElementById('rotateIndicator');
+  const signalIndicator = document.getElementById('signalIndicator');
+  const isolateIndicator = document.getElementById('isolateIndicator');
+  const isolateDepthBox = document.getElementById('isolateDepthBox');
+
+  const sidePanel = document.getElementById('sidePanel');
+  const panelTitle = document.getElementById('panelTitle');
+  const closePanelBtn = document.getElementById('closePanelBtn');
+  const nodeSection = document.getElementById('nodeSection');
+  const panelMeta = document.getElementById('panelMeta');
+  const nodeRenameInput = document.getElementById('nodeRenameInput');
+  const nodeRenameBtn = document.getElementById('nodeRenameBtn');
+  const categoryChips = document.getElementById('categoryChips');
+  const categoryEditor = document.getElementById('categoryEditor');
+  const presetChips = document.getElementById('presetChips');
+  const presetEditor = document.getElementById('presetEditor');
+  const copyPathBtn = document.getElementById('copyPathBtn');
+  const memoInput = document.getElementById('memoInput');
+  const saveStatus = document.getElementById('saveStatus');
+  const neighborList = document.getElementById('neighborList');
+  const toggleFoldBtn = document.getElementById('toggleFoldBtn');
+  const fireSignalBtn = document.getElementById('fireSignalBtn');
+  const deleteNodeBtn = document.getElementById('deleteNodeBtn');
+
+  const linkSection = document.getElementById('linkSection');
+  const linkMeta = document.getElementById('linkMeta');
+  const linkLabelInput = document.getElementById('linkLabelInput');
+  const linkWeightSlider = document.getElementById('linkWeightSlider');
+  const linkWeightVal = document.getElementById('linkWeightVal');
+  const pulseLinkBtn = document.getElementById('pulseLinkBtn');
+  const deleteLinkBtn = document.getElementById('deleteLinkBtn');
+
+  let width = 800, height = 600, dpr = window.devicePixelRatio || 1;
+  let nodes = [], links = [], nodeMap = new Map(), pulses = [];
+  let hiddenNodeIds = new Set();
+  let foldedParents = new Map();
+  const FOCUS_MAX = 120; // 집중 보기에서 고리로 배치할 최대 뉴런 수
+  let isolatedNodeId = null, isolateDepth = 1; // 집중 보기: 중심 뉴런과 몇 단계까지 보일지 (1~4)
+  let overviewDepth = 0; // 전체 보기: 관계망 가운데 뉴런에서 몇 단계까지 보일지 (0: 전부, 1~4)
+
+  let undoStack = [], redoStack = [];
+  const bgParticles = Array.from({ length: 48 }, () => ({
+    rx: Math.random(), ry: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00025, vy: (Math.random() - 0.5) * 0.00025,
+    size: 4 + Math.random() * 18, alpha: 0.06 + Math.random() * 0.14, isWarm: Math.random() < 0.25
+  }));
+
+  let themeMode = 'dark', nodeSpacing = 1.0, isFrozen = false;
+  let spreadBackup = null; // 전체 펼치기 중이면 원래 배치 { pos: { id: [x, y] }, isFrozen, is3D, groups: 묶어서 펼쳤을 때 { id: 묶음 번호 }, partial: 집중 보기에서 일부만 펼쳤는지, auto: 집중 보기가 스스로 펼쳤는지, parents: 고리로 배치했을 때 { id: 중심 쪽 뉴런 } }
+  const SIGNAL_FADE = [0.55, 0.45, 0.28, 0.17, 0.09]; // 신호 색 진하기: 선택한 뉴런, 1~4단계 (뒤로 갈수록 연하게)
+  let lastSignalGen = 0, highlightLastSignal = true, lastSignalColor = '#ff6d00';
+  let loopSignal = false, lastSignalRootId = null, signalLoopTimer = null;
+  const offCategories = new Set(); // 분류 필터에서 선택을 해제한 분류
+
+  let is3D = false, autoRotate = false, rotX = -0.25, rotY = 0.45, isRotating3D = false;
+  let rotStart = { x: 0, y: 0, rx: 0, ry: 0 };
+  let zoom = 1.0, panX = 0, panY = 0, isPanning = false, panStart = { x: 0, y: 0 };
+
+  let selectedNodeId = null, selectedLink = null, hoverLink = null, searchQuery = '';
+  let draggingNode = null, linkingFromNode = null, hoverTargetNode = null;
+  let screenPointerPos = { x: 0, y: 0 }, worldPointerPos = { x: 0, y: 0 };
+  let viewMode = Boolean(document.getElementById('viewData')); // 뷰어 화면인지 (보기용 HTML은 항상 뷰어)
+  let lastClick = { node: null, time: 0 }; // 물리 효과로 뉴런이 움직여도 더블클릭을 놓치지 않도록 기억
+  let dragMoved = false, downPos = { x: 0, y: 0 }, saveTimer = null;
+
+  function rebuildNodeMap() { nodeMap.clear(); for (const n of nodes) nodeMap.set(n.id, n); }
+
+  // 저장본·불러온 파일·실행취소가 함께 쓰는 데이터 정리 함수
+  function normalizeData(data) {
+    const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+    const ids = new Set();
+    const ns = [];
+    for (const n of data.nodes) {
+      if (!n || typeof n.id !== 'string' || !n.id || ids.has(n.id)) continue;
+      ids.add(n.id);
+      const obj = {
+        ...n,
+        x: num(n.x, width / 2 + (Math.random() - 0.5) * 300),
+        y: num(n.y, height / 2 + (Math.random() - 0.5) * 300),
+        vx: 0, vy: 0, vz: 0, flash: 0, lastGen: 0,
+        energy: num(n.energy, 1.0), memo: n.memo || '', category: n.category || '기본'
+      };
+      ensureZ(obj); ns.push(obj);
+    }
+    const ls = data.links
+      .filter(l => l && ids.has(l.source) && ids.has(l.target) && l.source !== l.target)
+      .map(l => ({ ...l, lastGen: 0, weight: num(l.weight, 1.0), label: l.label || '' }));
+    return { nodes: ns, links: ls };
+  }
+
+  // 방향(source → target)을 따라 모든 하위 노드를 찾음
+  function getDescendants(rootId) {
+    const found = new Set(), queue = [rootId];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const l of links) {
+        if (l.source === cur && l.target !== rootId && !found.has(l.target)) { found.add(l.target); queue.push(l.target); }
+      }
+    }
+    return found;
+  }
+
+  // 다른 노드까지의 거리 합이 가장 작은 노드 (아주 큰 관계망은 연결이 가장 많은 노드)
+  function findCenter(ids, neighbors) {
+    if (ids.length > 400) return ids.reduce((a, b) => neighbors.get(b).size > neighbors.get(a).size ? b : a);
+    let best = null, bestScore = Infinity;
+    for (const id of ids) {
+      const dist = new Map([[id, 0]]); let sum = 0;
+      for (const [cur, d] of dist) { sum += d; for (const next of neighbors.get(cur)) if (!dist.has(next)) dist.set(next, d + 1); }
+      if (sum < bestScore) { bestScore = sum; best = id; }
+    }
+    return best;
+  }
+
+  // 서로 이어지지 않은 묶음마다 가운데 노드를 하나씩 찾음
+  function getCenterIds() {
+    const neighbors = new Map(nodes.map(n => [n.id, new Set()])), seen = new Set(), centers = [];
+    for (const l of links) { neighbors.get(l.source).add(l.target); neighbors.get(l.target).add(l.source); }
+    for (const n of nodes) {
+      if (seen.has(n.id)) continue;
+      const ids = [n.id]; seen.add(n.id);
+      for (const id of ids) for (const next of neighbors.get(id)) if (!seen.has(next)) { seen.add(next); ids.push(next); }
+      centers.push(findCenter(ids, neighbors));
+    }
+    return centers;
+  }
+
+  // 접힘·집중 보기·전체 보기 단계 상태로부터 숨김 목록을 다시 계산
+  function syncHidden() {
+    hiddenNodeIds.clear();
+    for (const id of [...foldedParents.keys()]) {
+      const kids = nodeMap.has(id) ? getDescendants(id) : new Set();
+      if (kids.size) foldedParents.set(id, kids); else foldedParents.delete(id);
+    }
+    foldedParents.forEach(kids => kids.forEach(k => hiddenNodeIds.add(k)));
+    if (overviewDepth && !overviewCenters.every(id => nodeMap.has(id))) overviewCenters = getCenterIds();
+    if (isolatedNodeId || overviewDepth) {
+      const keep = new Set(isolatedNodeId ? [isolatedNodeId] : overviewCenters);
+      for (let step = 0; step < (isolatedNodeId ? isolateDepth : overviewDepth); step++) {
+        const inside = new Set(keep);
+        for (const l of links) {
+          if (inside.has(l.source)) keep.add(l.target);
+          if (inside.has(l.target)) keep.add(l.source);
+        }
+      }
+      for (const n of nodes) if (!keep.has(n.id)) hiddenNodeIds.add(n.id);
+    }
+  }
+
+  
+
+  function ensureZ(node) {
+    if (typeof node.z !== 'number' || Number.isNaN(node.z)) node.z = (Math.random() - 0.5) * 260;
+    if (typeof node.vz !== 'number' || Number.isNaN(node.vz)) node.vz = 0;
+  }
+
+  // 사용자가 바꾼 분류 이름·색상과 기본 관계 설명 (JSON 파일마다 따로 저장)
+  // 노드에는 원래 분류 이름을 그대로 저장하므로, 이름을 바꿔도 기존 파일의 분류가 유지됨
+  
+  const DEFAULT_PRESETS = ['원인', '해결책', '영향', '검증', '소속'];
+  const labelSettings = { categories: {}, added: [], presets: [...DEFAULT_PRESETS] }; // added: 사용자가 추가한 분류 [{ key, color }]
+  const ADD_COLORS = ['#ec407a', '#26c6da', '#8d6e63', '#9ccc65', '#ff7043', '#78909c'];
+  function registerCategory({ key, color }) { CATEGORIES[key] = { dark: color, light: color, bio: color }; }
+  let oldSharedLabels = null;
+  
+
+  // 연 파일의 설정으로 교체 (설정이 없으면 v26·v27 공통 설정, 그것도 없으면 기본값)
+  function applyLabels(data) {
+    const src = data || oldSharedLabels || {};
+    for (const a of labelSettings.added) delete CATEGORIES[a.key];
+    labelSettings.categories = src.categories && typeof src.categories === 'object' ? { ...src.categories } : {};
+    labelSettings.presets = Array.isArray(src.presets) ? src.presets.filter(p => typeof p === 'string') : [...DEFAULT_PRESETS];
+    labelSettings.added = [];
+    for (const a of Array.isArray(src.added) ? src.added : []) {
+      if (!a || typeof a.key !== 'string' || typeof a.color !== 'string' || a.key in CATEGORIES) continue;
+      labelSettings.added.push({ key: a.key, color: a.color }); registerCategory(a);
+    }
+    for (const cat of [...offCategories]) if (!(cat in CATEGORIES)) offCategories.delete(cat);
+    
+  }
+  applyLabels(null);
+  
+
+  function getCategoryName(cat) { const custom = labelSettings.categories[cat]; return (custom && custom.name) || cat; }
+
+  function getCategoryColor(cat) {
+    const custom = labelSettings.categories[cat in CATEGORIES ? cat : '기본'];
+    if (custom && custom.color) return custom.color;
+    const entry = CATEGORIES[cat] || CATEGORIES['기본'];
+    return entry[themeMode] || entry.dark;
+  }
+
+  function screenToWorld2D(sx, sy) { return { x: (sx - panX) / zoom, y: (sy - panY) / zoom }; }
+
+  // 3D 회전 중심: 선택한 노드, 선택이 없으면 화면 중앙 (뷰어는 관계망 가운데)
+  let pivot = null, recenter3D = false;
+  function getPivotTarget() {
+    const sel = selectedNodeId && !hiddenNodeIds.has(selectedNodeId) ? nodeMap.get(selectedNodeId) : null;
+    if (sel) return { x: sel.x, y: sel.y, z: sel.z || 0 };
+    const visible = viewMode ? nodes.filter(n => !hiddenNodeIds.has(n.id)) : [];
+    if (visible.length === 0) return { x: width / 2, y: height / 2, z: 0 };
+    const middle = (axis) => { // 뷰어는 배치가 멈춰 있으므로 보이는 관계망의 가운데를 중심으로 회전
+      let min = Infinity, max = -Infinity;
+      for (const n of visible) { min = Math.min(min, n[axis] || 0); max = Math.max(max, n[axis] || 0); }
+      return (min + max) / 2;
+    };
+    return { x: middle('x'), y: middle('y'), z: middle('z') };
+  }
+  function updatePivot() {
+    const t = getPivotTarget();
+    if (!pivot || !is3D) { pivot = t; return; }
+    if (recenter3D) { // 다른 노드를 선택하면 옮겨 둔 화면을 풀고 그 노드를 가운데로
+      panX *= 0.85; panY *= 0.85;
+      if (Math.hypot(panX, panY) < 0.5) { panX = 0; panY = 0; recenter3D = false; }
+    }
+    if (draggingNode) return; // 드래그 중에는 중심을 고정해야 노드가 마우스를 따라감
+    pivot.x += (t.x - pivot.x) * 0.15; pivot.y += (t.y - pivot.y) * 0.15; pivot.z += (t.z - pivot.z) * 0.15;
+  }
+
+  function projectNode(node) {
+    if (!is3D) return { sx: node.x * zoom + panX, sy: node.y * zoom + panY, scale: zoom, pz: 0 };
+    ensureZ(node);
+    const cx = width / 2, cy = height / 2;
+    const pv = pivot || { x: cx, y: cy, z: 0 };
+    const dx = node.x - pv.x, dy = node.y - pv.y, dz = node.z - pv.z;
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const x1 = dx * cosY - dz * sinY, z1 = dx * sinY + dz * cosY;
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    const y2 = dy * cosX - z1 * sinX, z2 = dy * sinX + z1 * cosX;
+    const fov = 700, scale = (fov / Math.max(120, fov + z2)) * zoom;
+    return { sx: cx + panX + x1 * scale, sy: cy + panY + y2 * scale, scale, pz: z2 };
+  }
+
+  function getCurveControlPoint(pa, pb, link) {
+    const mx = (pa.sx + pb.sx) / 2, my = (pa.sy + pb.sy) / 2;
+    const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy, dist = Math.hypot(dx, dy) || 1;
+    const key = link.source + '::' + link.target;
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+    const offset = Math.min(90, dist * (0.14 + (Math.abs(hash) % 10) * 0.012)) * (hash % 2 === 0 ? 1 : -1);
+    return { cx: mx + (-dy / dist) * offset, cy: my + (dx / dist) * offset };
+  }
+
+  function quadPoint(pa, cp, pb, t) {
+    const inv = 1 - t;
+    return { x: inv * inv * pa.sx + 2 * inv * t * cp.cx + t * t * pb.sx, y: inv * inv * pa.sy + 2 * inv * t * cp.cy + t * t * pb.sy };
+  }
+
+  function getEffectiveSignalColor() {
+    if (themeMode === 'bio') return '#ff6d00';
+    if (themeMode === 'light') {
+      if (lastSignalColor === '#00e5ff') return '#0088a8';
+      if (lastSignalColor === '#ffb300') return '#c77c00';
+      if (lastSignalColor === '#00e676') return '#00964a';
+      if (lastSignalColor === '#ff5252') return '#c62828';
+      if (lastSignalColor === '#ff6d00') return '#d84315';
+    }
+    return lastSignalColor;
+  }
+
+  
+
+  function updateZoomLabel() { zoomPickBtn.textContent = `${Math.round(zoom * 100)}% ▾`; }
+
+  function applyZoomFactor(factor, anchorX = width / 2, anchorY = height / 2) {
+    const prevZoom = zoom;
+    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+    if (!is3D) { panX = anchorX - (anchorX - panX) * (zoom / prevZoom); panY = anchorY - (anchorY - panY) * (zoom / prevZoom); }
+    updateZoomLabel();
+  }
+
+  
+
+  // 분류 글자상자 테두리를 뉴런 색과 맞춤 (테마가 바뀌면 다시 칠함)
+  function isCategoryOn(node) { return !offCategories.has(node.category in CATEGORIES ? node.category : '기본'); }
+
+  // 위쪽 분류 필터: 여러 분류를 골라 켜고 끔
+  function renderCategoryFilter() {
+    const cats = Object.keys(CATEGORIES), on = cats.filter(cat => !offCategories.has(cat));
+    const label = on.length === cats.length ? '전체 분류' : on.length === 0 ? '선택 없음' : on.length === 1 ? getCategoryName(on[0]) : `분류 ${on.length}/${cats.length}`;
+    categoryFilterBtn.textContent = `${label} ▾`;
+    categoryFilterBtn.style.borderColor = on.length === 1 ? getCategoryColor(on[0]) : '';
+    const change = (apply) => {
+      apply(); renderCategoryFilter();
+      if (offCategories.size > 0) fitToNodes(nodes.filter(isCategoryOn));
+    };
+    const scroll = categoryFilterMenu.scrollTop;
+    categoryFilterMenu.innerHTML = '';
+    const row = document.createElement('div'); row.className = 'inline-row';
+    for (const [text, apply] of [['전체 선택', () => offCategories.clear()], ['전체 해제', () => cats.forEach(cat => offCategories.add(cat))]]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = text;
+      btn.addEventListener('click', () => change(apply)); row.appendChild(btn);
+    }
+    const line = document.createElement('div'); line.className = 'menu-divider';
+    categoryFilterMenu.append(row, line);
+    for (const cat of cats) {
+      const isOn = !offCategories.has(cat), color = getCategoryColor(cat);
+      const item = document.createElement('button'); item.type = 'button'; item.className = 'menu-item' + (isOn ? '' : ' off');
+      const check = document.createElement('span'); check.className = 'filter-check'; check.textContent = isOn ? '✓' : ''; check.style.color = color; check.style.borderColor = color;
+      item.append(check, getCategoryName(cat));
+      item.addEventListener('click', () => change(() => { if (isOn) offCategories.add(cat); else offCategories.delete(cat); }));
+      categoryFilterMenu.appendChild(item);
+    }
+    categoryFilterMenu.scrollTop = scroll;
+  }
+
+  function updateCategoryColors() {
+    
+    renderCategoryFilter();
+  }
+
+  
+
+  function updateModeUI() {
+    document.body.classList.toggle('viewer', viewMode);
+    memoInput.readOnly = viewMode;
+    
+    document.body.classList.toggle('light-theme', themeMode === 'light');
+    document.body.classList.toggle('bio-theme', themeMode === 'bio');
+    badgeBio.textContent = themeMode === 'bio' ? 'ON' : 'OFF';
+    badgeBio.classList.toggle('on', themeMode === 'bio');
+    badgeTheme.textContent = themeMode === 'light' ? 'LIGHT' : 'DARK';
+    badgeTheme.classList.toggle('on', themeMode === 'light');
+    badge3D.textContent = is3D ? 'ON' : 'OFF';
+    badge3D.classList.toggle('on', is3D);
+    optionsBtn.classList.toggle('active-mode', is3D || themeMode === 'bio');
+    modeIndicator.classList.toggle('flat', !is3D);
+    modeIndicator.textContent = is3D ? '3D VIEW' : '2D VIEW';
+    themeIndicator.textContent = { light: 'WHITE', dark: 'DARK', bio: '발광 뉴런' }[themeMode];
+    isolateIndicator.classList.toggle('hidden', !isolatedNodeId);
+    isolateIndicator.textContent = isolatedNodeId ? `집중 보기: ${isolatedNodeId} ✕` : '';
+    isolateDepthBox.innerHTML = '';
+    addDepthButtons(isolateDepthBox, 'mode-indicator', isolatedNodeId ? nodeMap.get(isolatedNodeId) : null);
+    const rotating = is3D && autoRotate; // 2D에서는 회전하지 않으므로 꺼진 것으로 표시
+    badgeAutoRotate.textContent = rotating ? 'ON' : 'OFF';
+    badgeAutoRotate.classList.toggle('on', rotating);
+    rotateIndicator.classList.toggle('active', rotating);
+    badgeSignalColor.textContent = highlightLastSignal ? 'ON' : 'OFF';
+    badgeSignalColor.classList.toggle('on', highlightLastSignal);
+    signalIndicator.classList.toggle('active', highlightLastSignal);
+    badgeSignalLoop.textContent = loopSignal ? 'ON' : 'OFF';
+    badgeSignalLoop.classList.toggle('on', loopSignal);
+    
+    spreadBtn.classList.toggle('active-mode', Boolean(spreadBackup));
+    spreadBtn.textContent = spreadBackup ? '펼침 해제' : '전체 펼치기';
+    swatchButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.color === lastSignalColor));
+    
+    updateCategoryColors();
+    
+  }
+
+  
+
+  function resetView() { zoom = 1.0; panX = 0; panY = 0; rotX = -0.25; rotY = 0.45; updateZoomLabel(); }
+
+  function fitToNodes(targetNodes) {
+    const visible = targetNodes.filter(n => !hiddenNodeIds.has(n.id));
+    if (visible.length === 0) return;
+    if (is3D) {
+      let maxRadius = 0;
+      const c = getPivotTarget();
+      for (const n of visible) { ensureZ(n); maxRadius = Math.max(maxRadius, Math.hypot(n.x - c.x, n.y - c.y, n.z - c.z)); }
+      zoom = Math.max(MIN_ZOOM, Math.min(2.2, maxRadius > 0 ? (Math.min(width, height) * 0.42) / maxRadius : 1.0));
+      panX = 0; panY = 0; updateZoomLabel(); return;
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of visible) { minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x); minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y); }
+    const pad = 120;
+    const targetZoom = Math.max(MIN_ZOOM, Math.min(2.2, Math.min(width / Math.max(180, maxX - minX + pad * 2), height / Math.max(180, maxY - minY + pad * 2))));
+    zoom = targetZoom;
+    panX = width / 2 - ((minX + maxX) / 2) * zoom;
+    panY = height / 2 - ((minY + maxY) / 2) * zoom;
+    updateZoomLabel();
+  }
+
+  // 펼친 상태에서 평소 길이보다 많이 길어진 선 (점선으로 표시)
+  function isStretched(link) {
+    const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+    return Math.hypot(b.x - a.x, b.y - a.y) > 1.6 * Math.max(70, (210 - link.weight * 14) * nodeSpacing);
+  }
+
+  // ── 전체 펼치기: 가운데 노드에서 바깥으로, 이름표가 겹치지 않는 간격으로 배치 ──
+  function layoutComponent(ids, neighbors, aspect) {
+    const walk = (start) => { // 가까운 노드부터 방문한 순서, 거리, 하위 목록
+      const dist = new Map([[start, 0]]), kids = new Map(), order = [start];
+      for (const id of order) for (const next of neighbors.get(id)) {
+        if (dist.has(next)) continue;
+        dist.set(next, dist.get(id) + 1); order.push(next);
+        if (kids.has(id)) kids.get(id).push(next); else kids.set(id, [next]);
+      }
+      return { dist, kids, order };
+    };
+    const best = ids.includes(isolatedNodeId) ? isolatedNodeId : findCenter(ids, neighbors);
+    const { dist, kids, order } = walk(best);
+
+    // 필요한 각도 = 이름표 폭 / 가운데에서의 거리. 하위가 많으면 하위의 합만큼 차지
+    const share = new Map();
+    for (const id of [...order].reverse()) {
+      const own = dist.get(id) ? Math.max(90, ctx.measureText(id).width + 34) / dist.get(id) : 0;
+      share.set(id, Math.max(own, (kids.get(id) || []).reduce((sum, k) => sum + share.get(k), 0)));
+    }
+    const total = share.get(best) || 1, ring = Math.max(150, total / (Math.PI * 2));
+    const getAngles = () => {
+      const angle = new Map([[best, 0]]), start = new Map([[best, 0]]);
+      for (const id of order) {
+        const list = kids.get(id) || [], used = list.reduce((sum, k) => sum + share.get(k), 0);
+        let at = start.get(id) + (share.get(id) - used) / 2;
+        for (const k of list) { start.set(k, at); angle.set(k, (at + share.get(k) / 2) / total * Math.PI * 2); at += share.get(k); }
+      }
+      return angle;
+    };
+    // 가지끼리 가로지르는 선이 있으면, 같은 가지 안의 순서를 바꿔 가며 선이 덜 교차하는 배치를 고름
+    const inTree = new Set(); kids.forEach((list, id) => list.forEach(k => inTree.add(id + '\n' + k)));
+    const edges = [];
+    for (const id of order) for (const k of neighbors.get(id)) if (id < k) edges.push([id, k, !inTree.has(id + '\n' + k) && !inTree.has(k + '\n' + id)]);
+    const cross = edges.filter(e => e[2]);
+    if (best === isolatedNodeId && ids.length <= FOCUS_MAX) return layoutFocus(best, kids, edges, Math.min(2, aspect));
+    const countCrossings = () => {
+      const angle = getAngles(), pos = new Map(order.map(id => [id, [Math.cos(angle.get(id)) * dist.get(id), Math.sin(angle.get(id)) * dist.get(id)]]));
+      const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      let count = 0, length = 0;
+      for (const [a, b] of cross) {
+        const p = pos.get(a), q = pos.get(b); length += Math.hypot(p[0] - q[0], p[1] - q[1]);
+        for (const [c, d] of edges) {
+          if (c === a || c === b || d === a || d === b) continue;
+          const r = pos.get(c), t = pos.get(d);
+          if (side(p, q, r) * side(p, q, t) < 0 && side(r, t, p) * side(r, t, q) < 0) count++;
+        }
+      }
+      return count + length * 0.01;
+    };
+    if (cross.length > 0 && cross.length * edges.length < 20000) {
+      const deadline = performance.now() + 400; // 큰 관계망에서도 화면이 멈추지 않도록 시간 제한
+      let score = countCrossings(), improved = true;
+      while (improved && performance.now() < deadline) {
+        improved = false;
+        for (const list of kids.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+          if (performance.now() > deadline) break;
+          [list[i], list[j]] = [list[j], list[i]];
+          const next = countCrossings();
+          if (next < score - 1e-6) { score = next; improved = true; } else [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+    }
+    const angle = getAngles();
+    // 화면을 가장 크게 채우는 방향으로 돌리고, 남는 가로 폭만큼 옆으로 늘림
+    let result = null;
+    for (let step = 0; step < 36; step++) {
+      const turn = step / 36 * Math.PI * 2;
+      const pts = order.map(id => [id, Math.cos(angle.get(id) + turn) * dist.get(id) * ring, Math.sin(angle.get(id) + turn) * dist.get(id) * ring]);
+      const xs = pts.map(p => p[1]), ys = pts.map(p => p[2]);
+      const minX = Math.min(...xs), minY = Math.min(...ys), h = Math.max(...ys) - minY + 100, rawW = Math.max(...xs) - minX;
+      const stretch = Math.max(1, Math.min(1.6, (aspect * h - 140) / Math.max(1, rawW))), w = rawW * stretch + 140;
+      const score = Math.max(w / aspect, h);
+      if (!result || score < result.score) result = { score, w, h, pts: pts.map(([id, x, y]) => [id, (x - minX) * stretch + 70, y - minY + 50]) };
+    }
+    // 뉴런이 많아 이름이 안 보일 만큼 작아지면, 가운데 노드의 가지별로 묶어서 배치
+    if (height / result.score < 0.5) return layoutGroups(best, kids);
+    return result;
+  }
+
+  // 가지 하나를 중심 노드 둘레의 타원 고리로 배치. 이름표가 겹치지 않는 가장 작은 모양을 고름 (z: 예상 확대 비율)
+  function shapeGroup(list, parentIndex, z) {
+    const count = list.length, font = Math.max(10, Math.round(12 * Math.max(0.75, z)));
+    const radius = list.map(id => getNodeRadius(nodeMap.get(id)));
+    const half = list.map(id => (ctx.measureText(id).width * font / 24 + 6) / z + 4);
+    const bottom = radius.map(r => r + (font + 9) / z + 4);
+    const overlaps = (x, y) => {
+      for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) {
+        if (Math.abs(x[a] - x[b]) < half[a] + half[b] && y[a] - radius[a] - 4 < y[b] + bottom[b] && y[b] - radius[b] - 4 < y[a] + bottom[a]) return true;
+      }
+      return false;
+    };
+    const countHits = (x, y) => { // 선이 다른 노드 위를 지나가는 횟수
+      let hits = 0;
+      for (let a = 1; a < count; a++) {
+        const p = parentIndex[a], dx = x[a] - x[p], dy = y[a] - y[p], len2 = dx * dx + dy * dy;
+        for (let b = 0; b < count; b++) {
+          if (b === a || b === p) continue;
+          const t = Math.max(0, Math.min(1, ((x[b] - x[p]) * dx + (y[b] - y[p]) * dy) / len2));
+          if (Math.hypot(x[p] + dx * t - x[b], y[p] + dy * t - y[b]) < radius[b] + 3) hits++;
+        }
+      }
+      return hits;
+    };
+    let best = null;
+    for (let first = 3; first <= 9; first++) for (const offset of [0, 0.25, 0.5]) for (const wide of [1.3, 1.7, 2.2]) {
+      const ux = [0], uy = [0];
+      for (let ring = 1; ux.length < count; ring++) {
+        const inRing = Math.min(first * ring, count - ux.length);
+        for (let k = 0; k < inRing; k++) {
+          const angle = (k + offset * (ring % 2 ? 1 : 2) + (ring % 2 ? 0 : 0.5)) / inRing * Math.PI * 2;
+          ux.push(Math.cos(angle) * ring * wide); uy.push(Math.sin(angle) * ring);
+        }
+      }
+      let size = 50, x, y;
+      do { size *= 1.08; x = ux.map(v => v * size); y = uy.map(v => v * size); } while (size < 2000 && overlaps(x, y));
+      const minX = Math.min(...x.map((v, a) => v - half[a])), minY = Math.min(...y.map((v, a) => v - radius[a] - 4));
+      const w = Math.max(...x.map((v, a) => v + half[a])) - minX + 24, h = Math.max(...y.map((v, a) => v + bottom[a])) - minY + 24;
+      const score = w * h * (1 + countHits(x, y) * 0.15);
+      if (!best || score < best.score) best = { score, w, h, pts: list.map((id, a) => [id, x[a] - minX + 12, y[a] - minY + 12]) };
+    }
+    return best;
+  }
+
+  // 집중 보기: 고른 뉴런을 가운데 두고 단계별로 타원 고리에 배치. 선이 덜 교차하고 다른 뉴런 위를 덜 지나는 순서를 고름
+  function layoutFocus(root, kids, edges, aspect) {
+    const measure = new Map(), parent = { [root]: null };
+    kids.forEach((list, id) => list.forEach(k => { parent[k] = id; }));
+    for (const id of Object.keys(parent)) measure.set(id, { r: getNodeRadius(nodeMap.get(id)), w: ctx.measureText(id).width });
+    const getRings = () => { const rings = [[root]]; for (;;) { const next = rings[rings.length - 1].flatMap(id => kids.get(id) || []); if (!next.length) return rings; rings.push(next); } };
+    const place = (blend, cap) => { // blend: 하위가 많은 뉴런에 각도를 더 줄 비율, cap: 고리 한 줄에 놓을 수
+      const unit = new Map([[root, [0, 0]]]), angle = new Map([[root, 0]]), rings = getRings(); let row = 1;
+      for (let d = 1; d < rings.length; d++) {
+        const ring = rings[d], below = rings[d + 1] ? rings[d + 1].length : 0, lines = Math.min(3, Math.ceil(ring.length / (cap * row)));
+        let at = 0; const raw = ring.map(id => {
+          const part = below ? (1 - blend) / ring.length + blend * (kids.get(id) || []).length / below : 1 / ring.length;
+          at += part; return (at - part / 2) * Math.PI * 2;
+        });
+        let sx = 0, sy = 0; // 중심 쪽 뉴런과 방향이 맞도록 고리를 돌림
+        ring.forEach((id, k) => { const diff = angle.get(parent[id]) - raw[k]; sx += Math.cos(diff); sy += Math.sin(diff); });
+        const turn = d === 1 ? -Math.PI / 2 : Math.atan2(sy, sx);
+        ring.forEach((id, k) => { const t = raw[k] + turn, far = row + k % lines; angle.set(id, t); unit.set(id, [Math.cos(t) * far * aspect, Math.sin(t) * far]); });
+        row += lines;
+      }
+      return unit;
+    };
+    const countCost = (pos, size) => {
+      const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      let cost = 0;
+      for (let i = 0; i < edges.length; i++) {
+        const [a, b, isSide] = edges[i], p = pos.get(a), q = pos.get(b), dx = q[0] - p[0], dy = q[1] - p[1], len2 = dx * dx + dy * dy || 1;
+        for (let j = i + 1; j < edges.length; j++) {
+          const [c, d, otherSide] = edges[j];
+          if (c === a || c === b || d === a || d === b) continue;
+          const r = pos.get(c), t = pos.get(d);
+          if (side(p, q, r) * side(p, q, t) < 0 && side(r, t, p) * side(r, t, q) < 0) cost += isSide || otherSide ? 1 : 5;
+        }
+        pos.forEach((v, id) => {
+          if (id === a || id === b) return;
+          const t = Math.max(0, Math.min(1, ((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / len2));
+          if (Math.hypot(p[0] + dx * t - v[0], p[1] + dy * t - v[1]) * size < measure.get(id).r + 4) cost += isSide ? 2 : 10;
+        });
+      }
+      return cost;
+    };
+    // 이름이 겹치지 않는 가장 작은 크기로 키움 (z: 예상 확대 비율)
+    const grow = (unit, z) => {
+      const font = Math.max(10, Math.round(12 * Math.max(0.75, z)));
+      const box = [...unit].map(([id, u]) => { const m = measure.get(id); return { u, half: (m.w * font / 24 + 6) / z + 4, up: m.r + 4, down: m.r + (font + 9) / z + 4 }; });
+      let size = 60;
+      const overlaps = () => box.some((a, i) => { for (let j = i + 1; j < box.length; j++) { const b = box[j], dy = (b.u[1] - a.u[1]) * size; if (Math.abs(a.u[0] - b.u[0]) * size < a.half + b.half && dy < a.down + b.up && -dy < b.down + a.up) return true; } return false; });
+      while (size < 3000 && overlaps()) size *= 1.05;
+      return size;
+    };
+    const finish = (unit) => {
+      let result = null;
+      for (const z of [1, 0.85, 0.7, 0.6, 0.5, 0.4, 0.3]) {
+        const size = grow(unit, z), xs = [...unit.values()].map(u => u[0] * size), ys = [...unit.values()].map(u => u[1] * size);
+        const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(...xs) - minX, h = Math.max(...ys) - minY;
+        result = { size, z: Math.min(width / (w + 240), height / (h + 240)), w: w + 140, h: h + 100, pts: [...unit.keys()].map((id, i) => [id, xs[i] - minX + 70, ys[i] - minY + 50]) };
+        if (result.z >= z) break;
+      }
+      return result;
+    };
+    const deadline = performance.now() + 700; let best;
+    const pick = () => { // 지금 순서에서 크게 보이면서 겹침이 적은 고리 모양
+      best = null;
+      for (const blend of [0, 0.25, 0.5, 0.75]) for (const cap of [6, 8, 12, 18]) {
+        const unit = place(blend, cap), shape = finish(unit), score = shape.z / (1 + countCost(unit, shape.size) * 0.006);
+        if (!best || score > best.score) best = { score, blend, cap, size: shape.size };
+      }
+    };
+    pick();
+    for (let round = 0; round < 3 && performance.now() < deadline; round++) {
+      let cost = countCost(place(best.blend, best.cap), best.size), improved = true;
+      while (improved && performance.now() < deadline) {
+        improved = false;
+        for (const list of kids.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length && performance.now() < deadline; j++) {
+          [list[i], list[j]] = [list[j], list[i]];
+          const next = countCost(place(best.blend, best.cap), best.size);
+          if (next < cost) { cost = next; improved = true; } else [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      pick();
+    }
+    return { ...finish(place(best.blend, best.cap)), parents: parent };
+  }
+
+  function layoutGroups(root, kids) {
+    // 묶음 = 가운데 노드 하나 + 가운데 노드의 가지마다 하나
+    const lists = [[root]], parents = [[0]], groupOf = new Map([[root, 0]]);
+    for (const top of kids.get(root)) {
+      const list = [top], parentIndex = [0];
+      for (let a = 0; a < list.length; a++) for (const k of kids.get(list[a]) || []) { list.push(k); parentIndex.push(a); }
+      for (const id of list) groupOf.set(id, lists.length);
+      lists.push(list); parents.push(parentIndex);
+    }
+    const between = new Map(); // 묶음 사이의 관계 수
+    for (const l of links) {
+      if (!groupOf.has(l.source) || !groupOf.has(l.target)) continue;
+      const a = groupOf.get(l.source), b = groupOf.get(l.target);
+      if (a !== b) { const key = Math.min(a, b) * lists.length + Math.max(a, b); between.set(key, (between.get(key) || 0) + 1); }
+    }
+    // 묶음을 여러 줄로 놓음. 화면이 크게 보이면서 관계가 많은 묶음끼리 가까운 순서를 고름
+    const pack = (boxes, seq) => {
+      let best = null;
+      const area = boxes.reduce((sum, b) => sum + b.w * b.h, 0), widest = Math.max(...boxes.map(b => b.w));
+      for (let step = 0; step < 12; step++) {
+        const limit = Math.max(widest, Math.sqrt(area * width / height) * (0.8 + step * 0.06));
+        const rows = [[]]; let used = 0;
+        for (const g of seq) {
+          if (used > 0 && used + boxes[g].w > limit) { rows.push([]); used = 0; }
+          rows[rows.length - 1].push(g); used += boxes[g].w;
+        }
+        const at = []; let w = 0, y = 0;
+        for (const row of rows) w = Math.max(w, row.reduce((sum, g) => sum + boxes[g].w, 0));
+        for (const row of rows) {
+          const rowH = Math.max(...row.map(g => boxes[g].h)), gap = (w - row.reduce((sum, g) => sum + boxes[g].w, 0)) / row.length;
+          let x = gap / 2;
+          for (const g of row) { at[g] = [x, y + (rowH - boxes[g].h) / 2]; x += boxes[g].w + gap; }
+          y += rowH;
+        }
+        let distance = 0, total = 0;
+        between.forEach((n, key) => {
+          const a = Math.floor(key / lists.length), b = key % lists.length;
+          distance += n * Math.hypot(at[a][0] + boxes[a].w / 2 - at[b][0] - boxes[b].w / 2, at[a][1] + boxes[a].h / 2 - at[b][1] - boxes[b].h / 2); total += n;
+        });
+        const z = Math.min(width / (w + 100), height / (y + 140)), score = z - 0.2 * distance / Math.max(1, total) / Math.hypot(w, y);
+        if (!best || score > best.score) best = { score, z, w, h: y, at };
+      }
+      return best;
+    };
+    let boxes, placed, seq = lists.map((_, g) => g);
+    seq.splice(Math.floor(seq.length / 2), 0, seq.shift()); // 가운데 노드는 가운데 순서에서 시작
+    for (const z of [0.9, 0.75, 0.6, 0.5, 0.4, 0.3]) {
+      boxes = lists.map((list, g) => shapeGroup(list, parents[g], z)); placed = pack(boxes, seq);
+      if (placed.z >= z) break;
+    }
+    const deadline = performance.now() + 300; let improved = true;
+    while (improved && performance.now() < deadline) {
+      improved = false;
+      for (let a = 0; a < seq.length; a++) for (let b = a + 1; b < seq.length && performance.now() < deadline; b++) {
+        [seq[a], seq[b]] = [seq[b], seq[a]];
+        const next = pack(boxes, seq);
+        if (next.score > placed.score + 1e-6) { placed = next; improved = true; } else [seq[a], seq[b]] = [seq[b], seq[a]];
+      }
+    }
+    const pts = boxes.flatMap((box, g) => box.pts.map(([id, x, y]) => [id, x + placed.at[g][0], y + placed.at[g][1]]));
+    return { w: placed.w, h: placed.h, pts, groupOf };
+  }
+
+  function spreadNodes() {
+    ctx.font = '600 12px "Segoe UI", "Malgun Gothic", sans-serif';
+    const shown = nodes.filter(n => !hiddenNodeIds.has(n.id));
+    const neighbors = new Map(shown.map(n => [n.id, new Set()]));
+    for (const l of links) if (neighbors.has(l.source) && neighbors.has(l.target)) { neighbors.get(l.source).add(l.target); neighbors.get(l.target).add(l.source); }
+    spreadBackup.groups = null; spreadBackup.parents = null; spreadBackup.partial = Boolean(isolatedNodeId || overviewDepth);
+    const aspect = width / height, seen = new Set(), parts = [];
+    for (const n of shown) {
+      if (seen.has(n.id)) continue;
+      const ids = [n.id]; seen.add(n.id);
+      for (const id of ids) for (const next of neighbors.get(id)) if (!seen.has(next)) { seen.add(next); ids.push(next); }
+      parts.push(layoutComponent(ids, neighbors, aspect));
+    }
+    // 서로 이어지지 않은 묶음은 큰 것부터 줄을 맞춰 놓음
+    parts.sort((a, b) => b.w * b.h - a.w * a.h);
+    const rowWidth = Math.max(parts[0].w, Math.sqrt(parts.reduce((sum, p) => sum + p.w * p.h, 0) * aspect));
+    let x = 0, y = 0, rowH = 0;
+    for (const p of parts) {
+      if (p.parents) spreadBackup.parents = p.parents;
+      if (p.groupOf) spreadBackup.groups = { ...spreadBackup.groups, ...Object.fromEntries(p.groupOf) };
+      if (x > 0 && x + p.w > rowWidth) { x = 0; y += rowH; rowH = 0; }
+      for (const [id, px, py] of p.pts) { const n = nodeMap.get(id); n.x = x + px; n.y = y + py; n.vx = 0; n.vy = 0; n.vz = 0; }
+      x += p.w; rowH = Math.max(rowH, p.h);
+    }
+  }
+
+  function startSpread(auto) {
+    spreadBackup = { pos: Object.fromEntries(nodes.map(n => [n.id, [n.x, n.y]])), isFrozen, is3D, auto };
+    isFrozen = true; is3D = false; // 펼친 배치가 다시 뭉치지 않도록 고정하고 평면으로 보기
+  }
+
+  function endSpread() {
+    for (const n of nodes) { const p = spreadBackup.pos[n.id]; if (p) { n.x = p[0]; n.y = p[1]; } }
+    ({ isFrozen, is3D } = spreadBackup); spreadBackup = null; panX = 0; panY = 0;
+  }
+
+  // 저장할 위치: 집중 보기가 스스로 펼친 동안에는 원래 위치
+  function getHome(n) {
+    const p = spreadBackup && spreadBackup.auto && spreadBackup.pos[n.id];
+    return p ? { x: p[0], y: p[1] } : { x: n.x, y: n.y };
+  }
+
+  function toggleSpread() {
+    if (!spreadBackup) {
+      if (nodes.length === 0) return;
+      startSpread(false);
+      foldedParents.clear(); showNodes(true); // 집중 보기 중이면 보이는 뉴런만 펼침
+    } else {
+      endSpread(); updateModeUI(); fitToNodes(nodes);
+    }
+    saveState();
+  }
+
+  
+
+  function toggleFoldNode(node) {
+    if (!node) return;
+    if (foldedParents.has(node.id)) {
+      foldedParents.delete(node.id);
+    } else {
+      const kids = getDescendants(node.id);
+      if (kids.size === 0) return;
+      foldedParents.set(node.id, kids);
+    }
+    syncHidden();
+    if (selectedNodeId === node.id) updatePanelMeta(node);
+    updateStats();
+  }
+
+  function isolateNode(node, depth) {
+    if (!node) return;
+    isolatedNodeId = node.id; isolateDepth = depth; overviewDepth = 0;
+    showDepth();
+  }
+
+  // 전체 보기에서 가운데 뉴런부터 몇 단계까지 볼지 (0: 전부)
+  function setOverview(depth) {
+    if (!depth) { unfoldAll(); return; }
+    if (!overviewDepth) overviewCenters = getCenterIds();
+    overviewDepth = depth;
+    showDepth();
+  }
+
+  function showDepth() {
+    foldedParents.clear();
+    syncHidden();
+    const fits = nodes.length - hiddenNodeIds.size <= FOCUS_MAX;
+    if (!spreadBackup && !is3D && fits) startSpread(true); // 전체 기준 위치 그대로면 선이 겹치므로 보이는 뉴런만 다시 배치
+    else if (spreadBackup && spreadBackup.auto && !fits) endSpread();
+    showNodes(true);
+  }
+
+  function unfoldAll() {
+    const wasIsolated = Boolean(isolatedNodeId || overviewDepth);
+    foldedParents.clear(); isolatedNodeId = null; overviewDepth = 0;
+    if (spreadBackup && spreadBackup.auto) { endSpread(); saveState(); }
+    showNodes(wasIsolated);
+  }
+
+  // 보일 뉴런이 바뀐 뒤 화면을 다시 맞춤. 전체 펼치기 중이면 보이는 뉴런끼리 다시 펼침
+  function showNodes(respread) {
+    syncHidden();
+    if (respread && spreadBackup) { spreadNodes(); saveState(); }
+    if (selectedNodeId) { const sel = nodeMap.get(selectedNodeId); if (sel) updatePanelMeta(sel); }
+    updateModeUI();
+    updateStats();
+    fitToNodes(nodes);
+    if (spreadBackup && (spreadBackup.groups || spreadBackup.parents)) panY -= 22; // 맨 아래 이름이 안내 글에 가리지 않도록
+  }
+
+  // 집중 보기가 메뉴를 거치지 않고 끝난 경우(삭제, 실행 취소, 새로고침): 일부만 펼쳐 둔 배치를 원래대로 되돌리거나 전체로 다시 펼침
+  function respreadAll() {
+    if (!spreadBackup || !spreadBackup.partial || isolatedNodeId || overviewDepth) return;
+    if (spreadBackup.auto) endSpread(); else spreadNodes();
+    fitToNodes(nodes);
+  }
+
+  
+
+  function saveState() {
+    
+  }
+
+  function restartSignalLoopTimer() {
+    clearInterval(signalLoopTimer);
+    signalLoopTimer = null;
+    if (!loopSignal) return;
+    signalLoopTimer = setInterval(() => {
+      if (!loopSignal || !lastSignalRootId || lastSignalGen === 0) return;
+      const rootNode = nodeMap.get(lastSignalRootId);
+      if (rootNode && !hiddenNodeIds.has(rootNode.id)) {
+        triggerSignal(rootNode, lastSignalGen);
+      }
+    }, 1800);
+  }
+
+  
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    width = Math.max(100, rect.width); height = Math.max(100, rect.height);
+    canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
+  }
+  window.addEventListener('resize', resize); resize();
+  matchMedia('(orientation: portrait)').addEventListener('change', () => { if (viewMode) { resize(); fitToNodes(nodes); } }); // 휴대폰을 돌리면 다시 맞춤
+
+  function updateStats() {
+    const vis = nodes.length - hiddenNodeIds.size;
+    statsEl.textContent = hiddenNodeIds.size > 0 ? `${vis}/${nodes.length} | ${links.length}` : `${nodes.length} / ${links.length}`;
+  }
+
+  function isMatch(node) {
+    if (hiddenNodeIds.has(node.id)) return false;
+    if (!isCategoryOn(node)) return false;
+    if (!searchQuery) return true;
+    const q = searchQuery.toLowerCase();
+    return node.id.toLowerCase().includes(q) || (node.memo || '').toLowerCase().includes(q);
+  }
+
+  function isLinkMatch(link) {
+    if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) return false;
+    const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+    if (!a || !b) return false;
+    if (!searchQuery && offCategories.size === 0) return true;
+    if (searchQuery && (link.label || '').toLowerCase().includes(searchQuery.toLowerCase())) return true;
+    return isMatch(a) || isMatch(b);
+  }
+
+  function findNodeAtScreen(sx, sy, touch = false) {
+    const projected = nodes.filter(n => !hiddenNodeIds.has(n.id)).map(n => ({ node: n, p: projectNode(n) })).sort((a, b) => a.p.pz - b.p.pz);
+    if (touch) projected.sort((a, b) => Math.hypot(sx - a.p.sx, sy - a.p.sy) - Math.hypot(sx - b.p.sx, sy - b.p.sy)); // 손가락은 가장 가까운 뉴런을 고름
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    for (const item of projected) {
+      if (filtering && !isMatch(item.node)) continue;
+      const r = (getNodeRadius(item.node) + 2) * item.p.scale;
+      if (Math.hypot(sx - item.p.sx, sy - item.p.sy) <= Math.max(touch ? 20 : 10, r)) return item.node;
+    }
+    return null;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function findLinkAtScreen(sx, sy) {
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    let closest = null, minDist = 11;
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      if (filtering && !isLinkMatch(link)) continue;
+      const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+      if (!a || !b) continue;
+      const pa = projectNode(a), pb = projectNode(b);
+      let d;
+      if (themeMode === 'bio') {
+        const cp = getCurveControlPoint(pa, pb, link);
+        d = Infinity;
+        let prev = { x: pa.sx, y: pa.sy };
+        for (let step = 1; step <= 10; step++) {
+          const cur = quadPoint(pa, cp, pb, step / 10);
+          d = Math.min(d, distToSegment(sx, sy, prev.x, prev.y, cur.x, cur.y)); prev = cur;
+        }
+      } else d = distToSegment(sx, sy, pa.sx, pa.sy, pb.sx, pb.sy);
+      if (d < minDist) { minDist = d; closest = link; }
+    }
+    return closest;
+  }
+
+  function closePanel() {
+    selectedNodeId = null; selectedLink = null;
+    sidePanel.classList.add('hidden'); nodeSection.classList.add('hidden'); 
+    resize();
+  }
+
+  
+
+  function openNodePanel(node) {
+    if (!node) return closePanel();
+    if (is3D && selectedNodeId !== node.id) recenter3D = true;
+    selectedLink = null; selectedNodeId = node.id;
+    sidePanel.classList.remove('hidden');  nodeSection.classList.remove('hidden');
+    panelTitle.textContent = node.id; 
+    memoInput.value = node.memo || ''; 
+     updatePanelMeta(node); resize();
+    if (!viewMode) return;
+    if (!CSS.supports('field-sizing', 'content')) { memoInput.style.height = 'auto'; memoInput.style.height = `${memoInput.scrollHeight + 2}px`; } // 메모 전체가 보이도록
+    const p = projectNode(node);
+    if (!is3D && (p.sx < 20 || p.sx > width - 20 || p.sy < 20 || p.sy > height - 40)) { panX += width / 2 - p.sx; panY += height / 2 - p.sy; } // 메모 창에 가리면 가운데로
+  }
+
+  
+
+  function updatePanelMeta(node) {
+    if (!node) return;
+    const connected = links.filter(l => l.source === node.id || l.target === node.id);
+    const isFolded = foldedParents.has(node.id);
+    toggleFoldBtn.textContent = isFolded ? '하위 펼치기' : '하위 접기';
+    panelMeta.textContent = `${viewMode ? getCategoryName(node.category) + ' | ' : ''}연결: ${connected.length}개${isFolded ? ' (접힘)' : ''}`;
+    neighborList.innerHTML = '';
+    if (connected.length === 0) { neighborList.innerHTML = '<span style="font-size:11px;color:var(--text-muted)">연결된 노드 없음</span>'; return; }
+    for (const l of connected) {
+      const otherId = l.source === node.id ? l.target : l.source;
+      const wrap = document.createElement('div'); wrap.className = 'neighbor-item';
+      const chip = document.createElement('button'); chip.className = 'neighbor-chip';
+      if (viewMode) {
+        const relation = document.createElement('span'); relation.textContent = l.label || '';
+        chip.append(otherId, relation); wrap.style.borderLeftColor = getCategoryColor(nodeMap.get(otherId).category);
+      } else chip.textContent = `${otherId}${l.label ? ` [${l.label}]` : ''} (${l.weight.toFixed(1)})`;
+      chip.addEventListener('click', () => {
+        if (hiddenNodeIds.has(otherId)) unfoldAll();
+        const other = nodeMap.get(otherId);
+        if (other) { triggerSignal(other); openNodePanel(other); }
+      });
+      
+      wrap.appendChild(chip);  neighborList.appendChild(wrap);
+    }
+  }
+
+  
+
+  // 뉴런에서 4단계까지 신호를 보냄. gen이 없으면 새 신호, 있으면 그 신호를 반복
+  function triggerSignal(node, gen = null) {
+    if (!node) return;
+    if (gen === null) {
+      gen = ++lastSignalGen;
+      pulses = pulses.filter(p => !p.signal); // 아직 퍼지던 이전 신호는 멈춤
+      lastSignalRootId = node.id;
+      restartSignalLoopTimer();
+    }
+    const neighbors = new Map();
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      for (const [id, next] of [[link.source, link.target], [link.target, link.source]]) {
+        if (neighbors.has(id)) neighbors.get(id).push([next, link]); else neighbors.set(id, [[next, link]]);
+      }
+    }
+    const steps = new Map([[node.id, 0]]); // 가장 짧은 길로 몇 단계인지
+    for (const [id, step] of steps) {
+      if (step === SIGNAL_FADE.length - 1) break;
+      for (const [next] of neighbors.get(id) || []) if (!steps.has(next)) steps.set(next, step + 1);
+    }
+    passSignal(node, { gen, steps, neighbors, passed: new Set() });
+  }
+
+  function passSignal(node, signal) {
+    const { gen, steps, neighbors, passed } = signal, step = steps.get(node.id);
+    node.flash = 1.0; node.lastGen = gen; node.signalStep = step;
+    if (passed.has(node.id) || step === SIGNAL_FADE.length - 1) return;
+    passed.add(node.id);
+    for (const [next, link] of neighbors.get(node.id) || []) {
+      if (steps.get(next) < step || (steps.get(next) === step && passed.has(next))) continue; // 온 길로 되돌아가지 않음
+      link.lastGen = gen; link.signalStep = step + 1;
+      pulses.push({ source: node.id, target: next, t: 0, speed: 0.022 + Math.min(0.02, link.weight * 0.003), gen, step: step + 1, signal, linkRef: link });
+    }
+  }
+
+  function clearSignalHighlight() {
+    lastSignalGen = 0;
+    lastSignalRootId = null;
+    clearInterval(signalLoopTimer);
+    signalLoopTimer = null;
+    pulses = [];
+    for (const n of nodes) {
+      n.lastGen = 0;
+      n.flash = 0;
+    }
+    for (const l of links) {
+      l.lastGen = 0;
+    }
+  }
+
+  function hideContextMenu() { contextMenu.classList.add('hidden'); }
+
+  function addCtxItem(label, onClick, isDanger = false) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-item' + (isDanger ? ' danger' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideContextMenu();
+      onClick();
+    });
+    contextMenu.appendChild(btn);
+  }
+
+  // 1~4단계 버튼: 우클릭 메뉴와 왼쪽 위 표시가 함께 사용. node가 없으면 전체 보기용(전체, 1~4단계)
+  function addDepthButtons(container, className, node) {
+    for (const depth of node ? [1, 2, 3, 4] : [0, 1, 2, 3, 4]) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = depth ? `${depth}단계` : '전체';
+      btn.className = className + (depth === 4 ? ' depth-last' : '') + ((node ? isolatedNodeId === node.id && isolateDepth === depth : overviewDepth === depth) ? ' active' : '');
+      btn.title = !depth ? '모든 뉴런 보기' : (node ? '' : '가운데 뉴런에서 ') + (depth === 1 ? '바로 연결된 뉴런까지' : `선을 ${depth}번 따라간 뉴런까지`);
+      btn.addEventListener('click', () => { hideContextMenu(); if (node) isolateNode(node, depth); else setOverview(depth); });
+      container.appendChild(btn);
+    }
+  }
+
+  function addCtxDivider() {
+    const div = document.createElement('div');
+    div.className = 'menu-divider';
+    contextMenu.appendChild(div);
+  }
+
+  function showNodeContextMenu(node, clientX, clientY) {
+    contextMenu.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'ctx-header';
+    hdr.textContent = `뉴런: ${node.id}`;
+    contextMenu.appendChild(hdr);
+
+    
+
+    const depthLabel = document.createElement('div');
+    depthLabel.className = 'ctx-depth'; depthLabel.textContent = '🎯 집중 보기';
+    addDepthButtons(depthLabel, 'ctx-cat-btn', node);
+    contextMenu.appendChild(depthLabel);
+    if (isolatedNodeId === node.id) addCtxItem('👁 집중 보기 해제', () => unfoldAll());
+
+    addCtxItem('⚡ 신호 전파 발사', () => triggerSignal(node));
+
+    
+
+    addCtxItem(foldedParents.has(node.id) ? '📂 하위 펼치기' : '📁 하위 접기', () => toggleFoldNode(node));
+
+    
+
+    positionContextMenu(clientX, clientY);
+  }
+
+  
+
+  function showCanvasContextMenu(sPos, clientX, clientY) {
+    contextMenu.innerHTML = '';
+    const hdr = document.createElement('div');
+    hdr.className = 'ctx-header';
+    hdr.textContent = '캔버스 메뉴';
+    contextMenu.appendChild(hdr);
+
+    
+
+    addCtxItem('🔍 전체 보기 (Fit All)', () => fitToNodes(nodes));
+
+    if (lastSignalGen > 0 || pulses.length > 0) {
+      addCtxItem('🧹 신호 강조 색상 지우기 (Esc)', () => clearSignalHighlight());
+    }
+
+    if (hiddenNodeIds.size > 0 || isolatedNodeId) {
+      addCtxItem('👁 집중 보기 / 접힘 모두 해제', () => unfoldAll());
+    }
+    
+
+    positionContextMenu(clientX, clientY);
+  }
+
+  function positionContextMenu(clientX, clientY) {
+    contextMenu.classList.remove('hidden');
+    const mw = contextMenu.offsetWidth || 215;
+    const mh = contextMenu.offsetHeight || 280;
+    const left = Math.min(window.innerWidth - mw - 8, Math.max(8, clientX));
+    const top = Math.min(window.innerHeight - mh - 8, Math.max(8, clientY));
+    contextMenu.style.left = `${left}px`;
+    contextMenu.style.top = `${top}px`;
+  }
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    draggingNode = null; isPanning = false; isRotating3D = false; // 길게 눌러 메뉴가 열리면 끌기를 끝냄
+    optionsMenu.classList.add('hidden');
+    const sPos = getScreenPos(e);
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y);
+    
+    if (hitNode) showNodeContextMenu(hitNode, e.clientX, e.clientY);
+    
+    else showCanvasContextMenu(sPos, e.clientX, e.clientY);
+  });
+
+  function stepPhysics() {
+    updatePivot();
+    if (is3D && autoRotate && !isRotating3D) rotY += 0.004;
+    if (themeMode === 'bio') {
+      for (const bp of bgParticles) {
+        bp.rx += bp.vx; bp.ry += bp.vy;
+        if (bp.rx < -0.05) bp.rx = 1.05; if (bp.rx > 1.05) bp.rx = -0.05;
+        if (bp.ry < -0.05) bp.ry = 1.05; if (bp.ry > 1.05) bp.ry = -0.05;
+      }
+    }
+    for (const n of nodes) n.flash *= 0.94;
+    if (isFrozen || viewMode) return; // 뷰어에서는 배치가 움직이지 않음
+
+    const cx = width / 2, cy = height / 2;
+    const minDist = (is3D ? 210 : 185) * nodeSpacing;
+    const centerPull = 0.0006 / Math.max(0.8, nodeSpacing * 0.75);
+    const activeNodes = hiddenNodeIds.size === 0 ? nodes : nodes.filter(n => !hiddenNodeIds.has(n.id));
+
+    for (let i = 0; i < activeNodes.length; i++) {
+      for (let j = i + 1; j < activeNodes.length; j++) {
+        const a = activeNodes[i], b = activeNodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = is3D ? (b.z - a.z) : 0;
+        const dist = Math.hypot(dx, dy, dz) || 0.1;
+        if (dist < minDist) {
+          const force = ((minDist - dist) / minDist) * 0.55;
+          const fx = (dx / dist) * force, fy = (dy / dist) * force, fz = (dz / dist) * force;
+          a.vx -= fx; a.vy -= fy; a.vz -= fz; b.vx += fx; b.vy += fy; b.vz += fz;
+        }
+      }
+    }
+
+    for (const link of links) {
+      if (hiddenNodeIds.has(link.source) || hiddenNodeIds.has(link.target)) continue;
+      const a = nodeMap.get(link.source), b = nodeMap.get(link.target);
+      if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, dz = is3D ? (b.z - a.z) : 0;
+      const dist = Math.hypot(dx, dy, dz) || 0.1;
+      const targetDist = Math.max(70, (210 - link.weight * 14) * nodeSpacing);
+      const force = (dist - targetDist) * 0.0035 * (1 + link.weight * 0.12);
+      const fx = (dx / dist) * force, fy = (dy / dist) * force, fz = (dz / dist) * force;
+      a.vx += fx; a.vy += fy; a.vz += fz; b.vx -= fx; b.vy -= fy; b.vz -= fz;
+    }
+
+    for (const n of activeNodes) {
+      if (n !== draggingNode) {
+        n.vx += (cx - n.x) * centerPull; n.vy += (cy - n.y) * centerPull;
+        if (is3D) n.vz += (0 - n.z) * centerPull;
+        n.vx *= 0.88; n.vy *= 0.88; n.vz *= 0.88;
+        n.x += n.vx; n.y += n.vy; if (is3D) n.z += n.vz;
+      }
+    }
+  }
+
+  function stepPulses() {
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i]; p.t += p.speed;
+      if (p.t >= 1) {
+        const targetNode = nodeMap.get(p.target);
+        if (targetNode) {
+          if (p.signal) passSignal(targetNode, p.signal); else targetNode.flash = 1.0;
+        }
+        pulses.splice(i, 1);
+      }
+    }
+  }
+
+  function renderBioBackground() {
+    const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.48, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+    bgGrad.addColorStop(0, '#0c2240'); bgGrad.addColorStop(0.55, '#061226'); bgGrad.addColorStop(1, '#030812');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, width, height);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const bp of bgParticles) {
+      const x = bp.rx * width, y = bp.ry * height;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, bp.size);
+      grad.addColorStop(0, bp.isWarm ? `rgba(255,110,30,${bp.alpha})` : `rgba(0,200,255,${bp.alpha})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, bp.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 노드 크기: 연결 수가 많을수록 커지고 8개 이상이면 최대 (energy 값은 이전 버전 파일 호환용으로만 보관)
+  let linkCounts = new Map();
+  function updateLinkCounts() {
+    linkCounts = new Map();
+    for (const l of links) for (const id of [l.source, l.target]) linkCounts.set(id, (linkCounts.get(id) || 0) + 1);
+  }
+  function getNodeRadius(node) { return 10 + 6 * Math.min(3, 0.7 + 0.3 * (linkCounts.get(node.id) || 0)); }
+  // 크기가 최대가 된 뒤(연결 9개~19개 이상, 10~20단계)에는 안쪽을 분류 색으로 점점 진하게
+  function getNodeFillAlpha(node) {
+    const step = Math.min(11, (linkCounts.get(node.id) || 0) - 8);
+    return step > 0 ? 0.15 + 0.065 * (step - 1) : 0;
+  }
+
+  function render() {
+    updateLinkCounts();
+    const isBio = themeMode === 'bio', isLight = themeMode === 'light';
+    const bgColor = isLight ? '#ffffff' : '#111111';
+    const fgRGB = isLight ? '17, 17, 17' : (isBio ? '0, 229, 255' : '255, 255, 255');
+    const nodeFillNormal = isLight ? '#f2f2f2' : '#222222';
+    const nodeFillSelected = isLight ? '#dcdcdc' : '#3a3a3a';
+    const accentColor = isLight ? '#111111' : (isBio ? '#00e5ff' : '#ffffff');
+    const textColor = isLight ? '#111111' : (isBio ? '#e0f7ff' : '#f0f0f0');
+    const badgeBgNormal = isLight ? '#ffffff' : (isBio ? 'rgba(6, 18, 38, 0.9)' : '#181818');
+    const badgeTextActive = isLight ? '#ffffff' : '#111111';
+    const badgeBorderNormal = isLight ? '#888888' : (isBio ? '#0088a8' : '#666666');
+    const nodeLabelBg = isLight ? 'rgba(255, 255, 255, 0.86)' : (isBio ? 'rgba(4, 12, 26, 0.82)' : 'rgba(17, 17, 17, 0.84)');
+    const sigColor = getEffectiveSignalColor();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (isBio) renderBioBackground(); else { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, width, height); }
+
+    const filtering = Boolean(searchQuery || offCategories.size > 0);
+    const projMap = new Map();
+    for (const n of nodes) if (!hiddenNodeIds.has(n.id)) projMap.set(n.id, projectNode(n));
+
+    const groups = spreadBackup && spreadBackup.groups, parents = spreadBackup && spreadBackup.parents;
+    for (const link of links) {
+      const pa = projMap.get(link.source), pb = projMap.get(link.target);
+      if (!pa || !pb) continue;
+      const isPicked = link === selectedLink || link === hoverLink || link.source === selectedNodeId || link.target === selectedNodeId;
+      const isSide = Boolean(parents && link.source in parents && link.target in parents && parents[link.source] !== link.target && parents[link.target] !== link.source); // 집중 보기에서 가지끼리 가로지르는 선
+      const isQuiet = (groups || isSide) && !isPicked; // 펼친 상태에서 고르지 않은 선
+      const isSelected = link === selectedLink, isHovered = link === hoverLink;
+      const isLastSigLink = highlightLastSignal && lastSignalGen > 0 && link.lastGen === lastSignalGen;
+      const matched = !filtering || isLinkMatch(link);
+      const avgScale = (pa.scale + pb.scale) / 2;
+      const depthFade = is3D ? Math.max(0.28, Math.min(1.0, avgScale / zoom)) : 1.0;
+      const alpha = (isSelected || isHovered) ? 1.0 : (matched ? Math.min(0.95, (isBio ? 0.35 : 0.25) + link.weight * 0.1) * depthFade : 0.08);
+      const cp = isBio ? getCurveControlPoint(pa, pb, link) : null;
+
+      ctx.save(); ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy);
+      if (isBio && cp) ctx.quadraticCurveTo(cp.cx, cp.cy, pb.sx, pb.sy); else ctx.lineTo(pb.sx, pb.sy);
+      if (isBio) ctx.globalCompositeOperation = 'lighter';
+      const lineW = Math.max(0.8, Math.min(8, link.weight * 0.9) * avgScale) + (isSelected ? 2 : 0);
+      if (isLastSigLink) { // 신호 색은 원래 선 뒤에 그림자처럼 번지게
+        ctx.save(); ctx.globalAlpha = matched ? SIGNAL_FADE[link.signalStep] * depthFade : 0.05;
+        ctx.strokeStyle = sigColor; ctx.lineWidth = lineW + 5;
+        if (link.signalStep <= 2) { ctx.shadowColor = sigColor; ctx.shadowBlur = 10; }
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.strokeStyle = `rgba(${fgRGB}, ${alpha})`;
+      ctx.globalAlpha = !matched ? 0.14 : (isQuiet && (isSide || groups[link.source] !== groups[link.target]) ? 0.4 : 1.0);
+      ctx.lineWidth = lineW;
+      if (parents ? isSide : spreadBackup && isStretched(link)) ctx.setLineDash([7, 5]);
+      if (isSelected || isHovered) { ctx.shadowColor = accentColor; ctx.shadowBlur = isLight ? 6 : 12; }
+      ctx.stroke(); ctx.restore();
+
+      if (link.label && link.label.trim().length > 0 && !isQuiet && (avgScale > 0.28 || isSelected || (filtering && matched))) {
+        const midPt = (isBio && cp) ? quadPoint(pa, cp, pb, 0.5) : { x: (pa.sx + pb.sx) / 2, y: (pa.sy + pb.sy) / 2 };
+        ctx.save(); ctx.globalAlpha = matched ? depthFade : 0.14;
+        const fs = Math.max(9, Math.round(11 * avgScale));
+        ctx.font = `600 ${fs}px "Segoe UI", "Malgun Gothic", sans-serif`;
+        const text = link.label.trim(), bw = ctx.measureText(text).width + 12 * Math.max(0.6, avgScale), bh = 18 * Math.max(0.6, avgScale);
+        ctx.fillStyle = isSelected ? accentColor : badgeBgNormal;
+        ctx.strokeStyle = isSelected ? accentColor : badgeBorderNormal;
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(midPt.x - bw / 2, midPt.y - bh / 2, bw, bh, 4); ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isSelected ? badgeTextActive : textColor;
+        ctx.fillText(text, midPt.x, midPt.y + 0.5); ctx.restore();
+      }
+    }
+
+    if (linkingFromNode) {
+      const pFrom = projMap.get(linkingFromNode.id), pTo = hoverTargetNode ? projMap.get(hoverTargetNode.id) : null;
+      if (pFrom) {
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(pFrom.sx, pFrom.sy);
+        ctx.lineTo(pTo ? pTo.sx : screenPointerPos.x, pTo ? pTo.sy : screenPointerPos.y);
+        ctx.strokeStyle = pTo ? accentColor : `rgba(${fgRGB}, 0.65)`; ctx.lineWidth = pTo ? 2.5 : 1.5; ctx.stroke(); ctx.restore();
+      }
+    }
+
+    for (const p of pulses) {
+      const pa = projMap.get(p.source), pb = projMap.get(p.target);
+      if (!pa || !pb) continue;
+      const isLastSigPulse = highlightLastSignal && lastSignalGen > 0 && p.gen === lastSignalGen;
+      const pulseColor = isLastSigPulse ? sigColor : accentColor;
+      const pos = (isBio && p.linkRef)
+        ? quadPoint(p.linkRef.source === p.source ? pa : pb, getCurveControlPoint(pa, pb, p.linkRef), p.linkRef.source === p.source ? pb : pa, p.t)
+        : { x: pa.sx + (pb.sx - pa.sx) * p.t, y: pa.sy + (pb.sy - pa.sy) * p.t };
+      const pr = Math.max(2.5, (isLastSigPulse ? 6.0 : 4.5) * ((pa.scale + pb.scale) / 2));
+      ctx.save(); ctx.beginPath(); ctx.arc(pos.x, pos.y, pr, 0, Math.PI * 2);
+      if (isLastSigPulse) ctx.globalAlpha = Math.min(1, SIGNAL_FADE[p.step] * 2.2);
+      ctx.fillStyle = pulseColor; if (!(p.step > 2)) { ctx.shadowColor = pulseColor; ctx.shadowBlur = 12; } ctx.fill(); ctx.restore();
+    }
+
+    const visibleNodes = nodes.filter(n => !hiddenNodeIds.has(n.id)).sort((a, b) => {
+      const ma = filtering && isMatch(a) ? 1 : 0, mb = filtering && isMatch(b) ? 1 : 0;
+      if (ma !== mb) return ma - mb;
+      return projMap.get(b.id).pz - projMap.get(a.id).pz;
+    });
+
+    for (const n of visibleNodes) {
+      const pn = projMap.get(n.id), r = Math.max(3.5, getNodeRadius(n) * pn.scale);
+      const matched = isMatch(n), isSelected = n.id === selectedNodeId;
+      const isSearchHit = Boolean(searchQuery) && matched, isLinkTarget = hoverTargetNode && hoverTargetNode.id === n.id;
+      const isLastSigNode = highlightLastSignal && lastSignalGen > 0 && n.lastGen === lastSignalGen;
+      const catColor = getCategoryColor(n.category || '기본');
+      const depthFade = is3D ? Math.max(0.32, Math.min(1.0, pn.scale / zoom)) : 1.0;
+
+      ctx.save(); ctx.globalAlpha = matched ? depthFade : 0.14;
+      if (isLastSigNode) { // 신호 색은 노드 뒤에 그림자처럼, 신호가 닿는 순간만 조금 진하게
+        ctx.save(); ctx.globalAlpha *= SIGNAL_FADE[n.signalStep] * (1 + 0.8 * n.flash);
+        ctx.beginPath(); ctx.arc(pn.sx, pn.sy, r + 5 * Math.max(0.6, pn.scale), 0, Math.PI * 2);
+        ctx.fillStyle = sigColor;
+        if (n.signalStep <= 2) { ctx.shadowColor = sigColor; ctx.shadowBlur = 16; }
+        ctx.fill(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(pn.sx, pn.sy, isLinkTarget ? r + 3 : r, 0, Math.PI * 2);
+      ctx.fillStyle = ((n.flash > 0.3 && !isLastSigNode) || isSearchHit || isLinkTarget) ? catColor : (isSelected ? nodeFillSelected : nodeFillNormal);
+      ctx.strokeStyle = catColor; ctx.lineWidth = (isSelected || isLinkTarget || isSearchHit) ? 3 : 2;
+      if (isSelected || isLinkTarget || isSearchHit) { ctx.shadowColor = catColor; ctx.shadowBlur = isLight ? 6 : 14; }
+      ctx.fill();
+      const fillAlpha = getNodeFillAlpha(n);
+      if (fillAlpha > 0) {
+        ctx.save(); ctx.globalAlpha *= fillAlpha; ctx.shadowBlur = 0;
+        ctx.fillStyle = catColor; ctx.fill(); ctx.restore();
+      }
+      ctx.stroke(); ctx.shadowBlur = 0;
+
+      if (foldedParents.has(n.id)) {
+        const count = foldedParents.get(n.id).size;
+        ctx.fillStyle = catColor; ctx.beginPath(); ctx.arc(pn.sx + r * 0.75, pn.sy - r * 0.75, Math.max(7, 9 * Math.min(1.2, pn.scale)), 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 9px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isLight ? '#ffffff' : '#111111'; ctx.fillText(`+${count}`, pn.sx + r * 0.75, pn.sy - r * 0.75 + 0.5);
+      } else if (n.memo && n.memo.trim().length > 0 && (pn.scale > 0.22 || isSearchHit || isSelected)) {
+        const bs = Math.max(4, 6 * pn.scale); ctx.fillStyle = catColor; ctx.fillRect(pn.sx + r * 0.55, pn.sy - r * 0.85, bs, bs);
+      }
+
+      if (pn.scale > 0.16 || isSearchHit || isSelected || (isLastSigNode && n.signalStep <= 2)) {
+        const fontSize = Math.max(10, Math.round(((isSelected || isSearchHit) ? 13 : 12) * Math.max(0.75, pn.scale)));
+        ctx.font = `${(isSelected || isSearchHit) ? 700 : 600} ${fontSize}px "Segoe UI", "Malgun Gothic", sans-serif`;
+        const tw = ctx.measureText(n.id).width, padX = 6 * Math.max(0.7, pn.scale), padY = 2.5 * Math.max(0.7, pn.scale);
+        const lx = pn.sx, ly = pn.sy + r + 5 * Math.max(0.7, pn.scale), bw = tw + padX * 2, bh = fontSize + padY * 2;
+        ctx.fillStyle = nodeLabelBg; ctx.beginPath(); ctx.roundRect(lx - bw / 2, ly - padY * 0.5, bw, bh, 4); ctx.fill();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = textColor;
+        ctx.fillText(n.id, lx, ly + padY * 0.5);
+      }
+      ctx.restore();
+    }
+  }
+
+  function loop() { stepPhysics(); stepPulses(); render(); requestAnimationFrame(loop); }
+  loop();
+
+  function getScreenPos(e) { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top }; }
+
+  window.addEventListener('keydown', (e) => {
+    if ( e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    
+    if (e.key === 'Escape') {
+      hideContextMenu();
+      clearSignalHighlight();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!optionsMenu.contains(e.target) && e.target !== optionsBtn) optionsMenu.classList.add('hidden');
+    if (!contextMenu.contains(e.target)) hideContextMenu();
+  });
+
+  
+  fitAllBtn.addEventListener('click', () => fitToNodes(nodes));
+  spreadBtn.addEventListener('click', toggleSpread);
+  unfoldAllBtn.addEventListener('click', () => { unfoldAll(); optionsMenu.classList.add('hidden'); });
+  categoryFilterBtn.addEventListener('click', () => categoryFilterMenu.classList.toggle('hidden'));
+  closeMenuOutside(categoryFilterBtn, categoryFilterMenu);
+
+  optionsBtn.addEventListener('click', (e) => { e.stopPropagation(); hideContextMenu(); optionsMenu.classList.toggle('hidden'); });
+  
+
+  // 메뉴 바깥을 누르거나 Esc를 누르면 닫음
+  function closeMenuOutside(btn, menu) {
+    window.addEventListener('pointerdown', (e) => { if (!btn.parentElement.contains(e.target)) menu.classList.add('hidden'); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.classList.add('hidden'); });
+  }
+
+  // 간격·확대 칸: 누르면 아래로 선택 메뉴가 열림
+  function setupPickMenu(btn, menu, values, format, getCurrent, onPick) {
+    btn.addEventListener('click', () => {
+      menu.innerHTML = '';
+      for (const v of values) {
+        const item = document.createElement('button');
+        item.type = 'button'; item.textContent = format(v);
+        item.className = 'menu-item' + (format(v) === format(getCurrent()) ? ' current' : '');
+        item.addEventListener('click', () => { onPick(v); menu.classList.add('hidden'); });
+        menu.appendChild(item);
+      }
+      menu.classList.toggle('hidden');
+    });
+    closeMenuOutside(btn, menu);
+  }
+  
+  setupPickMenu(zoomPickBtn, zoomMenu, [0.25, 0.5, 0.75, 1, 1.5, 2, 3], v => `${Math.round(v * 100)}%`, () => zoom,
+    v => applyZoomFactor(v / zoom));
+
+  function toggle3D() {
+    if (spreadBackup && spreadBackup.auto) endSpread();
+    is3D = !is3D; if (is3D) nodes.forEach(ensureZ); panX = 0; panY = 0;
+    updateModeUI(); fitToNodes(nodes); saveState();
+  }
+  toggle3DBtn.addEventListener('click', toggle3D);
+  modeIndicator.addEventListener('click', toggle3D);
+  isolateIndicator.addEventListener('click', unfoldAll);
+  toggleAutoRotateBtn.addEventListener('click', () => { autoRotate = !(is3D && autoRotate); if (autoRotate && !is3D) { is3D = true; nodes.forEach(ensureZ); panX = 0; panY = 0; } updateModeUI(); saveState(); });
+  rotateIndicator.addEventListener('click', () => toggleAutoRotateBtn.click());
+  toggleBioThemeBtn.addEventListener('click', () => { themeMode = themeMode === 'bio' ? 'dark' : 'bio'; if (themeMode === 'bio') lastSignalColor = '#ff6d00'; updateModeUI(); saveState(); });
+  themeIndicator.addEventListener('click', () => { // WHITE → DARK → 발광 뉴런 → WHITE
+    themeMode = { light: 'dark', dark: 'bio', bio: 'light' }[themeMode];
+    if (themeMode === 'bio') lastSignalColor = '#ff6d00';
+    updateModeUI(); saveState();
+  });
+  toggleThemeBtn.addEventListener('click', () => { themeMode = themeMode === 'light' ? 'dark' : 'light'; updateModeUI(); saveState(); });
+  signalIndicator.addEventListener('click', () => toggleSignalColorBtn.click());
+  toggleSignalColorBtn.addEventListener('click', () => { highlightLastSignal = !highlightLastSignal; updateModeUI(); saveState(); });
+  toggleSignalLoopBtn.addEventListener('click', () => {
+    loopSignal = !loopSignal;
+    updateModeUI();
+    restartSignalLoopTimer();
+    saveState();
+  });
+  swatchButtons.forEach(btn => btn.addEventListener('click', () => { lastSignalColor = btn.dataset.color; highlightLastSignal = true; updateModeUI(); saveState(); }));
+  
+  resetViewMenuBtn.addEventListener('click', () => { resetView(); optionsMenu.classList.add('hidden'); });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    
+    const sPos = getScreenPos(e); applyZoomFactor(e.deltaY < 0 ? 1.12 : 0.89, sPos.x, sPos.y);
+  }, { passive: false });
+
+  // 터치: 두 손가락으로 확대·이동, 두 번 탭하면 집중 보기
+  const touches = new Map(); // 화면에 닿은 손가락 위치
+  let pinch = null, lastTouchTime = -Infinity, tapTimer = null;
+  function getPinch() {
+    const [a, b] = [...touches.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+  }
+  function toggleFocus(node) { if (node.id === isolatedNodeId) unfoldAll(); else isolateNode(node, 1); } // 집중 보기의 중심을 다시 누르면 해제
+  function endTouch(e) {
+    if (!touches.delete(e.pointerId)) return;
+    lastTouchTime = performance.now();
+    if (touches.size === 0) pinch = null;
+  }
+
+  canvas.addEventListener('dblclick', (e) => {
+    if (performance.now() - lastTouchTime < 800) return; // 두 번 탭은 pointerup에서 처리
+    const sPos = getScreenPos(e);
+    const hitNode = performance.now() - lastClick.time < 700 && nodeMap.has(lastClick.node.id) ? lastClick.node : findNodeAtScreen(sPos.x, sPos.y);
+    lastClick.time = 0;
+    if (!hitNode) return;
+    toggleFocus(hitNode);
+  });
+
+  canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // 브라우저 자동 스크롤 방지
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    hideContextMenu();
+    const sPos = getScreenPos(e);
+    screenPointerPos = sPos; worldPointerPos = screenToWorld2D(sPos.x, sPos.y);
+    downPos = sPos; dragMoved = false;
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, sPos);
+      if (touches.size > 1) { // 두 번째 손가락: 하던 끌기를 멈추고 확대·이동
+        draggingNode = null; isPanning = false; isRotating3D = false; recenter3D = false;
+        if (touches.size === 2) pinch = getPinch();
+        return;
+      }
+    }
+    if (e.button === 1) { // 가운데 버튼: 2D·3D 모두 화면 이동 (노드 위에서 눌러도 이동)
+      recenter3D = false; isPanning = true; panStart = { x: sPos.x - panX, y: sPos.y - panY }; return;
+    }
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y, e.pointerType === 'touch');
+    if (hitNode) {
+       draggingNode = hitNode;
+      return;
+    }
+    
+    if (is3D) { isRotating3D = true; rotStart = { x: sPos.x, y: sPos.y, rx: rotX, ry: rotY }; }
+    else { isPanning = true; panStart = { x: sPos.x - panX, y: sPos.y - panY }; }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    const sPos = getScreenPos(e);
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, sPos);
+    if (pinch) {
+      if (touches.size !== 2) return;
+      const now = getPinch();
+      applyZoomFactor(now.dist / pinch.dist, pinch.x, pinch.y);
+      panX += now.x - pinch.x; panY += now.y - pinch.y; pinch = now; return;
+    }
+    screenPointerPos = sPos; worldPointerPos = screenToWorld2D(sPos.x, sPos.y);
+    
+    if (viewMode && draggingNode && Math.hypot(sPos.x - downPos.x, sPos.y - downPos.y) >= (e.pointerType === 'touch' ? 12 : 5)) { // 뷰어: 뉴런 위에서 끌어도 화면을 움직임
+      draggingNode = null;
+      if (is3D) { isRotating3D = true; rotStart = { x: sPos.x, y: sPos.y, rx: rotX, ry: rotY }; }
+      else { isPanning = true; panStart = { x: downPos.x - panX, y: downPos.y - panY }; }
+    }
+    if (draggingNode) {
+      if (!dragMoved && Math.hypot(sPos.x - downPos.x, sPos.y - downPos.y) < (e.pointerType === 'touch' ? 12 : 5)) return;
+      
+      draggingNode.vx = 0; draggingNode.vy = 0; draggingNode.vz = 0; dragMoved = true; return;
+    }
+    if (isRotating3D) { rotY = rotStart.ry + (sPos.x - rotStart.x) * 0.008; rotX = Math.max(-1.45, Math.min(1.45, rotStart.rx + (sPos.y - rotStart.y) * 0.008)); return; }
+    if (isPanning) { panX = sPos.x - panStart.x; panY = sPos.y - panStart.y; return; }
+    const hitNode = findNodeAtScreen(sPos.x, sPos.y);
+    hoverLink = hitNode ? null : findLinkAtScreen(sPos.x, sPos.y);
+    
+  });
+
+  window.addEventListener('pointercancel', (e) => { endTouch(e); draggingNode = null; isPanning = false; isRotating3D = false; });
+  window.addEventListener('pointerup', (e) => {
+    endTouch(e);
+    
+    if (draggingNode && !dragMoved && e.pointerType === 'touch') {
+      const node = draggingNode;
+      clearTimeout(tapTimer);
+      if (lastClick.node === node && e.timeStamp - lastClick.time < 400) { lastClick.time = 0; toggleFocus(node); }
+      else { // 메모 창이 열리면 화면이 움직이므로, 두 번째 탭이 없을 때만 엶
+        lastClick = { node, time: e.timeStamp }; triggerSignal(node);
+        tapTimer = setTimeout(() => { if (nodeMap.get(node.id) === node) openNodePanel(node); }, 400);
+      }
+    } else if (draggingNode) {
+      if (!dragMoved) { if (performance.now() - lastClick.time > 500) lastClick = { node: draggingNode, time: performance.now() }; triggerSignal(draggingNode); openNodePanel(draggingNode); }
+      else if (dragMoved) saveState();
+    }
+    draggingNode = null; isPanning = false; isRotating3D = false;
+  });
+
+  
+  searchInput.addEventListener('input', (e) => { searchQuery = e.target.value.trim(); });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchQuery) {
+      const matchedNodes = nodes.filter(n => isMatch(n));
+      if (matchedNodes.length > 0) { if (!is3D) fitToNodes(matchedNodes); triggerSignal(matchedNodes[0]); openNodePanel(matchedNodes[0]); }
+    } else if (e.key === 'Escape') {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSignalHighlight();
+      fitToNodes(nodes);
+    }
+  });
+
+  closePanelBtn.addEventListener('click', closePanel);
+  
+
+  copyPathBtn.addEventListener('click', () => {
+    const text = memoInput.value || '';
+    const match = text.match(/[A-Za-z]:\\[^\n\r"']+/);
+    const toCopy = match ? match[0].trim() : text.trim();
+    if (!toCopy) { alert('복사할 경로나 메모 내용이 없습니다.'); return; }
+    navigator.clipboard.writeText(toCopy).then(() => {
+      copyPathBtn.textContent = '복사됨!'; setTimeout(() => { copyPathBtn.textContent = '경로 복사'; }, 1200);
+    }).catch(() => alert('클립보드 복사에 실패했습니다.'));
+  });
+
+  
+
+  toggleFoldBtn.addEventListener('click', () => { const node = nodeMap.get(selectedNodeId); if (node) toggleFoldNode(node); });
+  fireSignalBtn.addEventListener('click', () => { const node = nodeMap.get(selectedNodeId); if (node) triggerSignal(node); });
+  
+
+  const viewData = document.getElementById('viewData'); // 보기용 HTML에만 들어 있는 관계망 내용
+  if (viewData) {
+    const data = JSON.parse(viewData.textContent);
+    ({ theme: themeMode, nodeSpacing, highlightLastSignal, loopSignal, lastSignalColor, is3D, autoRotate, spreadBackup } = data);
+    isFrozen = true; // 내보낼 때의 배치를 그대로 유지
+    ({ nodes, links } = normalizeData(data)); applyLabels(data.labels); rebuildNodeMap();
+  }
+  
+  respreadAll();
+  updateStats(); updateZoomLabel(); updateModeUI();
+  if (nodes.length > 0) fitToNodes(nodes);
+  if (viewData) { const depth = JSON.parse(viewData.textContent).overviewDepth; if (depth) setOverview(depth); }
+})();
+</script></body></html>
